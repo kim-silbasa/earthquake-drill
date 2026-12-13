@@ -6,10 +6,13 @@
 
   - Ang direksyon ng lakad ay ayon sa tingin ng player (yaw lang), sa sahig lang.
   - Walang pag-ikot ng view mula sa stick (para iwas hilo).
+  - Collision: hindi makakatagos sa mga "solid" na object ng location-loader.
+    Hiwalay na sinusubukan ang x at z, kaya "dumudulas" ang player sa pader imbes na tumigil.
 */
 AFRAME.registerComponent('gamepad-move', {
   schema: {
-    speed: { type: 'number', default: 1.5 }    // metro bawat segundo
+    speed: { type: 'number', default: 1.5 },               // metro bawat segundo
+    locationRoot: { type: 'selector', default: '#location-root' }
   },
 
   init: function () {
@@ -58,6 +61,36 @@ AFRAME.registerComponent('gamepad-move', {
     }
 
     var distance = this.data.speed * (timeDelta / 1000);
-    this.el.object3D.position.addScaledVector(this.move, distance);
+    var pos = this.el.object3D.position;
+    var colliders = this.getColliders();
+
+    // Subukan muna ang x, tapos ang z (para dumulas sa pader)
+    var newX = pos.x + this.move.x * distance;
+    if (!this.hitsCollider(newX, pos.z, colliders)) {
+      pos.x = newX;
+    }
+    var newZ = pos.z + this.move.z * distance;
+    if (!this.hitsCollider(pos.x, newZ, colliders)) {
+      pos.z = newZ;
+    }
+  },
+
+  getColliders: function () {
+    var root = this.data.locationRoot;
+    var loader = root && root.components['location-loader'];
+    return loader ? loader.colliders : [];
+  },
+
+  // true kung tatama ang player (bilog na may radius) sa kahit isang collider
+  hitsCollider: function (x, z, colliders) {
+    var r = GAME_CONFIG.player.radius;
+    var i, c;
+    for (i = 0; i < colliders.length; i++) {
+      c = colliders[i];
+      if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) {
+        return true;
+      }
+    }
+    return false;
   }
 });

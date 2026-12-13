@@ -26,5 +26,19 @@ var GAME_CONFIG = {
       hold: 1,
       start: 9
     }
+  },
+
+  player: {
+    // "Lapad" ng player para sa collision (metro). Mas malaki = mas malayo sa pader.
+    radius: 0.25
+  },
+
+  graphics: {
+    // Shader ng mga object: 'standard' (may ilaw at anino ng kulay) o 'flat' (mas magaan, walang ilaw).
+    // Kung mababa ang FPS sa Oculus Go, subukan ang 'flat'.
+    shader: 'standard'
   }
 };
+
+// Dito nagrerehistro ang bawat lugar (hal. js/locations/classroom.js -> LOCATIONS.classroom)
+var LOCATIONS = {};

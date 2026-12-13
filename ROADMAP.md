@@ -46,7 +46,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 
 - [x] **M0: Starter project** (A-Frame 1.4.2, gamepad movement)
 - [x] **M1: Controls: keyboard, PS4, at Go controller**
-- [ ] **M2: Classroom greybox mula sa config, at performance check**
+- [x] **M2: Classroom greybox mula sa config, at performance check**
 - [ ] **M3: Earthquake engine at camera shake**
 - [ ] **M4: Drop, Cover, Hold On**
 - [ ] **M5: Warning component**
@@ -101,7 +101,9 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Mga file:**
   - `js/locations/classroom.js` (bago)
   - `js/location-loader.js` (bago)
+  - `js/components/fps-counter.js` (bago): FPS sa loob ng VR
   - `js/components/gamepad-move.js`: collision
+  - `js/config.js`: `player.radius`, `graphics.shader`, `LOCATIONS`
   - `index.html`
 - **Test sa laptop:**
   - Kumpleto ang kwarto at hindi ka makatagos sa pader.

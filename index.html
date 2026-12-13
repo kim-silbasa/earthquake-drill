@@ -9,57 +9,69 @@
   <!-- A-Frame 1.4.2 (pinili para sa Oculus Go) -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 
-  <!-- Mga setting ng laro (dapat mauna sa mga component) -->
+  <!-- Mga setting ng laro (dapat mauna sa lahat) -->
   <script src="js/config.js"></script>
 
+  <!-- Mga lugar (config lang, walang code ng laro) -->
+  <script src="js/locations/classroom.js"></script>
+
   <!-- Custom components: dapat naka-load BAGO ang <a-scene> -->
+  <script src="js/location-loader.js"></script>
   <script src="js/components/gamepad-input.js"></script>
   <script src="js/components/gamepad-move.js"></script>
+  <script src="js/components/fps-counter.js"></script>
 </head>
 <body>
-  <a-scene>
+  <!-- stats = FPS panel sa laptop (pang-test; tatanggalin sa M9)
+       foveationLevel = mas magaan na rendering sa gilid ng view sa headset -->
+  <a-scene stats renderer="foveationLevel: 1">
 
-    <!-- Langit at ilaw -->
+    <!-- Langit at ilaw (walang anino, para magaan) -->
     <a-sky color="#BFE3F5"></a-sky>
     <a-entity light="type: ambient; intensity: 0.6"></a-entity>
     <a-entity light="type: directional; intensity: 0.6" position="2 4 2"></a-entity>
 
-    <!-- Sahig: 8m x 6m (kasinlaki ng classroom) -->
-    <a-plane rotation="-90 0 0" width="8" height="6" color="#9E9E9E"></a-plane>
-
-    <!-- Mga palatandaan para makita na gumagalaw ka -->
-    <a-box position="-3 0.5 -2" color="#E53935"></a-box>
-    <a-box position="3 0.5 -2" color="#1E88E5"></a-box>
-    <a-box position="-3 0.5 2" color="#43A047"></a-box>
-    <a-box position="3 0.5 2" color="#FDD835"></a-box>
+    <!-- Dito binubuo ang lugar mula sa config (js/locations/classroom.js) -->
+    <a-entity id="location-root" location-loader="name: classroom"></a-entity>
 
     <!-- Player rig: ang rig ang ginagalaw, ang camera ang ulo.
          gamepad-input = nagbabasa ng keyboard, PS4, at Go controller
-         gamepad-move  = naglalakad ayon sa gamepad-input -->
-    <a-entity id="rig" position="0 0 0" gamepad-input gamepad-move="speed: 1.5">
+         gamepad-move  = naglalakad ayon sa gamepad-input, may collision
+         Ang simulang posisyon ay galing sa playerStart ng config. -->
+    <a-entity id="rig" gamepad-input gamepad-move="speed: 1.5">
       <!-- Patay ang default WASD ng A-Frame; gamepad-input na ang bahala sa keyboard -->
-      <a-camera position="0 1.6 0" wasd-controls-enabled="false"></a-camera>
+      <a-camera position="0 1.6 0" wasd-controls-enabled="false">
+
+        <!-- Debug panel: nakadikit sa tingin, bahagyang nasa ibaba ng gitna.
+             Pang-test lang; papalitan sa M8. -->
+        <a-plane position="0 -0.4 -1.2" width="1.4" height="0.42" color="#000000" opacity="0.6">
+          <a-text id="status"
+                  value="Walang controller. Pindutin ang kahit anong button."
+                  align="center"
+                  color="#FFFFFF"
+                  width="1.3"
+                  wrap-count="34"
+                  position="0 0.12 0.01"></a-text>
+          <a-text id="action-status"
+                  value="Huling action: wala pa"
+                  align="center"
+                  color="#FFEB3B"
+                  width="1.3"
+                  wrap-count="34"
+                  position="0 -0.02 0.01"></a-text>
+          <a-text id="fps-status"
+                  fps-counter
+                  value="FPS: ..."
+                  align="center"
+                  color="#80DEEA"
+                  width="1.3"
+                  wrap-count="34"
+                  position="0 -0.14 0.01"></a-text>
+        </a-plane>
+      </a-camera>
 
       <!-- Controller ng Oculus Go (backup). Walang 3D model para magaan. -->
       <a-entity id="go-controller" oculus-go-controls="model: false"></a-entity>
-
-      <!-- Status ng controller at huling action (sumusunod sa player) -->
-      <a-plane position="0 1.3 -2" width="2.4" height="0.6" color="#000000" opacity="0.6">
-        <a-text id="status"
-                value="Walang controller. Pindutin ang kahit anong button."
-                align="center"
-                color="#FFFFFF"
-                width="2.2"
-                wrap-count="34"
-                position="0 0.12 0.01"></a-text>
-        <a-text id="action-status"
-                value="Huling action: wala pa"
-                align="center"
-                color="#FFEB3B"
-                width="2.2"
-                wrap-count="34"
-                position="0 -0.15 0.01"></a-text>
-      </a-plane>
     </a-entity>
 
   </a-scene>
