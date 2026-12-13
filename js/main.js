@@ -3,12 +3,14 @@
   Pangkalahatang script ng laro. Sa ngayon:
   - Nagla-log kapag may nakonekta o natanggal na gamepad.
   - Ina-update ang status text ayon sa controller na ginagamit.
+  - Ipinapakita ang huling action (DROP, HOLD, BITAW, START) para sa pag-test.
 */
 (function () {
   var MAX_NAME_LENGTH = 40;   // putulin ang mahahabang pangalan para magkasya sa screen
 
   var rigEl = document.getElementById('rig');
   var statusEl = document.getElementById('status');
+  var actionStatusEl = document.getElementById('action-status');
 
   function shortName(id) {
     if (id.length > MAX_NAME_LENGTH) {
@@ -30,6 +32,17 @@
       setStatus('Walang controller. Pindutin ang kahit anong button.');
     }
   });
+
+  // Mga action mula sa gamepad-input (pang-test muna; gagamitin sa M4 at M8)
+  function showAction(name) {
+    console.log('[main] Action:', name);
+    actionStatusEl.setAttribute('value', 'Huling action: ' + name);
+  }
+
+  rigEl.addEventListener('action-drop', function () { showAction('DROP'); });
+  rigEl.addEventListener('action-hold-start', function () { showAction('HOLD'); });
+  rigEl.addEventListener('action-hold-end', function () { showAction('BITAW'); });
+  rigEl.addEventListener('action-start', function () { showAction('START'); });
 
   // Mula sa browser (dagdag na impormasyon sa console)
   window.addEventListener('gamepadconnected', function (event) {

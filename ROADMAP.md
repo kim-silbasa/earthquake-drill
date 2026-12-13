@@ -1,0 +1,272 @@
+# ROADMAP.md: Classroom (Must have)
+
+Saklaw: lahat ng **Must have** sa `PLAN.md` Section 11 para sa **Classroom** lang.
+Hindi kasama: Firebase, dashboard, Labas ng building, at Mall.
+
+Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwanag ang ginawa, magbigay ng test checklist, at huminto. Ang susunod ay gagawin lang kapag sinabing **"ituloy"**.
+
+## Para sa lahat ng milestone
+
+- **Laptop:** Live Server sa Chrome o Edge, at bukas ang console (F12).
+- **Oculus Go:** i-upload sa GitHub Pages o Netlify (HTTPS), buksan sa Oculus Browser, at pindutin ang "Enter VR".
+- Inuuna ang mga milestone na may pinakamalaking risk sa Go: controller, bilis ng scene, at hilo.
+- **Input:** nakikinig ang laro sa mga **action** (DROP, HOLD, START), hindi sa partikular na button. Iisang action ang ipinapadala ng keyboard, PS4, at Go controller, kaya walang babaguhin sa logic ng laro kapag nagpalit ng controller.
+- **Audio:** opsyonal sa code. Kapag wala ang isang file, tuloy ang laro nang walang tunog.
+
+## Mga desisyon
+
+| Tanong | Desisyon |
+|---|---|
+| Comfort option | `shakeIntensity` at `comfortMode` bilang **config flag** sa M3. Should have pa rin ang toggle sa menu. |
+| Training/Test mode | Hindi kasama (Should have). Nakapirmi muna sa `mode: "training"` ang session record. |
+| User ID | `guest` muna. Pag-uusapan kapag Firebase na. |
+| Audio | Opsyonal sa code. Eksaktong pangalan ng file sa ibaba. |
+
+## Mga audio file (`assets/audio/`)
+
+| File | Gamit | Milestone | Loop |
+|---|---|---|---|
+| `earthquake-rumble.mp3` | Ugong ng lindol | M3 | Oo |
+| `alarm.wav` | Hudyat ng lindol | M3 | Hindi |
+| `classroom-ambience.mp3` | Normal na eksena (opsyonal) | M3 | Oo |
+| `warning-danger.wav` | Danger warning | M5 | Hindi |
+| `warning-hint.wav` | Hint | M5 | Hindi |
+| `crash.mp3` | Natumbang bookshelf o debris | M6 | Hindi |
+| `glass-break.mp3` | Basag na salamin | M6 | Hindi |
+| `safe-zone.wav` | Pagdating sa Safe Zone | M6 | Hindi |
+| `ui-select.wav` | Pagpili sa menu (opsyonal) | M8 | Hindi |
+
+> **Bago ang M3:** paliitin ang `earthquake-rumble.mp3`, na 11 MB ngayon. Kumuha ng 10 hanggang 20 segundo, gawing mono, at i-export sa 96 kbps (mga 150 hanggang 250 KB). Paliitin din ang `classroom-ambience.mp3` sa 20 hanggang 30 segundo. **Huwag i-commit ang 11 MB na bersyon**, dahil mananatili ito sa Git history.
+>
+> Mga credit at lisensya: `assets/audio/CREDITS.md`.
+
+---
+
+## Mga milestone
+
+- [x] **M0: Starter project** (A-Frame 1.4.2, gamepad movement)
+- [x] **M1: Controls: keyboard, PS4, at Go controller**
+- [ ] **M2: Classroom greybox mula sa config, at performance check**
+- [ ] **M3: Earthquake engine at camera shake**
+- [ ] **M4: Drop, Cover, Hold On**
+- [ ] **M5: Warning component**
+- [ ] **M6: Mga hazard, paglikas, at Safe Zone**
+- [ ] **M7: Scoring at result screen**
+- [ ] **M8: Start screen at Location Select**
+- [ ] **M9: Buong run sa Go at pag-polish**
+
+---
+
+### M1: Controls: keyboard, PS4, at Go controller
+
+- **Layunin:**
+  - Siguraduhing nababasa ang PS4 controller **habang nasa VR mode** sa Go.
+  - I-map ang mga button sa action:
+
+    | Keyboard | PS4 | Go controller (backup) | Action |
+    |---|---|---|---|
+    | WASD / arrow keys | Left stick | Touchpad | Paglakad |
+    | Space | X | Trigger | DROP |
+    | E (hold) | Circle (hold) | Touchpad click (hold) | HOLD / BITAW |
+    | Enter | Options | Sa M8 (trigger sa menu) | START |
+
+  - Papatayin ang default na WASD ng A-Frame camera. Ang keyboard ay dadaan sa parehong logic ng `gamepad-move` para pareho ang bilis, at para gumana ito sa collision (M2) at sa Drop (M4).
+  - May debug text na nagpapakita ng huling action na napindot.
+- **Mga file:**
+  - `js/config.js` (bago): mapping ng button at key, at iba pang global setting
+  - `js/components/gamepad-input.js` (bago)
+  - `js/components/gamepad-move.js`
+  - `index.html`
+  - `js/main.js`
+- **Test sa laptop:**
+  - Gumagalaw sa WASD at sa stick.
+  - Space o X: lalabas ang "DROP".
+  - Hawak ng E o Circle: lalabas ang "HOLD", at "BITAW" kapag binitawan.
+  - Enter o Options: lalabas ang "START".
+- **Test sa Go:**
+  - Parehong test sa loob ng Enter VR, gamit ang PS4.
+  - Pagkatapos, subukan ang Go controller lang.
+  - I-report kung aling controller ang lumalabas sa "Ginagamit:".
+- **Risk:** puwedeng hindi lumabas ang PS4 sa `getGamepads()` habang nasa VR. Kung mangyari ito, Go controller ang gagamitin; kung pareho silang hindi gumana, gaze. Ito ang pinakamalaking risk, kaya ito ang una. Napapatunayan ng keyboard na tama ang laro, pero hindi nito napapatunayang gumagana ang PS4 sa Go.
+- **Commit:** `Add input actions for keyboard, gamepad, and Go controller`
+
+### M2: Classroom greybox mula sa config, at performance check
+
+- **Layunin:**
+  - Itayo ang classroom (8m x 6m) gamit ang simpleng hugis lang (walang `.glb`).
+  - Laman: pader, dalawang pinto (harap at likod), pisara, mesa ng guro, 12 desk, isang matibay na mesa, bookshelf, bintana, ilaw o ceiling fan, at pasilyo.
+  - Lahat ay galing sa config, hindi hardcoded sa HTML.
+  - Simpleng collision para hindi makatagos sa pader o sa mga gamit.
+  - Sukatin ang FPS sa Go.
+- **Mga file:**
+  - `js/locations/classroom.js` (bago)
+  - `js/location-loader.js` (bago)
+  - `js/components/gamepad-move.js`: collision
+  - `index.html`
+- **Test sa laptop:**
+  - Kumpleto ang kwarto at hindi ka makatagos sa pader.
+  - Nakikita ang FPS sa `stats` panel.
+- **Test sa Go:**
+  - I-report ang FPS (target: mga 60 o higit pa).
+  - Sabihin kung may lag o pagkautal habang naglalakad.
+- **Risk:** puwedeng mabagal ito sa Go. Kung mangyari, babawasan ang mga object at hindi gagamit ng anino.
+- **Commit:** `Build classroom greybox from location config with simple collision`
+
+### M3: Earthquake engine at camera shake
+
+- **Layunin:**
+  - Mga yugto ng lindol: `calm`, `shaking` (may ramp up, peak, at ramp down), tapos `after`. Ang tagal ng bawat yugto ay nasa config.
+  - Yumayanig ang mga object na may `shakes: true` sa config.
+  - Camera shake: **position lang**, 1 hanggang 2 cm. Ilalagay ito sa entity sa pagitan ng rig at camera, para hindi ito ma-override ng headset.
+  - May `shakeIntensity` at `comfortMode` sa config.
+  - Audio:
+    - Tutunog ang `alarm.wav` sa simula ng lindol.
+    - Ang `earthquake-rumble.mp3` ay naka-loop, at sumusunod ang volume nito sa lakas ng lindol.
+    - Opsyonal ang `classroom-ambience.mp3` sa normal na eksena.
+  - Puwedeng paikliin ang `calm` sa config para mabilis ang pag-test.
+- **Mga file:**
+  - `js/components/earthquake.js` (bago)
+  - `js/components/camera-shake.js` (bago)
+  - `js/locations/classroom.js`
+  - `js/config.js`
+  - `index.html`
+- **Test sa laptop:**
+  - Kita ang yanig at ang ramp up/down, at sumasabay ang tunog.
+  - Kapag `comfortMode: true`, gumagalaw ang mga gamit pero hindi ang camera.
+- **Test sa Go:**
+  - Comfort rating (1 hanggang 5) mula sa bawat member.
+  - FPS habang lumilindol.
+  - May "tik" ba sa loop ng rumble?
+- **Risk:**
+  - Hilo: ibababa ang intensity.
+  - Bumabagal kapag maraming object ang yumayanig: lilimitahan kung ilan.
+  - Puwedeng i-block ng browser ang tunog hangga't walang pindot ang user.
+  - Malaking audio file: kailangang paliitin muna ang rumble.
+- **Commit:** `Add earthquake phases, object shake, and position-only camera shake`
+
+### M4: Drop, Cover, Hold On
+
+- **Layunin:**
+  - **DROP:** bababa ang view at babagal ang lakad.
+  - **Cover:** nasa ilalim ng matibay na mesa. Ang "cover zone" ay nasa config, at may hiwalay na zone para sa mga mesang delikado ang itaas.
+  - **HOLD:** hawak ang button hanggang matapos ang lindol.
+  - Ire-record kung ano ang ginawa at kailan, para sa scoring sa M7.
+  - Habang naka-DROP, hindi na harang ang mesa sa collision para makapasok sa ilalim nito.
+- **Mga file:**
+  - `js/components/player-actions.js` (bago)
+  - `js/locations/classroom.js`
+  - `js/components/gamepad-move.js`
+- **Test sa laptop at Go:**
+  - DROP, gapang papunta sa ilalim ng mesa, tapos HOLD.
+  - Tingnan sa console kung tama ang naka-record.
+  - Sa Go: natural ba ang taas ng view kapag naka-DROP?
+- **Risk:** sa VR, puwedeng i-override ng headset ang taas ng camera. Kaya ibababa ang entity sa itaas nito, hindi ang camera mismo.
+- **Kaligtasan:**
+  - `TODO: i-verify`: eksaktong hakbang ng DCHO ayon sa PHIVOLCS.
+  - `TODO: i-verify`: ano ang "matibay na mesa".
+  - `TODO: i-verify`: ano ang gagawin kung walang mesa.
+  - `TODO: i-verify`: puwede bang gumalaw papunta sa mesa habang lumilindol.
+- **Commit:** `Add Drop, Cover, Hold On actions tied to earthquake phases`
+
+### M5: Warning component
+
+- **Layunin:**
+  - Iisang reusable na `warning` component.
+  - Bawat warning ay may `trigger` (oras o yugto ng lindol), `message` (Tagalog), `type` (`hint` o `danger`), at opsyonal na `audio`.
+  - Itsura:
+    - 1.5 hanggang 2 m ang layo at bahagyang nasa ibaba ng gitna ng view.
+    - Malaki at 1 hanggang 2 linya lang.
+    - Pula o orange para sa danger, asul o berde para sa hint.
+    - Nawawala pagkatapos ng 3 hanggang 4 segundo.
+    - Pumipila kapag sabay-sabay ang mga warning.
+  - Default na tunog: `warning-danger.wav` para sa danger at `warning-hint.wav` para sa hint.
+  - Bukas ang disenyo ng `trigger` para madaling idagdag ang `proximity` (Should have) sa susunod.
+- **Mga file:**
+  - `js/components/warning.js` (bago)
+  - `js/locations/classroom.js`: listahan ng warning, base sa PLAN Section 7
+  - `index.html`
+- **Test sa laptop:** lumalabas ang bawat warning sa tamang oras, may tunog, at nawawala.
+- **Test sa Go:** **nababasa ba nang malinaw** sa resolution ng Go? Komportable ba ang posisyon ng text?
+- **Risk:** malabong text sa Go. Kung mangyari, lalakihan ang font at paiikliin ang mensahe.
+- **Kaligtasan:** `TODO: i-verify` ang bawat mensahe sa PHIVOLCS/NDRRMC.
+- **Commit:** `Add reusable config-driven warning component`
+
+### M6: Mga hazard, paglikas, at Safe Zone
+
+- **Layunin:**
+  - Mga hazard:
+    - Nahuhulog na ilaw o ceiling tile sa ibabaw ng ibang mesa
+    - Natumbang bookshelf na humaharang sa isang exit (`crash.mp3`)
+    - Bubog malapit sa bintana (`glass-break.mp3`)
+    - Nakaharang na upuan
+  - Mga ruta: isang ligtas na ruta at isang may hazard.
+  - Ang pagpasok sa hazard zone ay ire-record bilang pagkakamali.
+  - Daan: pasilyo, tapos hagdan (**fade transition lang**), tapos quadrangle. Iisang area lang ang naka-load kada pagkakataon.
+  - Safe Zone sa quadrangle: berdeng sahig at karatulang "LIGTAS NA LUGAR / EVACUATION AREA".
+    - Kapag pumasok pagkatapos ng lindol: tapos ang scenario (`safe-zone.wav`).
+    - Kapag lumabas ng classroom habang lumilindol pa: pagkakamali.
+- **Mga file:**
+  - `js/components/hazard.js` (bago)
+  - `js/components/safe-zone.js` (bago)
+  - `js/components/fade-transition.js` (bago)
+  - `js/locations/classroom.js`
+  - `js/location-loader.js`
+- **Test sa laptop:**
+  - Subukan ang dalawang ruta.
+  - Subukang lumabas habang lumilindol: dapat ma-record na pagkakamali.
+  - Pumasok sa Safe Zone pagkatapos ng lindol: dapat matapos ang scenario.
+- **Test sa Go:** maayos ba ang fade, o may pagkautal o itim na screen nang matagal?
+- **Risk:** puwedeng mautal ang Go kapag nagpapalit ng area. Kaya maliit lang dapat ang bawat area.
+- **Kaligtasan:**
+  - `TODO: i-verify`: kailan ligtas lumabas.
+  - `TODO: i-verify`: maglakad at huwag tumakbo.
+  - `TODO: i-verify`: alin ang tamang exit.
+  - `TODO: i-verify`: ano ang gagawin pagdating sa quadrangle.
+- **Commit:** `Add hazards, evacuation route with fade transition, and Safe Zone`
+
+### M7: Scoring at result screen
+
+- **Layunin:**
+  - Mga puntos mula sa PLAN Section 12, nakalagay sa config.
+  - Timer: nagsisimula sa lindol at humihinto sa Safe Zone.
+  - May takdang oras. Kapag lumampas: "Hindi ka pa nakarating sa ligtas na lugar."
+  - Result screen sa VR: score, oras, listahan ng pagkakamali (Tagalog), at feedback. START para ulitin.
+  - Session record (user ID `guest`, lugar, `mode: "training"`, score, oras, mga pagkakamali, petsa), sa **console** muna. Hindi gagamit ng localStorage.
+- **Mga file:**
+  - `js/components/scoring.js` (bago)
+  - `js/components/result-screen.js` (bago)
+  - `js/locations/classroom.js`
+- **Test sa laptop:** gumawa ng isang perpektong run at isang run na maraming mali, at ihambing ang score at ang record sa console.
+- **Test sa Go:** nababasa ba ang result screen? Gumagana ba ang START para ulitin?
+- **Risk:** puwedeng mahirap basahin ang mahabang listahan ng pagkakamali sa Go. Kung mangyari, ipapakita lang ang pinakamahalagang 3.
+- **Commit:** `Add config-driven scoring and result screen`
+
+### M8: Start screen at Location Select
+
+- **Layunin:**
+  - **Start screen:** instructions at controller check.
+  - **Location Select:** pipili gamit ang stick o keyboard, at kukumpirmahin gamit ang DROP (X o Space).
+    - Classroom: aktibo.
+    - Labas ng building at Mall: nakalagay pero naka-"Malapit na".
+  - `ui-select.wav` kapag pumipili.
+  - Daloy ng laro: start, select, laro, result, at balik sa select.
+  - Dito rin magbubukas ang audio, dahil kailangan muna ng pindot ng user bago tumunog.
+- **Mga file:**
+  - `js/components/menu.js` (bago)
+  - `js/main.js`: daloy ng laro
+  - `js/location-loader.js`
+  - `index.html`
+- **Test sa laptop at Go:** kumpletuhin ang buong daloy nang dalawang beses, nang hindi nire-refresh ang page.
+- **Risk:** puwedeng bumigat ang memory kapag paulit-ulit ang pag-load. I-check ang FPS sa ikalawang run.
+- **Commit:** `Add start screen and location select with classroom`
+
+### M9: Buong run sa Go at pag-polish
+
+- **Layunin:**
+  - Isang buong session sa Go, mula simula hanggang dulo.
+  - Ayusin ang FPS, laki ng text, lakas ng shake, volume, at tagal ng bawat yugto. Ang normal na eksena ay 2 hanggang 3 minuto ayon sa PLAN.
+  - I-check ang Must have checklist.
+- **Mga file:** config at maliliit na ayos lang. Walang bagong feature.
+- **Test:** 2 o 3 member ang maglalaro nang buo, tapos ire-record ang FPS, comfort, at anumang bug.
+- **Risk:** kulang sa oras. Kung mangyari, M1 hanggang M7 ang uunahin.
+- **Commit:** `Tune classroom run for Oculus Go`

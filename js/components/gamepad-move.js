@@ -1,111 +1,39 @@
 /*
   gamepad-move
-  Ilagay sa player rig. Ginagalaw ang rig gamit ang LEFT STICK ng gamepad.
+  Ilagay sa player rig, kasama ang gamepad-input.
+  Ginagalaw ang rig ayon sa direksyong ibinibigay ng gamepad-input
+  (stick ng PS4, WASD/arrow keys, o touchpad ng Go controller).
 
-  - Sina-scan ang LAHAT ng gamepad (sa Oculus Go, lalabas din ang controller ng headset).
-  - Inuuna ang may mapping na "standard" (hal. PS4 controller).
   - Ang direksyon ng lakad ay ayon sa tingin ng player (yaw lang), sa sahig lang.
   - Walang pag-ikot ng view mula sa stick (para iwas hilo).
-  - Nag-e-emit ng "gamepad-changed" kapag nagbago ang ginagamit na controller.
 */
 AFRAME.registerComponent('gamepad-move', {
   schema: {
-    speed: { type: 'number', default: 1.5 },    // metro bawat segundo
-    deadzone: { type: 'number', default: 0.2 }  // hindi papansinin ang maliit na tulak ng stick
+    speed: { type: 'number', default: 1.5 }    // metro bawat segundo
   },
 
   init: function () {
     this.cameraEl = this.el.querySelector('[camera]');
-    this.lastListKey = null;      // para malaman kung nagbago ang listahan ng gamepad
-    this.activeId = undefined;    // id ng ginagamit na gamepad (undefined = hindi pa nai-report)
     this.forward = new THREE.Vector3();
     this.right = new THREE.Vector3();
     this.move = new THREE.Vector3();
   },
 
   tick: function (time, timeDelta) {
-    if (!navigator.getGamepads || !timeDelta) {
+    var input = this.el.components['gamepad-input'];
+    if (!input || !timeDelta) {
       return;
     }
 
-    var pads = navigator.getGamepads();
-    var chosen = this.chooseGamepad(pads);
-
-    // I-report kung nagbago ang ginagamit na controller
-    var newId = chosen ? chosen.id : null;
-    if (newId !== this.activeId) {
-      this.activeId = newId;
-      console.log('[gamepad-move] Ginagamit ngayon:', newId);
-      this.el.emit('gamepad-changed', { id: newId });
-    }
-
-    if (!chosen) {
+    var stick = input.getMove();
+    if (stick.x === 0 && stick.y === 0) {
       return;
     }
-    this.moveWithStick(chosen, timeDelta);
+    this.moveRig(stick.x, stick.y, timeDelta);
   },
 
-  // Hanapin ang gamepad na gagamitin, at i-log ang listahan kapag nagbago ito
-  chooseGamepad: function (pads) {
-    var standardPad = null;
-    var fallbackPad = null;
-    var listKey = '';
-    var i, pad;
-
-    for (i = 0; i < pads.length; i++) {
-      pad = pads[i];
-      if (!pad) {
-        continue;
-      }
-      listKey += i + ':' + pad.id + '|';
-
-      if (!standardPad && pad.mapping === 'standard') {
-        standardPad = pad;
-      }
-      if (!fallbackPad && pad.axes.length >= 2) {
-        fallbackPad = pad;
-      }
-    }
-
-    // Mag-log lang kapag nagbago ang listahan (hindi bawat frame)
-    if (listKey !== this.lastListKey) {
-      this.lastListKey = listKey;
-      this.logGamepads(pads);
-    }
-
-    return standardPad || fallbackPad;
-  },
-
-  logGamepads: function (pads) {
-    var count = 0;
-    var i, pad;
-    console.log('[gamepad-move] Listahan ng gamepad:');
-    for (i = 0; i < pads.length; i++) {
-      pad = pads[i];
-      if (!pad) {
-        continue;
-      }
-      count++;
-      console.log('  #' + i + ' id: "' + pad.id + '"' +
-        ', mapping: "' + pad.mapping + '"' +
-        ', buttons: ' + pad.buttons.length +
-        ', axes: ' + pad.axes.length);
-    }
-    if (count === 0) {
-      console.log('  (wala)');
-    }
-  },
-
-  moveWithStick: function (pad, timeDelta) {
-    var x = pad.axes[0];   // kaliwa (-1) / kanan (+1)
-    var y = pad.axes[1];   // taas (-1) / baba (+1)
-
-    if (Math.abs(x) < this.data.deadzone) { x = 0; }
-    if (Math.abs(y) < this.data.deadzone) { y = 0; }
-    if (x === 0 && y === 0) {
-      return;
-    }
-
+  // x: kaliwa (-1) / kanan (+1), y: pasulong (-1) / paatras (+1)
+  moveRig: function (x, y, timeDelta) {
     // Kunin ang direksyon ng tingin ng camera
     var camera = this.cameraEl && this.cameraEl.getObject3D('camera');
     if (!camera) {
@@ -121,7 +49,7 @@ AFRAME.registerComponent('gamepad-move', {
     // Direksyon pakanan (patayo sa forward)
     this.right.set(-this.forward.z, 0, this.forward.x);
 
-    // Pagsamahin: stick pataas = pasulong, stick pakanan = pakanan
+    // Pagsamahin: pataas = pasulong, pakanan = pakanan
     this.move.set(0, 0, 0);
     this.move.addScaledVector(this.forward, -y);
     this.move.addScaledVector(this.right, x);

@@ -9,7 +9,11 @@
   <!-- A-Frame 1.4.2 (pinili para sa Oculus Go) -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 
+  <!-- Mga setting ng laro (dapat mauna sa mga component) -->
+  <script src="js/config.js"></script>
+
   <!-- Custom components: dapat naka-load BAGO ang <a-scene> -->
+  <script src="js/components/gamepad-input.js"></script>
   <script src="js/components/gamepad-move.js"></script>
 </head>
 <body>
@@ -29,19 +33,32 @@
     <a-box position="-3 0.5 2" color="#43A047"></a-box>
     <a-box position="3 0.5 2" color="#FDD835"></a-box>
 
-    <!-- Player rig: ang rig ang ginagalaw ng gamepad, ang camera ang ulo -->
-    <a-entity id="rig" position="0 0 0" gamepad-move="speed: 1.5; deadzone: 0.2">
-      <a-camera position="0 1.6 0"></a-camera>
+    <!-- Player rig: ang rig ang ginagalaw, ang camera ang ulo.
+         gamepad-input = nagbabasa ng keyboard, PS4, at Go controller
+         gamepad-move  = naglalakad ayon sa gamepad-input -->
+    <a-entity id="rig" position="0 0 0" gamepad-input gamepad-move="speed: 1.5">
+      <!-- Patay ang default WASD ng A-Frame; gamepad-input na ang bahala sa keyboard -->
+      <a-camera position="0 1.6 0" wasd-controls-enabled="false"></a-camera>
 
-      <!-- Status ng controller (sumusunod sa player habang naglalakad) -->
-      <a-plane position="0 1.3 -2" width="2.4" height="0.4" color="#000000" opacity="0.6">
+      <!-- Controller ng Oculus Go (backup). Walang 3D model para magaan. -->
+      <a-entity id="go-controller" oculus-go-controls="model: false"></a-entity>
+
+      <!-- Status ng controller at huling action (sumusunod sa player) -->
+      <a-plane position="0 1.3 -2" width="2.4" height="0.6" color="#000000" opacity="0.6">
         <a-text id="status"
                 value="Walang controller. Pindutin ang kahit anong button."
                 align="center"
                 color="#FFFFFF"
                 width="2.2"
                 wrap-count="34"
-                position="0 0 0.01"></a-text>
+                position="0 0.12 0.01"></a-text>
+        <a-text id="action-status"
+                value="Huling action: wala pa"
+                align="center"
+                color="#FFEB3B"
+                width="2.2"
+                wrap-count="34"
+                position="0 -0.15 0.01"></a-text>
       </a-plane>
     </a-entity>
 
