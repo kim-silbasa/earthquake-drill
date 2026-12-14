@@ -57,7 +57,12 @@ AFRAME.registerComponent('safe-zone', {
       if (z.mistakeDuringQuake && !this.mistakeRecorded) {
         this.mistakeRecorded = true;
         var message = 'Lumilindol pa! Hintaying tumigil ang yanig.';
-        this.el.sceneEl.emit('mistake', { id: 'safe-zone-during-quake', message: message });
+        this.el.sceneEl.emit('mistake', {
+          id: 'safe-zone-during-quake',
+          kind: 'rule',
+          message: message,
+          summary: 'Pumunta sa Safe Zone habang lumilindol pa.'
+        });
         this.el.sceneEl.emit('show-warning', { message: message, type: 'danger' });
       }
       return;

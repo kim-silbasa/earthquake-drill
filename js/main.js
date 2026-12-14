@@ -66,9 +66,13 @@
     quakeStatusEl.setAttribute('value', QUAKE_TEXT[event.detail.phase] || event.detail.phase);
   });
 
-  // Mga pagkakamali at pagtatapos (console muna; scoring at result screen sa M7)
+  // Mga pagkakamali at pagtatapos (log sa console; ang scoring at result screen ang bahala sa iba)
   sceneEl.addEventListener('mistake', function (event) {
     console.log('[main] PAGKAKAMALI: ' + event.detail.id + ' | ' + event.detail.message);
+  });
+  sceneEl.addEventListener('scenario-ended', function () {
+    // Itago ang debug panel para malinis ang result screen
+    document.getElementById('debug-panel').setAttribute('visible', false);
   });
   sceneEl.addEventListener('safe-zone-reached', function (event) {
     console.log('[main] TAPOS: nakarating sa Safe Zone, ' + event.detail.quakeEndToSafe +

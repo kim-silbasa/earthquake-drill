@@ -51,7 +51,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - [x] **M4: Drop, Cover, Hold On**
 - [x] **M5: Warning component**
 - [x] **M6: Mga hazard, paglikas, at Safe Zone**
-- [ ] **M7: Scoring at result screen**
+- [x] **M7: Scoring at result screen**
 - [ ] **M8: Start screen at Location Select**
 - [ ] **M9: Buong run sa Go at pag-polish**
 
@@ -246,7 +246,9 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Mga file:**
   - `js/components/scoring.js` (bago)
   - `js/components/result-screen.js` (bago)
-  - `js/locations/classroom.js`
+  - `js/locations/classroom.js`: `scoring` (puntos, timeLimit, mga mensahe, feedback), `zoneSummary`
+  - `hazard.js`, `area-exits.js`, `safe-zone.js`: `kind` at `summary` sa bawat pagkakamali
+  - `player-actions.js` (hindi na gumagalaw sa result), `warning.js` (tumitigil sa result), `js/config.js` (`session`), `js/main.js`, `index.html`
 - **Test sa laptop:** gumawa ng isang perpektong run at isang run na maraming mali, at ihambing ang score at ang record sa console.
 - **Test sa Go:** nababasa ba ang result screen? Gumagana ba ang START para ulitin?
 - **Risk:** puwedeng mahirap basahin ang mahabang listahan ng pagkakamali sa Go. Kung mangyari, ipapakita lang ang pinakamahalagang 3.

@@ -248,7 +248,8 @@
         hitZone: { minX: -2.1, maxX: -1.1, minZ: -1.2, maxZ: 0.2 },
         hitMessage: 'Tinamaan ka ng nahulog na ilaw!',
         afterZone: { minX: -1.8, maxX: -1.4, minZ: -1.1, maxZ: 0.1 },
-        zoneMessage: 'Iwasan ang basag na ilaw sa sahig!'
+        zoneMessage: 'Iwasan ang basag na ilaw sa sahig!',
+        zoneSummary: 'Dumaan sa basag na ilaw.'
       },
       {
         id: 'broken-windows', area: 'classroom', at: 12, sound: 'glassBreak',
@@ -257,7 +258,8 @@
         hitZone: { minX: -4, maxX: -3.2, minZ: -2.2, maxZ: 2.2 },
         hitMessage: 'Tinamaan ka ng bubog mula sa bintana!',
         afterZone: { minX: -4, maxX: -3.3, minZ: -2.1, maxZ: 2.1 },
-        zoneMessage: 'May bubog! Lumayo sa bintana.'
+        zoneMessage: 'May bubog! Lumayo sa bintana.',
+        zoneSummary: 'Dumaan sa bubog malapit sa bintana.'
       },
       {
         // Natumbang bookshelf: haharangan ang pinto sa harap
@@ -274,9 +276,40 @@
         hitZone: { minX: 4.1, maxX: 6, minZ: -5, maxZ: -3.8 },
         hitMessage: 'Tinamaan ka ng nahulog na debris!',
         afterZone: { minX: 4.1, maxX: 6, minZ: -5, maxZ: -3.8 },
-        zoneMessage: 'May debris dito! Gumamit ng ibang daan.'
+        zoneMessage: 'May debris dito! Gumamit ng ibang daan.',
+        zoneSummary: 'Dumaan sa debris sa pasilyo.'
       }
     ],
+
+    // Scoring (PLAN.md Section 12). Baguhin ang mga numero kapag na-validate na sa client.
+    scoring: {
+      points: {
+        firstAction: 20,      // nag-DROP habang lumilindol
+        cover: 30,            // nagtago sa ilalim ng ligtas na cover (matibay na mesa)
+        holdUntilEnd: 20,     // naka-HOLD hanggang matapos ang lindol, hindi tumayo
+        safeEvacuation: 20,   // nakarating sa Safe Zone nang walang hazard o nilabag na patakaran
+        reactionSpeed: 10     // mabilis na DROP (tingnan ang reaction)
+      },
+      // Bilis ng reaksyon: buong puntos kung DROP sa loob ng fullSeconds, kalahati kung halfSeconds
+      reaction: { fullSeconds: 3, halfSeconds: 6 },
+      hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
+      timeLimit: 180,         // segundo mula simula ng lindol bago "Hindi ka pa nakarating..."
+      resultDelay: 2.5,       // segundo bago lumabas ang result pagdating sa Safe Zone
+      // Mga pagkakamaling galing sa report ng player-actions
+      messages: {
+        noDrop: 'Hindi nag-DROP habang lumilindol.',
+        noCover: 'Hindi nagtago sa ilalim ng matibay na mesa.',
+        notHeld: 'Hindi kumapit hanggang matapos ang lindol.',
+        stoodUp: 'Tumayo habang lumilindol pa.',
+        notReached: 'Hindi nakarating sa Safe Zone sa takdang oras.'
+      },
+      // Feedback ayon sa porsyento ng score (unang tugma mula sa itaas)
+      feedback: [
+        { minPercent: 90, message: 'Mahusay! Handa ka sa lindol.' },
+        { minPercent: 60, message: 'Magaling, pero may dapat pang ayusin.' },
+        { minPercent: 0, message: 'Subukan ulit. Balikan ang Drop, Cover, Hold On.' }
+      ]
+    },
 
     // Safe Zone (PLAN Section 5)
     // TODO: i-verify kung pagkakamali ang pumasok sa open area habang lumilindol pa

@@ -32,6 +32,8 @@
   <script src="js/components/fade-screen.js"></script>
   <script src="js/components/area-exits.js"></script>
   <script src="js/components/safe-zone.js"></script>
+  <script src="js/components/scoring.js"></script>
+  <script src="js/components/result-screen.js"></script>
 </head>
 <body>
   <!-- stats = FPS panel sa laptop (pang-test; tatanggalin sa M9)
@@ -49,13 +51,15 @@
          hazard          = mga nahuhulog/nababasag habang lumilindol
          area-exits      = hagdan (fade papunta sa ibang area) at paglabas sa kwarto
          safe-zone       = katapusan ng scenario
+         scoring         = score, oras, pagkakamali, session record
          Parehong pangalan ng lugar ang lahat. -->
     <a-entity id="location-root"
               location-loader="name: classroom"
               earthquake="location: classroom"
               hazard="location: classroom"
               area-exits
-              safe-zone="location: classroom"></a-entity>
+              safe-zone="location: classroom"
+              scoring="location: classroom"></a-entity>
 
     <!-- Player rig: ang rig ang ginagalaw, ang camera ang ulo.
          gamepad-input = nagbabasa ng keyboard, PS4, at Go controller
@@ -73,6 +77,9 @@
 
           <!-- Itim na tabing para sa paglipat ng area (hagdan). Malapit sa mata para takpan ang buong view. -->
           <a-plane id="fade-screen" fade-screen position="0 0 -0.15" width="1" height="1"></a-plane>
+
+          <!-- Result screen: lalabas lang pagkatapos ng scenario -->
+          <a-entity id="result-screen" result-screen position="0 0 -1.5"></a-entity>
 
           <!-- Warning: 1.6 m sa harap, bahagyang nasa ibaba ng gitna ng view.
                Ang mga mensahe ay nasa config ng lugar (warnings). -->

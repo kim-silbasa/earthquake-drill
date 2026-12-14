@@ -16,9 +16,10 @@
     hitMessage  mensahe kapag tinamaan
     afterZone   (opsyonal) lugar na delikado na pagkatapos (hal. bubog). Pagpasok = pagkakamali.
     zoneMessage mensahe kapag pumasok sa afterZone
+    zoneSummary (opsyonal) maikling paliwanag para sa result screen
 
   Mga event sa scene:
-    'mistake'       { id, message }  (isang beses bawat id; para sa scoring sa M7)
+    'mistake'       { id, kind: 'hazard', message, summary }  (isang beses bawat id; para sa scoring)
     'show-warning'  { message, type: 'danger' }
 */
 AFRAME.registerComponent('hazard', {
@@ -100,11 +101,17 @@ AFRAME.registerComponent('hazard', {
     // Tinamaan ba ang player sa mismong sandali?
     var pos = this.data.player.object3D.position;
     if (h.hitZone && this.isInside(h.hitZone, pos.x, pos.z)) {
-      this.mistake(h.id + '-hit', h.hitMessage);
+      this.mistake(h.id + '-hit', h.hitMessage, h.hitMessage);
     }
 
     if (h.afterZone) {
-      this.zones.push({ id: h.id + '-zone', area: h.area, zone: h.afterZone, message: h.zoneMessage });
+      this.zones.push({
+        id: h.id + '-zone',
+        area: h.area,
+        zone: h.afterZone,
+        message: h.zoneMessage,
+        summary: h.zoneSummary || h.zoneMessage
+      });
     }
   },
 
@@ -169,17 +176,18 @@ AFRAME.registerComponent('hazard', {
     for (i = 0; i < this.zones.length; i++) {
       z = this.zones[i];
       if (loader.currentArea === z.area && this.isInside(z.zone, pos.x, pos.z)) {
-        this.mistake(z.id, z.message);
+        this.mistake(z.id, z.message, z.summary);
       }
     }
   },
 
-  mistake: function (id, message) {
+  // message = babala sa player ngayon; summary = para sa listahan sa result screen
+  mistake: function (id, message, summary) {
     if (this.recorded[id]) {
       return;
     }
     this.recorded[id] = true;
-    this.el.sceneEl.emit('mistake', { id: id, message: message });
+    this.el.sceneEl.emit('mistake', { id: id, kind: 'hazard', message: message, summary: summary });
     this.el.sceneEl.emit('show-warning', { message: message, type: 'danger' });
   }
 });

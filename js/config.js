@@ -80,6 +80,12 @@ var GAME_CONFIG = {
     sounds: { danger: 'warningDanger', hint: 'warningHint' }
   },
 
+  // Para sa session record. Pansamantala: walang login at walang Test mode pa.
+  session: {
+    userId: 'guest',
+    mode: 'training'
+  },
+
   debug: {
     // true = ipakita ang debug panel (status ng controller, lindol, kalagayan, FPS)
     showPanel: true,

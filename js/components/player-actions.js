@@ -24,6 +24,7 @@ AFRAME.registerComponent('player-actions', {
     var location = LOCATIONS[this.data.location];
     this.coverZones = (location && location.coverZones) || [];
 
+    this.frozen = false;        // true kapag tapos na ang scenario (result screen)
     this.isDropped = false;     // naka-DROP ba
     this.holdPressed = false;   // hawak ba ang HOLD button
     this.isHoldingOn = false;   // HOLD + naka-DROP + nasa cover
@@ -53,11 +54,13 @@ AFRAME.registerComponent('player-actions', {
     this.onHoldStart = function () { self.holdPressed = true; };
     this.onHoldEnd = function () { self.holdPressed = false; };
     this.onPhase = function (event) { self.setPhase(event.detail.phase); };
+    this.onEnded = function () { self.frozen = true; };
 
     this.el.addEventListener('action-drop', this.onDrop);
     this.el.addEventListener('action-hold-start', this.onHoldStart);
     this.el.addEventListener('action-hold-end', this.onHoldEnd);
     this.el.sceneEl.addEventListener('quake-phase', this.onPhase);
+    this.el.sceneEl.addEventListener('scenario-ended', this.onEnded);
   },
 
   remove: function () {
@@ -65,6 +68,7 @@ AFRAME.registerComponent('player-actions', {
     this.el.removeEventListener('action-hold-start', this.onHoldStart);
     this.el.removeEventListener('action-hold-end', this.onHoldEnd);
     this.el.sceneEl.removeEventListener('quake-phase', this.onPhase);
+    this.el.sceneEl.removeEventListener('scenario-ended', this.onEnded);
   },
 
   // Segundo mula simula ng lindol (null kung hindi pa lumilindol)
@@ -82,6 +86,9 @@ AFRAME.registerComponent('player-actions', {
   },
 
   toggleDrop: function () {
+    if (this.frozen) {
+      return;
+    }
     if (!this.isDropped) {
       this.isDropped = true;
       this.addLog('drop');
@@ -139,9 +146,9 @@ AFRAME.registerComponent('player-actions', {
     return null;
   },
 
-  // Ginagamit ng gamepad-move: 0 kapag naka-HOLD, mas mabagal kapag naka-DROP
+  // Ginagamit ng gamepad-move: 0 kapag naka-HOLD o tapos na, mas mabagal kapag naka-DROP
   getSpeedFactor: function () {
-    if (this.isHoldingOn) {
+    if (this.frozen || this.isHoldingOn) {
       return 0;
     }
     if (this.isDropped) {

@@ -61,11 +61,22 @@ AFRAME.registerComponent('warning', {
       });
     };
     this.el.sceneEl.addEventListener('show-warning', this.onShowWarning);
+
+    // Kapag tapos na ang scenario: itigil at itago ang lahat ng warning (result screen na)
+    this.stopped = false;
+    this.onEnded = function () {
+      self.stopped = true;
+      self.queue = [];
+      self.current = null;
+      self.el.setAttribute('visible', false);
+    };
+    this.el.sceneEl.addEventListener('scenario-ended', this.onEnded);
   },
 
   remove: function () {
     this.el.sceneEl.removeEventListener('quake-phase', this.onPhase);
     this.el.sceneEl.removeEventListener('show-warning', this.onShowWarning);
+    this.el.sceneEl.removeEventListener('scenario-ended', this.onEnded);
   },
 
   // Background (plane) at text. Nakatago hangga't walang warning.
@@ -103,6 +114,9 @@ AFRAME.registerComponent('warning', {
 
   tick: function (time) {
     this.time = time;
+    if (this.stopped) {
+      return;
+    }
     this.checkTriggers();
     this.updateDisplay();
   },
