@@ -40,7 +40,7 @@ AFRAME.registerComponent('warning', {
     this.hideAt = 0;            // kailan itatago (ms)
     this.nextAllowed = 0;       // pinakamaagang oras ng susunod na warning (ms)
 
-    this.time = 0;
+    this.time = this.el.sceneEl.time || 0;   // kasalukuyang oras ng scene (ms)
     this.phase = 'waiting';
     this.phaseStart = 0;        // kailan nagsimula ang yugto (ms)
     this.startTime = null;      // kailan pinindot ang START (ms)
@@ -77,6 +77,11 @@ AFRAME.registerComponent('warning', {
     this.el.sceneEl.removeEventListener('quake-phase', this.onPhase);
     this.el.sceneEl.removeEventListener('show-warning', this.onShowWarning);
     this.el.sceneEl.removeEventListener('scenario-ended', this.onEnded);
+    // Burahin ang display, para walang doble kapag ginawa ulit ang component (bagong laro)
+    if (this.planeEl && this.planeEl.parentNode) {
+      this.planeEl.parentNode.removeChild(this.planeEl);
+    }
+    this.el.setAttribute('visible', false);
   },
 
   // Background (plane) at text. Nakatago hangga't walang warning.

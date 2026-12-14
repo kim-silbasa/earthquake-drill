@@ -5,8 +5,8 @@
   galing sa config ng lugar (LOCATIONS[name].earthquake).
 
   Mga yugto (phase):
-    waiting  -> naghihintay ng START (o autoStart sa config)
-    calm     -> normal na eksena
+    waiting  -> naghihintay ng START (kapag startOnLoad: false lang)
+    calm     -> normal na eksena (agad pagka-load, kapag startOnLoad: true)
     shaking  -> lumilindol: ramp up, peak, ramp down
     after    -> tapos na ang lindol
 
@@ -17,7 +17,8 @@
 */
 AFRAME.registerComponent('earthquake', {
   schema: {
-    location: { type: 'string', default: 'classroom' }   // pangalan sa LOCATIONS
+    location: { type: 'string', default: 'classroom' },   // pangalan sa LOCATIONS
+    startOnLoad: { type: 'boolean', default: true }       // true = magsisimula agad ang normal na eksena
   },
 
   init: function () {
@@ -27,7 +28,9 @@ AFRAME.registerComponent('earthquake', {
     this.settings = location ? location.earthquake : null;
     this.phase = 'waiting';
     this.intensity = 0;
-    this.time = 0;          // oras ng huling frame (ms)
+    // Oras ng huling frame (ms). Kunin ang kasalukuyang oras ng scene, kasi puwedeng
+    // gawin ang component na ito sa gitna ng laro (bagong lugar mula sa menu).
+    this.time = this.el.sceneEl.time || 0;
     this.phaseStart = 0;    // kailan nagsimula ang yugto (ms)
 
     if (!this.settings) {
@@ -43,7 +46,7 @@ AFRAME.registerComponent('earthquake', {
     };
     this.el.sceneEl.addEventListener('action-start', this.onStart);
 
-    if (GAME_CONFIG.debug.autoStart) {
+    if (this.data.startOnLoad) {
       this.setPhase('calm');
     }
   },

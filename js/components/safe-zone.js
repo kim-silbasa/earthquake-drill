@@ -20,7 +20,7 @@ AFRAME.registerComponent('safe-zone', {
     var location = LOCATIONS[this.data.location];
     this.zone = location ? location.safeZone : null;
     this.phase = 'waiting';
-    this.time = 0;
+    this.time = this.el.sceneEl.time || 0;
     this.quakeEnd = null;
     this.reached = false;
     this.mistakeRecorded = false;

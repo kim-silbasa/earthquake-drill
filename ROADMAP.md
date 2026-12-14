@@ -52,7 +52,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - [x] **M5: Warning component**
 - [x] **M6: Mga hazard, paglikas, at Safe Zone**
 - [x] **M7: Scoring at result screen**
-- [ ] **M8: Start screen at Location Select**
+- [x] **M8: Start screen at Location Select**
 - [ ] **M9: Buong run sa Go at pag-polish**
 
 ---
@@ -266,9 +266,13 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
   - Dito rin magbubukas ang audio, dahil kailangan muna ng pindot ng user bago tumunog.
 - **Mga file:**
   - `js/components/menu.js` (bago)
-  - `js/main.js`: daloy ng laro
-  - `js/location-loader.js`
-  - `index.html`
+  - `js/main.js`: daloy ng laro (bagong `#location-root` sa bawat laro, walang reload)
+  - `js/config.js`: `menu.locations`, `debug.skipMenu` (pinalitan ang `autoStart`), tunog na `uiSelect`
+  - `js/audio.js`: `stopAll()`
+  - `result-screen.js` (`result-continue` imbes na reload), `earthquake.js` (`startOnLoad`),
+    `warning.js` (nililinis ang sarili), `camera-shake.js` at `gamepad-move.js` (hinahanap ulit ang bagong lugar),
+    oras mula sa `sceneEl.time` sa mga component ng lugar
+  - `index.html`: `#menu`, `#menu-floor`; tinanggal ang nakapirming `#location-root`
 - **Test sa laptop at Go:** kumpletuhin ang buong daloy nang dalawang beses, nang hindi nire-refresh ang page.
 - **Risk:** puwedeng bumigat ang memory kapag paulit-ulit ang pag-load. I-check ang FPS sa ikalawang run.
 - **Commit:** `Add start screen and location select with classroom`

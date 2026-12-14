@@ -34,6 +34,7 @@
   <script src="js/components/safe-zone.js"></script>
   <script src="js/components/scoring.js"></script>
   <script src="js/components/result-screen.js"></script>
+  <script src="js/components/menu.js"></script>
 </head>
 <body>
   <!-- stats = FPS panel sa laptop (pang-test; tatanggalin sa M9)
@@ -45,21 +46,17 @@
     <a-entity light="type: ambient; intensity: 0.6"></a-entity>
     <a-entity light="type: directional; intensity: 0.6" position="2 4 2"></a-entity>
 
-    <!-- Dito binubuo ang lugar mula sa config (js/locations/classroom.js).
+    <!-- Sahig habang nasa menu (nakatago habang naglalaro) -->
+    <a-plane id="menu-floor" rotation="-90 0 0" width="20" height="20" color="#90A4AE"></a-plane>
+
+    <!-- Ang lugar (#location-root) ay ginagawa ng js/main.js kapag pumili sa Location Select:
          location-loader = nagtatayo ng area (isa lang kada pagkakataon)
          earthquake      = engine ng lindol
          hazard          = mga nahuhulog/nababasag habang lumilindol
          area-exits      = hagdan (fade papunta sa ibang area) at paglabas sa kwarto
          safe-zone       = katapusan ng scenario
          scoring         = score, oras, pagkakamali, session record
-         Parehong pangalan ng lugar ang lahat. -->
-    <a-entity id="location-root"
-              location-loader="name: classroom"
-              earthquake="location: classroom"
-              hazard="location: classroom"
-              area-exits
-              safe-zone="location: classroom"
-              scoring="location: classroom"></a-entity>
+         Binubura ito pagbalik sa menu, at bago ang ginagawa sa bawat laro. -->
 
     <!-- Player rig: ang rig ang ginagalaw, ang camera ang ulo.
          gamepad-input = nagbabasa ng keyboard, PS4, at Go controller
@@ -78,6 +75,9 @@
           <!-- Itim na tabing para sa paglipat ng area (hagdan). Malapit sa mata para takpan ang buong view. -->
           <a-plane id="fade-screen" fade-screen position="0 0 -0.15" width="1" height="1"></a-plane>
 
+          <!-- Start screen at Location Select -->
+          <a-entity id="menu" menu position="0 0 -1.5"></a-entity>
+
           <!-- Result screen: lalabas lang pagkatapos ng scenario -->
           <a-entity id="result-screen" result-screen position="0 0 -1.5"></a-entity>
 
@@ -91,7 +91,7 @@
                Pang-test lang; itago gamit ang GAME_CONFIG.debug.showPanel. -->
           <a-plane id="debug-panel" position="0 -0.6 -1.2" width="1.4" height="0.54" color="#000000" opacity="0.6">
             <a-text id="quake-status"
-                    value="Pindutin ang START (Enter / Options) para magsimula."
+                    value="Nasa menu."
                     align="center"
                     color="#FF8A65"
                     width="1.3"

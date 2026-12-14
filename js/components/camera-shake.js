@@ -10,11 +10,15 @@
 */
 AFRAME.registerComponent('camera-shake', {
   init: function () {
-    this.quakeEl = document.querySelector('[earthquake]');
+    this.quakeEl = null;
     this.moved = false;
   },
 
   tick: function (time) {
+    // Hanapin ulit kung napalitan ang lugar (bagong #location-root sa bawat laro)
+    if (!this.quakeEl || !this.quakeEl.parentNode) {
+      this.quakeEl = document.querySelector('[earthquake]');
+    }
     var quake = this.quakeEl && this.quakeEl.components.earthquake;
     var settings = GAME_CONFIG.earthquake;
     var intensity = quake ? quake.intensity : 0;

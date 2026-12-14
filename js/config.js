@@ -65,7 +65,8 @@ var GAME_CONFIG = {
       warningHint: { file: 'warning-hint.wav', loop: false, volume: 0.6 },
       crash: { file: 'crash.mp3', loop: false, volume: 0.9 },
       glassBreak: { file: 'glass-break.mp3', loop: false, volume: 0.9 },
-      safeZone: { file: 'safe-zone.wav', loop: false, volume: 0.8 }
+      safeZone: { file: 'safe-zone.wav', loop: false, volume: 0.8 },
+      uiSelect: { file: 'ui-select.wav', loop: false, volume: 0.6 }
     }
   },
 
@@ -80,6 +81,15 @@ var GAME_CONFIG = {
     sounds: { danger: 'warningDanger', hint: 'warningHint' }
   },
 
+  // Mga lugar sa Location Select. id = pangalan sa LOCATIONS. enabled: false = "Malapit na".
+  menu: {
+    locations: [
+      { id: 'classroom', label: 'Classroom', enabled: true },
+      { id: 'outside', label: 'Labas ng building', enabled: false },
+      { id: 'mall', label: 'Mall', enabled: false }
+    ]
+  },
+
   // Para sa session record. Pansamantala: walang login at walang Test mode pa.
   session: {
     userId: 'guest',
@@ -92,9 +102,8 @@ var GAME_CONFIG = {
     // Kapag may numero: papalitan ang tagal ng normal na eksena (segundo) para mabilis mag-test.
     // Gawing null para gamitin ang nasa config ng lugar (2 hanggang 3 minuto).
     calmDuration: 10,
-    // true = magsisimula agad pagka-load, hindi na kailangang pindutin ang START.
-    // Gamitin kapag Go controller lang ang hawak (wala pa itong START button).
-    autoStart: false
+    // true = lalaktawan ang start screen at Location Select; diretso sa Classroom.
+    skipMenu: false
   }
 };
 

@@ -23,7 +23,7 @@ AFRAME.registerComponent('scoring', {
   init: function () {
     var location = LOCATIONS[this.data.location];
     this.settings = location ? location.scoring : null;
-    this.time = 0;
+    this.time = this.el.sceneEl.time || 0;
     this.quakeStart = null;
     this.reachedTime = null;   // kailan nakarating sa Safe Zone (ms)
     this.report = null;        // mula sa player-actions

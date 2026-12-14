@@ -32,7 +32,7 @@ AFRAME.registerComponent('player-actions', {
     this.state = '';            // text ng kalagayan para sa debug panel
 
     this.phase = 'waiting';     // yugto ng lindol
-    this.time = 0;              // oras ng huling frame (ms)
+    this.time = this.el.sceneEl.time || 0;   // oras ng huling frame (ms)
     this.quakeStart = null;     // kailan nagsimula ang lindol (ms)
     this.crouchY = 0;           // kasalukuyang baba ng rig (0 = nakatayo)
 

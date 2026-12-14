@@ -35,7 +35,7 @@ AFRAME.registerComponent('hazard', {
     this.zones = [];           // mga aktibong afterZone
     this.recorded = {};        // mga pagkakamaling naitala na (para isang beses lang)
     this.animations = [];      // mga object na gumagalaw (nahuhulog)
-    this.time = 0;
+    this.time = this.el.sceneEl.time || 0;
     this.quakeStart = null;
 
     var self = this;

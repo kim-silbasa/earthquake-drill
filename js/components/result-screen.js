@@ -4,31 +4,43 @@
   Nakatago hanggang dumating ang 'scenario-ended' (mula sa scoring).
 
   Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, feedback.
-  START (Options / Enter): ulitin. Sa ngayon, nire-reload ang page; sa M8 papalitan ng menu.
+  DROP o START (X / Space / Enter / Options / Go trigger): magpatuloy.
+  Nagpapadala ng 'result-continue' sa scene; ang main.js ang babalik sa Location Select
+  (walang reload, kaya hindi lalabas sa VR mode).
 */
 AFRAME.registerComponent('result-screen', {
   schema: {
-    maxMistakes: { type: 'int', default: 3 }   // ilang pagkakamali ang ipapakita (para mabasa sa Go)
+    maxMistakes: { type: 'int', default: 3 },   // ilang pagkakamali ang ipapakita (para mabasa sa Go)
+    cooldown: { type: 'number', default: 1.5 }  // segundo bago tumanggap ng pindot (para mabasa muna)
   },
 
   init: function () {
     this.shown = false;
+    this.shownAt = 0;
     this.buildDisplay();
 
     var self = this;
     this.onEnded = function (event) { self.show(event.detail.result); };
-    this.onStart = function () {
-      if (self.shown) {
-        window.location.reload();
+    this.onContinue = function () {
+      if (self.shown && Date.now() - self.shownAt >= self.data.cooldown * 1000) {
+        self.hide();
+        self.el.sceneEl.emit('result-continue');
       }
     };
     this.el.sceneEl.addEventListener('scenario-ended', this.onEnded);
-    this.el.sceneEl.addEventListener('action-start', this.onStart);
+    this.el.sceneEl.addEventListener('action-start', this.onContinue);
+    this.el.sceneEl.addEventListener('action-drop', this.onContinue);
   },
 
   remove: function () {
     this.el.sceneEl.removeEventListener('scenario-ended', this.onEnded);
-    this.el.sceneEl.removeEventListener('action-start', this.onStart);
+    this.el.sceneEl.removeEventListener('action-start', this.onContinue);
+    this.el.sceneEl.removeEventListener('action-drop', this.onContinue);
+  },
+
+  hide: function () {
+    this.shown = false;
+    this.el.setAttribute('visible', false);
   },
 
   makeText: function (y, width, wrapCount, color) {
@@ -68,6 +80,7 @@ AFRAME.registerComponent('result-screen', {
 
   show: function (result) {
     this.shown = true;
+    this.shownAt = Date.now();
 
     this.titleEl.setAttribute('value', result.reached ?
       'Nakarating ka sa ligtas na lugar!' :
@@ -80,7 +93,7 @@ AFRAME.registerComponent('result-screen', {
 
     this.mistakesEl.setAttribute('value', this.formatMistakes(result.mistakes));
     this.feedbackEl.setAttribute('value', result.feedback);
-    this.restartEl.setAttribute('value', 'Pindutin ang START (Options / Enter) para ulitin.');
+    this.restartEl.setAttribute('value', 'Pindutin ang X para bumalik sa pagpili ng lugar.');
 
     this.el.setAttribute('visible', true);
     this.keepOnTop();

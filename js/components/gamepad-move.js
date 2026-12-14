@@ -13,8 +13,7 @@
 */
 AFRAME.registerComponent('gamepad-move', {
   schema: {
-    speed: { type: 'number', default: 1.5 },               // metro bawat segundo
-    locationRoot: { type: 'selector', default: '#location-root' }
+    speed: { type: 'number', default: 1.5 }               // metro bawat segundo
   },
 
   init: function () {
@@ -105,7 +104,8 @@ AFRAME.registerComponent('gamepad-move', {
   },
 
   getColliders: function () {
-    var root = this.data.locationRoot;
+    // Hinahanap bawat frame, kasi bagong #location-root ang ginagawa sa bawat laro
+    var root = document.getElementById('location-root');
     var loader = root && root.components['location-loader'];
     return loader ? loader.colliders : [];
   },

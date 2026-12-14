@@ -70,11 +70,20 @@ var GameAudio = (function () {
     sound.el.volume = sound.settings.volume * amount;
   }
 
+  // Patigilin ang lahat (hal. kapag umalis sa lugar)
+  function stopAll() {
+    var name;
+    for (name in sounds) {
+      stop(name);
+    }
+  }
+
   load();
 
   return {
     play: play,
     stop: stop,
+    stopAll: stopAll,
     setVolume: setVolume
   };
 })();
