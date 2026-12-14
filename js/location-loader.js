@@ -5,6 +5,7 @@
 
   - Gumagawa ng isang <a-entity> bawat object sa config.
   - Inililista ang mga "solid" na object bilang collider (para sa gamepad-move).
+  - Nilalagyan ng shake-object ang mga object na may "shakes: true".
   - Inilalagay ang player sa playerStart.
 */
 AFRAME.registerComponent('location-loader', {
@@ -51,6 +52,13 @@ AFRAME.registerComponent('location-loader', {
     if (obj.rotation) {
       el.setAttribute('rotation', { x: obj.rotation[0], y: obj.rotation[1], z: obj.rotation[2] });
     }
+    // Yumayanig kapag lumilindol (tingnan ang js/components/shake-object.js)
+    if (obj.shakes) {
+      el.setAttribute('shake-object', {
+        amount: obj.shakeAmount || GAME_CONFIG.earthquake.objectShakeAmount,
+        phase: obj.shakePhase !== undefined ? obj.shakePhase : -1
+      });
+    }
     this.el.appendChild(el);
 
     if (obj.solid) {
@@ -91,6 +99,7 @@ AFRAME.registerComponent('location-loader', {
 
     this.colliders.push({
       id: obj.id,
+      crouchPassable: !!obj.crouchPassable,   // true = madadaanan kapag naka-DROP (hal. ilalim ng mesa)
       minX: p[0] - halfW,
       maxX: p[0] + halfW,
       minZ: p[2] - halfD,

@@ -12,6 +12,9 @@
   <!-- Mga setting ng laro (dapat mauna sa lahat) -->
   <script src="js/config.js"></script>
 
+  <!-- Tunog (gumagamit ng GAME_CONFIG.audio) -->
+  <script src="js/audio.js"></script>
+
   <!-- Mga lugar (config lang, walang code ng laro) -->
   <script src="js/locations/classroom.js"></script>
 
@@ -20,6 +23,10 @@
   <script src="js/components/gamepad-input.js"></script>
   <script src="js/components/gamepad-move.js"></script>
   <script src="js/components/fps-counter.js"></script>
+  <script src="js/components/earthquake.js"></script>
+  <script src="js/components/shake-object.js"></script>
+  <script src="js/components/camera-shake.js"></script>
+  <script src="js/components/player-actions.js"></script>
 </head>
 <body>
   <!-- stats = FPS panel sa laptop (pang-test; tatanggalin sa M9)
@@ -31,44 +38,61 @@
     <a-entity light="type: ambient; intensity: 0.6"></a-entity>
     <a-entity light="type: directional; intensity: 0.6" position="2 4 2"></a-entity>
 
-    <!-- Dito binubuo ang lugar mula sa config (js/locations/classroom.js) -->
-    <a-entity id="location-root" location-loader="name: classroom"></a-entity>
+    <!-- Dito binubuo ang lugar mula sa config (js/locations/classroom.js).
+         earthquake = engine ng lindol (parehong pangalan ng lugar) -->
+    <a-entity id="location-root"
+              location-loader="name: classroom"
+              earthquake="location: classroom"></a-entity>
 
     <!-- Player rig: ang rig ang ginagalaw, ang camera ang ulo.
          gamepad-input = nagbabasa ng keyboard, PS4, at Go controller
          gamepad-move  = naglalakad ayon sa gamepad-input, may collision
+         player-actions = Drop, Cover, Hold On (parehong pangalan ng lugar)
          Ang simulang posisyon ay galing sa playerStart ng config. -->
-    <a-entity id="rig" gamepad-input gamepad-move="speed: 1.5">
-      <!-- Patay ang default WASD ng A-Frame; gamepad-input na ang bahala sa keyboard -->
-      <a-camera position="0 1.6 0" wasd-controls-enabled="false">
+    <a-entity id="rig"
+              gamepad-input
+              gamepad-move="speed: 1.5"
+              player-actions="location: classroom">
+      <!-- shake-holder: dito ang camera shake (hindi sa camera, kasi ino-override ito ng headset) -->
+      <a-entity id="shake-holder" camera-shake>
+        <!-- Patay ang default WASD ng A-Frame; gamepad-input na ang bahala sa keyboard -->
+        <a-camera position="0 1.6 0" wasd-controls-enabled="false">
 
-        <!-- Debug panel: nakadikit sa tingin, bahagyang nasa ibaba ng gitna.
-             Pang-test lang; papalitan sa M8. -->
-        <a-plane position="0 -0.4 -1.2" width="1.4" height="0.42" color="#000000" opacity="0.6">
-          <a-text id="status"
-                  value="Walang controller. Pindutin ang kahit anong button."
-                  align="center"
-                  color="#FFFFFF"
-                  width="1.3"
-                  wrap-count="34"
-                  position="0 0.12 0.01"></a-text>
-          <a-text id="action-status"
-                  value="Huling action: wala pa"
-                  align="center"
-                  color="#FFEB3B"
-                  width="1.3"
-                  wrap-count="34"
-                  position="0 -0.02 0.01"></a-text>
-          <a-text id="fps-status"
-                  fps-counter
-                  value="FPS: ..."
-                  align="center"
-                  color="#80DEEA"
-                  width="1.3"
-                  wrap-count="34"
-                  position="0 -0.14 0.01"></a-text>
-        </a-plane>
-      </a-camera>
+          <!-- Debug panel: nakadikit sa tingin, bahagyang nasa ibaba ng gitna.
+               Pang-test lang; papalitan sa M8. -->
+          <a-plane position="0 -0.4 -1.2" width="1.4" height="0.54" color="#000000" opacity="0.6">
+            <a-text id="quake-status"
+                    value="Pindutin ang START (Enter / Options) para magsimula."
+                    align="center"
+                    color="#FF8A65"
+                    width="1.3"
+                    wrap-count="34"
+                    position="0 0.19 0.01"></a-text>
+            <a-text id="status"
+                    value="Walang controller. Pindutin ang kahit anong button."
+                    align="center"
+                    color="#FFFFFF"
+                    width="1.3"
+                    wrap-count="34"
+                    position="0 0.07 0.01"></a-text>
+            <a-text id="action-status"
+                    value="Kalagayan: Nakatayo"
+                    align="center"
+                    color="#FFEB3B"
+                    width="1.3"
+                    wrap-count="34"
+                    position="0 -0.06 0.01"></a-text>
+            <a-text id="fps-status"
+                    fps-counter
+                    value="FPS: ..."
+                    align="center"
+                    color="#80DEEA"
+                    width="1.3"
+                    wrap-count="34"
+                    position="0 -0.18 0.01"></a-text>
+          </a-plane>
+        </a-camera>
+      </a-entity>
 
       <!-- Controller ng Oculus Go (backup). Walang 3D model para magaan. -->
       <a-entity id="go-controller" oculus-go-controls="model: false"></a-entity>

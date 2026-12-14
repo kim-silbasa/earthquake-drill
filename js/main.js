@@ -3,7 +3,9 @@
   Pangkalahatang script ng laro. Sa ngayon:
   - Nagla-log kapag may nakonekta o natanggal na gamepad.
   - Ina-update ang status text ayon sa controller na ginagamit.
-  - Ipinapakita ang huling action (DROP, HOLD, BITAW, START) para sa pag-test.
+  - Nilo-log ang mga action (DROP, HOLD, BITAW, START) sa console.
+  - Ipinapakita ang kalagayan ng player (Nakatayo, Naka-DROP, Nasa ilalim ng mesa, HOLD).
+  - Ipinapakita ang yugto ng lindol (naghihintay, normal, lumilindol, tapos na).
 */
 (function () {
   var MAX_NAME_LENGTH = 40;   // putulin ang mahahabang pangalan para magkasya sa screen
@@ -11,6 +13,8 @@
   var rigEl = document.getElementById('rig');
   var statusEl = document.getElementById('status');
   var actionStatusEl = document.getElementById('action-status');
+  var quakeStatusEl = document.getElementById('quake-status');
+  var sceneEl = document.querySelector('a-scene');
 
   function shortName(id) {
     if (id.length > MAX_NAME_LENGTH) {
@@ -33,16 +37,31 @@
     }
   });
 
-  // Mga action mula sa gamepad-input (pang-test muna; gagamitin sa M4 at M8)
-  function showAction(name) {
+  // Mga action mula sa gamepad-input (console lang, para sa pag-test)
+  function logAction(name) {
     console.log('[main] Action:', name);
-    actionStatusEl.setAttribute('value', 'Huling action: ' + name);
   }
 
-  rigEl.addEventListener('action-drop', function () { showAction('DROP'); });
-  rigEl.addEventListener('action-hold-start', function () { showAction('HOLD'); });
-  rigEl.addEventListener('action-hold-end', function () { showAction('BITAW'); });
-  rigEl.addEventListener('action-start', function () { showAction('START'); });
+  rigEl.addEventListener('action-drop', function () { logAction('DROP'); });
+  rigEl.addEventListener('action-hold-start', function () { logAction('HOLD'); });
+  rigEl.addEventListener('action-hold-end', function () { logAction('BITAW'); });
+  rigEl.addEventListener('action-start', function () { logAction('START'); });
+
+  // Kalagayan ng player mula sa player-actions (Nakatayo, Naka-DROP, Nasa ilalim ng mesa, HOLD)
+  rigEl.addEventListener('player-state', function (event) {
+    actionStatusEl.setAttribute('value', 'Kalagayan: ' + event.detail.state);
+  });
+
+  // Yugto ng lindol mula sa earthquake component (pang-test muna; warning system sa M5)
+  var QUAKE_TEXT = {
+    waiting: 'Pindutin ang START (Enter / Options) para magsimula.',
+    calm: 'Normal na eksena...',
+    shaking: 'LUMILINDOL!',
+    after: 'Tapos na ang lindol.'
+  };
+  sceneEl.addEventListener('quake-phase', function (event) {
+    quakeStatusEl.setAttribute('value', QUAKE_TEXT[event.detail.phase] || event.detail.phase);
+  });
 
   // Mula sa browser (dagdag na impormasyon sa console)
   window.addEventListener('gamepadconnected', function (event) {

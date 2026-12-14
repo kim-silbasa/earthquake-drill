@@ -1,0 +1,120 @@
+/*
+  earthquake
+  Ilagay sa #location-root, kasama ang location-loader (parehong pangalan ng lugar).
+  Ang "engine" ng lindol. Pareho ito sa lahat ng lugar; ang tagal at mga tunog ay
+  galing sa config ng lugar (LOCATIONS[name].earthquake).
+
+  Mga yugto (phase):
+    waiting  -> naghihintay ng START (o autoStart sa config)
+    calm     -> normal na eksena
+    shaking  -> lumilindol: ramp up, peak, ramp down
+    after    -> tapos na ang lindol
+
+  Ibinibigay sa iba:
+    this.phase       kasalukuyang yugto
+    this.intensity   lakas ng yanig ngayon, 0 hanggang 1
+    'quake-phase'    event sa scene kapag nagbago ang yugto ({ phase: '...' })
+*/
+AFRAME.registerComponent('earthquake', {
+  schema: {
+    location: { type: 'string', default: 'classroom' }   // pangalan sa LOCATIONS
+  },
+
+  init: function () {
+    var locationName = this.data.location;
+    var location = LOCATIONS[locationName];
+
+    this.settings = location ? location.earthquake : null;
+    this.phase = 'waiting';
+    this.intensity = 0;
+    this.time = 0;          // oras ng huling frame (ms)
+    this.phaseStart = 0;    // kailan nagsimula ang yugto (ms)
+
+    if (!this.settings) {
+      console.error('[earthquake] Walang "earthquake" sa config ng ' + locationName);
+      return;
+    }
+
+    var self = this;
+    this.onStart = function () {
+      if (self.phase === 'waiting') {
+        self.setPhase('calm');
+      }
+    };
+    this.el.sceneEl.addEventListener('action-start', this.onStart);
+
+    if (GAME_CONFIG.debug.autoStart) {
+      this.setPhase('calm');
+    }
+  },
+
+  remove: function () {
+    this.el.sceneEl.removeEventListener('action-start', this.onStart);
+  },
+
+  getCalmDuration: function () {
+    var debugValue = GAME_CONFIG.debug.calmDuration;
+    if (debugValue !== null && debugValue !== undefined) {
+      return debugValue;
+    }
+    return this.settings.calmDuration;
+  },
+
+  setPhase: function (phase) {
+    var sounds = this.settings.sounds;
+
+    this.phase = phase;
+    this.phaseStart = this.time;
+    console.log('[earthquake] Yugto: ' + phase);
+
+    if (phase === 'calm') {
+      GameAudio.play(sounds.calm);
+    } else if (phase === 'shaking') {
+      GameAudio.stop(sounds.calm);
+      GameAudio.play(sounds.start);
+      GameAudio.setVolume(sounds.loop, 0);
+      GameAudio.play(sounds.loop);
+    } else if (phase === 'after') {
+      GameAudio.stop(sounds.loop);
+    }
+
+    this.el.sceneEl.emit('quake-phase', { phase: phase });
+  },
+
+  tick: function (time) {
+    this.time = time;
+    if (!this.settings) {
+      return;
+    }
+
+    var elapsed = (time - this.phaseStart) / 1000;   // segundo mula simula ng yugto
+
+    if (this.phase === 'calm' && elapsed >= this.getCalmDuration()) {
+      this.setPhase('shaking');
+      return;
+    }
+
+    if (this.phase === 'shaking') {
+      var s = this.settings;
+      if (elapsed >= s.rampUp + s.peakDuration + s.rampDown) {
+        this.intensity = 0;
+        this.setPhase('after');
+        return;
+      }
+      this.intensity = this.computeIntensity(elapsed);
+      GameAudio.setVolume(s.sounds.loop, this.intensity);
+    }
+  },
+
+  // Lakas ng yanig (0 hanggang 1) ayon sa segundo mula simula ng lindol
+  computeIntensity: function (t) {
+    var s = this.settings;
+    if (t < s.rampUp) {
+      return t / s.rampUp;                                       // ramp up
+    }
+    if (t < s.rampUp + s.peakDuration) {
+      return 1;                                                  // peak
+    }
+    return 1 - (t - s.rampUp - s.peakDuration) / s.rampDown;     // ramp down
+  }
+});

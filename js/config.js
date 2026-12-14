@@ -30,13 +30,47 @@ var GAME_CONFIG = {
 
   player: {
     // "Lapad" ng player para sa collision (metro). Mas malaki = mas malayo sa pader.
-    radius: 0.25
+    radius: 0.25,
+    // Gaano kababa ang view kapag naka-DROP (metro). 1.0 = mula 1.6m, magiging 0.6m ang mata.
+    crouchDepth: 1.0,
+    // Bilis ng lakad kapag naka-DROP (0.4 = 40% ng normal na bilis)
+    crouchSpeedFactor: 0.4,
+    // Ilang segundo bago tuluyang makababa o makatayo (unti-unti, para komportable)
+    crouchTime: 0.3
   },
 
   graphics: {
     // Shader ng mga object: 'standard' (may ilaw at anino ng kulay) o 'flat' (mas magaan, walang ilaw).
     // Kung mababa ang FPS sa Oculus Go, subukan ang 'flat'.
     shader: 'standard'
+  },
+
+  earthquake: {
+    // Lakas ng camera shake sa metro (0.015 = 1.5 cm). Position lang, walang rotation.
+    shakeIntensity: 0.015,
+    // true = PATAY ang camera shake (yumayanig pa rin ang mga gamit). Para sa madaling mahilo.
+    comfortMode: false,
+    // Default na layo ng yanig ng mga gamit (metro). Puwedeng palitan bawat object sa config ng lugar.
+    objectShakeAmount: 0.02
+  },
+
+  audio: {
+    folder: 'assets/audio/',
+    // volume: 0 hanggang 1. Sa rumble, ito ang volume sa pinakamalakas na yanig.
+    sounds: {
+      rumble: { file: 'earthquake-rumble.mp3', loop: true, volume: 1.0 },
+      alarm: { file: 'alarm.wav', loop: false, volume: 0.8 },
+      ambience: { file: 'classroom-ambience.mp3', loop: true, volume: 0.3 }
+    }
+  },
+
+  debug: {
+    // Kapag may numero: papalitan ang tagal ng normal na eksena (segundo) para mabilis mag-test.
+    // Gawing null para gamitin ang nasa config ng lugar (2 hanggang 3 minuto).
+    calmDuration: 10,
+    // true = magsisimula agad pagka-load, hindi na kailangang pindutin ang START.
+    // Gamitin kapag Go controller lang ang hawak (wala pa itong START button).
+    autoStart: false
   }
 };
 

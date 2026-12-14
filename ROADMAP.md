@@ -36,7 +36,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 | `safe-zone.wav` | Pagdating sa Safe Zone | M6 | Hindi |
 | `ui-select.wav` | Pagpili sa menu (opsyonal) | M8 | Hindi |
 
-> **Bago ang M3:** paliitin ang `earthquake-rumble.mp3`, na 11 MB ngayon. Kumuha ng 10 hanggang 20 segundo, gawing mono, at i-export sa 96 kbps (mga 150 hanggang 250 KB). Paliitin din ang `classroom-ambience.mp3` sa 20 hanggang 30 segundo. **Huwag i-commit ang 11 MB na bersyon**, dahil mananatili ito sa Git history.
+> **Mungkahi (hindi na hadlang):** paliitin ang `earthquake-rumble.mp3`, na 11 MB ngayon. Kumuha ng 10 hanggang 20 segundo, gawing mono, at i-export sa 96 kbps (mga 150 hanggang 250 KB). Paliitin din ang `classroom-ambience.mp3` sa 20 hanggang 30 segundo. Sa M3, HTML audio (streaming) ang ginamit kaya hindi na binubuksan nang buo sa memory ang file. Pero mas mabilis pa ring mag-load sa Go ang maliit na file. Gamitin ang parehong pangalan para walang babaguhin sa code.
 >
 > Mga credit at lisensya: `assets/audio/CREDITS.md`.
 
@@ -47,8 +47,8 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - [x] **M0: Starter project** (A-Frame 1.4.2, gamepad movement)
 - [x] **M1: Controls: keyboard, PS4, at Go controller**
 - [x] **M2: Classroom greybox mula sa config, at performance check**
-- [ ] **M3: Earthquake engine at camera shake**
-- [ ] **M4: Drop, Cover, Hold On**
+- [x] **M3: Earthquake engine at camera shake**
+- [x] **M4: Drop, Cover, Hold On**
 - [ ] **M5: Warning component**
 - [ ] **M6: Mga hazard, paglikas, at Safe Zone**
 - [ ] **M7: Scoring at result screen**
@@ -129,9 +129,13 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Mga file:**
   - `js/components/earthquake.js` (bago)
   - `js/components/camera-shake.js` (bago)
-  - `js/locations/classroom.js`
-  - `js/config.js`
-  - `index.html`
+  - `js/components/shake-object.js` (bago): yanig ng bawat gamit
+  - `js/audio.js` (bago): `GameAudio` (HTML audio, streaming, para hindi mabigat sa memory)
+  - `js/locations/classroom.js`: `shakes` sa mga gamit at `earthquake` config
+  - `js/location-loader.js`
+  - `js/config.js`: `earthquake`, `audio`, `debug`
+  - `js/main.js`
+  - `index.html`: `#shake-holder` sa pagitan ng rig at camera
 - **Test sa laptop:**
   - Kita ang yanig at ang ramp up/down, at sumasabay ang tunog.
   - Kapag `comfortMode: true`, gumagalaw ang mga gamit pero hindi ang camera.
@@ -156,8 +160,9 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
   - Habang naka-DROP, hindi na harang ang mesa sa collision para makapasok sa ilalim nito.
 - **Mga file:**
   - `js/components/player-actions.js` (bago)
-  - `js/locations/classroom.js`
-  - `js/components/gamepad-move.js`
+  - `js/locations/classroom.js`: `coverZones` at `crouchPassable` sa mesa
+  - `js/components/gamepad-move.js`: bilis kapag naka-DROP/HOLD, pagpasok sa ilalim ng mesa
+  - `js/location-loader.js`, `js/config.js` (`crouchDepth`, `crouchSpeedFactor`, `crouchTime`), `js/main.js`, `index.html`
 - **Test sa laptop at Go:**
   - DROP, gapang papunta sa ilalim ng mesa, tapos HOLD.
   - Tingnan sa console kung tama ang naka-record.

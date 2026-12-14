@@ -8,6 +8,8 @@
   - Walang pag-ikot ng view mula sa stick (para iwas hilo).
   - Collision: hindi makakatagos sa mga "solid" na object ng location-loader.
     Hiwalay na sinusubukan ang x at z, kaya "dumudulas" ang player sa pader imbes na tumigil.
+  - Kapag naka-DROP (player-actions): mas mabagal, at puwedeng pumasok sa ilalim ng
+    mga object na "crouchPassable" (hal. matibay na mesa). Kapag naka-HOLD: hindi gumagalaw.
 */
 AFRAME.registerComponent('gamepad-move', {
   schema: {
@@ -60,19 +62,40 @@ AFRAME.registerComponent('gamepad-move', {
       this.move.normalize();                 // para hindi mas mabilis kapag pahilis
     }
 
-    var distance = this.data.speed * (timeDelta / 1000);
+    // Bilis ayon sa kalagayan ng player (nakatayo, naka-DROP, o naka-HOLD)
+    var actions = this.el.components['player-actions'];
+    var speedFactor = actions ? actions.getSpeedFactor() : 1;
+    var isDropped = actions ? actions.isDropped : false;
+    if (speedFactor === 0) {
+      return;
+    }
+
+    var distance = this.data.speed * speedFactor * (timeDelta / 1000);
     var pos = this.el.object3D.position;
     var colliders = this.getColliders();
 
     // Subukan muna ang x, tapos ang z (para dumulas sa pader)
     var newX = pos.x + this.move.x * distance;
-    if (!this.hitsCollider(newX, pos.z, colliders)) {
+    if (!this.hitsCollider(newX, pos.z, colliders, isDropped)) {
       pos.x = newX;
     }
     var newZ = pos.z + this.move.z * distance;
-    if (!this.hitsCollider(pos.x, newZ, colliders)) {
+    if (!this.hitsCollider(pos.x, newZ, colliders, isDropped)) {
       pos.z = newZ;
     }
+  },
+
+  // true kung nasa ilalim ng "crouchPassable" na object (hal. mesa), kaya hindi puwedeng tumayo
+  isUnderCrouchOnly: function (x, z) {
+    var colliders = this.getColliders();
+    var only = [];
+    var i;
+    for (i = 0; i < colliders.length; i++) {
+      if (colliders[i].crouchPassable) {
+        only.push(colliders[i]);
+      }
+    }
+    return this.hitsCollider(x, z, only, false);
   },
 
   getColliders: function () {
@@ -81,12 +104,16 @@ AFRAME.registerComponent('gamepad-move', {
     return loader ? loader.colliders : [];
   },
 
-  // true kung tatama ang player (bilog na may radius) sa kahit isang collider
-  hitsCollider: function (x, z, colliders) {
+  // true kung tatama ang player (bilog na may radius) sa kahit isang collider.
+  // isDropped = true: hindi papansinin ang mga "crouchPassable" (makakapasok sa ilalim).
+  hitsCollider: function (x, z, colliders, isDropped) {
     var r = GAME_CONFIG.player.radius;
     var i, c;
     for (i = 0; i < colliders.length; i++) {
       c = colliders[i];
+      if (isDropped && c.crouchPassable) {
+        continue;
+      }
       if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) {
         return true;
       }
