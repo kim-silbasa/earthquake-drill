@@ -3,8 +3,9 @@
   Ilagay sa isang entity sa loob ng camera (hal. 1.5 m sa harap).
   Dalawang screen:
     start   instructions at controller check. DROP o START = magpatuloy.
-    select  Location Select. Pataas/pababa (stick, touchpad, W/S, arrows) = pumili,
+    select  Location Select (4 na scene). Pataas/pababa (stick, touchpad, W/S, arrows) = pumili,
             DROP o START = piliin. Ang listahan ay nasa GAME_CONFIG.menu.locations.
+            Hanggang 4 na lugar ang kasya; dagdagan ang optionEls kung lalampas.
 
   Gamit (mula sa main.js):
     menu.showStart(), menu.showSelect(), menu.hide()
@@ -61,17 +62,20 @@ AFRAME.registerComponent('menu', {
     this.panelEl = document.createElement('a-plane');
     this.panelEl.setAttribute('width', 1.6);
     this.panelEl.setAttribute('height', 1.3);
-    this.panelEl.setAttribute('material', { color: '#0D47A1', opacity: 0.95, shader: 'flat' });
+    // Buo (hindi transparent) ang panel para laging nauuna itong i-render bago ang text
+    this.panelEl.setAttribute('material', { color: '#0D47A1', opacity: 1, shader: 'flat' });
     this.el.appendChild(this.panelEl);
 
     this.titleEl = this.makeText(0.5, 1.5, 22, '#FFFFFF');
     this.bodyEl = this.makeText(0.12, 1.45, 34, '#E3F2FD');
+    // Isang linya bawat lugar (4 na scene)
     this.optionEls = [
-      this.makeText(0.15, 1.45, 28, '#FFFFFF'),
-      this.makeText(0.0, 1.45, 28, '#FFFFFF'),
-      this.makeText(-0.15, 1.45, 28, '#FFFFFF')
+      this.makeText(0.24, 1.45, 28, '#FFFFFF'),
+      this.makeText(0.1, 1.45, 28, '#FFFFFF'),
+      this.makeText(-0.04, 1.45, 28, '#FFFFFF'),
+      this.makeText(-0.18, 1.45, 28, '#FFFFFF')
     ];
-    this.noteEl = this.makeText(-0.33, 1.45, 34, '#FFCC80');
+    this.noteEl = this.makeText(-0.36, 1.45, 34, '#FFCC80');
     this.footerEl = this.makeText(-0.53, 1.4, 36, '#BBDEFB');
 
     this.el.setAttribute('visible', false);
@@ -183,6 +187,10 @@ AFRAME.registerComponent('menu', {
   // Pataas/pababa gamit ang direksyon mula sa gamepad-input (stick, touchpad, o keyboard)
   tick: function (time) {
     this.time = time;
+    // Inuulit bawat frame habang nakikita (magaan lang: 9 na object)
+    if (this.screen !== 'hidden') {
+      this.keepOnTop();
+    }
     if (this.screen !== 'select') {
       return;
     }
@@ -208,15 +216,24 @@ AFRAME.registerComponent('menu', {
     GameAudio.play('uiSelect');
   },
 
-  // Nasa ibabaw ng lahat
+  // Nasa ibabaw ng lahat. Ibinabalik ang true kapag handa na ang panel at lahat ng text.
   keepOnTop: function () {
     var panelMesh = this.panelEl.getObject3D('mesh');
-    if (panelMesh) {
-      panelMesh.material.depthTest = false;
-      panelMesh.renderOrder = 1600;
+    if (!panelMesh) {
+      return false;
     }
     var texts = [this.titleEl, this.bodyEl, this.noteEl, this.footerEl].concat(this.optionEls);
     var i;
+    // Hintayin muna na handa ang lahat ng text bago baguhin ang kahit ano,
+    // para hindi mauna ang panel at matakpan ang text
+    for (i = 0; i < texts.length; i++) {
+      if (!texts[i].getObject3D('text')) {
+        return false;
+      }
+    }
+
+    panelMesh.material.depthTest = false;
+    panelMesh.renderOrder = 1600;
     for (i = 0; i < texts.length; i++) {
       texts[i].object3D.traverse(function (node) {
         if (node.material) {
@@ -225,5 +242,6 @@ AFRAME.registerComponent('menu', {
         }
       });
     }
+    return true;
   }
 });

@@ -267,7 +267,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Mga file:**
   - `js/components/menu.js` (bago)
   - `js/main.js`: daloy ng laro (bagong `#location-root` sa bawat laro, walang reload)
-  - `js/config.js`: `menu.locations`, `debug.skipMenu` (pinalitan ang `autoStart`), tunog na `uiSelect`
+  - `js/config.js`: `menu.locations` (4 na scene: Classroom, Labas ng building, Mall, Bahay; Classroom lang ang bukas), `debug.skipMenu` (pinalitan ang `autoStart`), tunog na `uiSelect`
   - `js/audio.js`: `stopAll()`
   - `result-screen.js` (`result-continue` imbes na reload), `earthquake.js` (`startOnLoad`),
     `warning.js` (nililinis ang sarili), `camera-shake.js` at `gamepad-move.js` (hinahanap ulit ang bagong lugar),
@@ -287,3 +287,57 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Test:** 2 o 3 member ang maglalaro nang buo, tapos ire-record ang FPS, comfort, at anumang bug.
 - **Risk:** kulang sa oras. Kung mangyari, M1 hanggang M7 ang uunahin.
 - **Commit:** `Tune classroom run for Oculus Go`
+
+#### M9 bahagi 1: Tapos na (hindi kailangan ng data mula sa Go)
+
+- `GAME_CONFIG.debug.enabled` = master switch ng lahat ng pang-test na setting.
+  - `true` = pang-test: may debug panel at FPS panel.
+  - `false` = totoong session: walang debug panel, walang FPS panel, walang skipMenu, at normal ang haba ng eksena.
+- `debug.showStats`: ang FPS panel ay idinadagdag na ng `main.js`. Wala na ito sa `index.html`.
+- `debug.calmDuration` = `null`. Ang normal na eksena ay 150 segundo, mula sa config ng Classroom.
+
+#### M9 bahagi 2: Naghihintay sa resulta ng test sa Go
+
+Hindi pa babaguhin ang mga numerong ito hangga't walang report:
+
+| Setting | Saan | Ngayon | Ire-report |
+|---|---|---|---|
+| FPS | (sukat) | ? | Ilang FPS habang lumilindol? |
+| Lakas ng shake | `config.js` `earthquake.shakeIntensity` | 0.015 | Nahilo ba? Masyadong mahina o malakas? |
+| Yanig ng gamit | `config.js` `earthquake.objectShakeAmount` | 0.02 | Kita ba ang yanig? |
+| Volume | `config.js` `audio.sounds` | iba-iba | May sobrang lakas o hina ba? |
+| Laki ng warning text | `warning.js` | 1.5 × 0.32 m | Nababasa ba agad? |
+| Bilis ng lakad | `index.html` `gamepad-move` | 1.5 | Mabagal, sakto, o mabilis? |
+| Normal na eksena | `classroom.js` `calmDuration` | 150 s | Nainip ba ang player? |
+| Tagal ng lindol | `classroom.js` `rampUp`, `peakDuration`, `rampDown` | 3 + 20 + 5 s | Sapat ba para makapagtago? |
+
+#### Must have checklist (PLAN Section 11)
+
+Lagyan ng check kapag nasubukan na **sa Go** (hindi lang sa laptop).
+
+- [ ] Earthquake engine: normal na eksena, lindol (ramp up, peak, ramp down), at tapos na ang lindol
+- [ ] Camera shake: position lang, may comfort option (`comfortMode`)
+- [ ] Gamepad movement: PS4 stick at Go controller (backup)
+- [ ] Mga action: Drop, Cover (sa ilalim ng mesa), Hold On
+- [ ] Classroom na may dalawang exit (harap at likod na pinto) at dalawang hagdan
+- [ ] Mga hazard: ilaw, bintana, bookshelf (hinaharangan ang harap na pinto), at debris sa pasilyo
+- [ ] Basic warning at hint (Tagalog, config-driven), na nawawala pagkatapos ng 3 hanggang 4 na segundo
+- [ ] Safe Zone sa quadrangle, na may karatulang "LIGTAS NA LUGAR / EVACUATION AREA"
+- [ ] Result screen: score, oras, mga pagkakamali, at feedback
+- [ ] Location Select: Classroom lang ang mapipili, at bumabalik pagkatapos ng result
+- [ ] Buong run nang dalawang beses nang walang refresh, at hindi bumabagal ang FPS
+
+#### Listahan ng i-verify (para sa DRRM officer o adviser)
+
+Lahat ng `TODO: i-verify` sa code, pinagsama para isang tanungan na lang:
+
+1. **Tawag sa hakbang:** "Drop, Cover, Hold On" ba o "Duck, Cover, and Hold"? (`player-actions.js`, `classroom.js` warnings)
+2. **Anong mesa ang ligtas** pagtaguan sa classroom? Puwede ba ang armchair? (`classroom.js` coverZones)
+3. **Kapag walang malapit na mesa:** takpan ba ang ulo at leeg gamit ang braso o bag? (`classroom.js` coverZones)
+4. **Paglipat sa mesa habang lumilindol:** puwede ba, at gaano kalayo? (`classroom.js` coverZones)
+5. **Huwag lumabas ng kwarto habang lumilindol:** tama ba ito para sa classroom? (`classroom.js` room)
+6. **Pagpasok sa open area habang lumilindol:** pagkakamali ba? (`classroom.js` safeZone)
+7. **Hudyat ng drill:** bell, siren, o sigaw ng guro? Kailan ito tumutunog? (`classroom.js` earthquake)
+8. **Pagkatapos ng lindol:** hintayin ba ang guro? Paano ang aftershock? (`classroom.js` warnings)
+9. **Lahat ng mensahe ng warning at result** (Tagalog): tama at malinaw ba? (`classroom.js` warnings, scoring)
+10. **Go controller (hindi safety):** tama ba ang mga event at direksyon ng touchpad? (`gamepad-input.js`)

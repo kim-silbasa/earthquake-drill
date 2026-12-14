@@ -81,12 +81,14 @@ var GAME_CONFIG = {
     sounds: { danger: 'warningDanger', hint: 'warningHint' }
   },
 
-  // Mga lugar sa Location Select. id = pangalan sa LOCATIONS. enabled: false = "Malapit na".
+  // Mga lugar sa Location Select (4 na scene). id = pangalan sa LOCATIONS.
+  // enabled: false = "Malapit na" (makikita pero hindi mapipili). Gawing true kapag tapos na ang lugar.
   menu: {
     locations: [
       { id: 'classroom', label: 'Classroom', enabled: true },
       { id: 'outside', label: 'Labas ng building', enabled: false },
-      { id: 'mall', label: 'Mall', enabled: false }
+      { id: 'mall', label: 'Mall', enabled: false },
+      { id: 'house', label: 'Bahay', enabled: false }
     ]
   },
 
@@ -97,11 +99,19 @@ var GAME_CONFIG = {
   },
 
   debug: {
+    // MASTER SWITCH ng lahat ng pang-test na setting sa ibaba.
+    //   true  = pang-test (para sa team, habang nagte-test sa laptop at Go)
+    //   false = TOTOONG SESSION (para sa mga participant). Walang debug panel,
+    //           walang FPS panel, at normal ang haba ng eksena kahit ano pa ang nasa ibaba.
+    enabled: true,
     // true = ipakita ang debug panel (status ng controller, lindol, kalagayan, FPS)
     showPanel: true,
+    // true = ipakita ang FPS panel ng A-Frame (stats) sa sulok ng screen
+    showStats: true,
     // Kapag may numero: papalitan ang tagal ng normal na eksena (segundo) para mabilis mag-test.
-    // Gawing null para gamitin ang nasa config ng lugar (2 hanggang 3 minuto).
-    calmDuration: 10,
+    // null = gamitin ang nasa config ng lugar (150 segundo sa Classroom).
+    // Para sa mabilis na test sa laptop, gawing 10.
+    calmDuration: null,
     // true = lalaktawan ang start screen at Location Select; diretso sa Classroom.
     skipMenu: false
   }

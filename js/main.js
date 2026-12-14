@@ -27,6 +27,16 @@
   var actionStatusEl = document.getElementById('action-status');
   var quakeStatusEl = document.getElementById('quake-status');
 
+  // Naka-on lang ang isang debug setting kapag naka-on din ang master switch (debug.enabled)
+  function debugOption(name) {
+    return GAME_CONFIG.debug.enabled === true && GAME_CONFIG.debug[name] === true;
+  }
+
+  // FPS panel ng A-Frame (pang-test lang)
+  if (debugOption('showStats')) {
+    sceneEl.setAttribute('stats', '');
+  }
+
   // =====================================================================
   // DALOY NG LARO
   // =====================================================================
@@ -66,7 +76,7 @@
     removeLocation();
     resetPlayer(locationName);
     menuFloorEl.setAttribute('visible', false);
-    debugPanelEl.setAttribute('visible', GAME_CONFIG.debug.showPanel);
+    debugPanelEl.setAttribute('visible', debugOption('showPanel'));
 
     var root = document.createElement('a-entity');
     root.setAttribute('id', 'location-root');
@@ -86,7 +96,9 @@
     rigEl.object3D.position.x = 0;
     rigEl.object3D.position.z = 0;
     menuFloorEl.setAttribute('visible', true);
-    debugPanelEl.setAttribute('visible', GAME_CONFIG.debug.showPanel);
+    // Nakatago ang debug panel sa menu para hindi matakpan ang menu.
+    // (May sariling "Controller:" na linya ang Start screen.)
+    debugPanelEl.setAttribute('visible', false);
     quakeStatusEl.setAttribute('value', 'Nasa menu.');
 
     var menu = menuEl.components.menu;
@@ -106,7 +118,7 @@
 
   // Simulan kapag handa na ang scene (kailangang naka-init na ang mga component)
   function begin() {
-    if (GAME_CONFIG.debug.skipMenu) {
+    if (debugOption('skipMenu')) {
       startLocation('classroom');
     } else {
       showMenu('start');

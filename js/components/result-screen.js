@@ -43,10 +43,11 @@ AFRAME.registerComponent('result-screen', {
     this.el.setAttribute('visible', false);
   },
 
-  makeText: function (y, width, wrapCount, color) {
+  // baseline 'top' = nagsisimula ang text sa y at bumababa (para sa mahahabang text)
+  makeText: function (y, width, wrapCount, color, baseline) {
     var el = document.createElement('a-text');
     el.setAttribute('align', 'center');
-    el.setAttribute('baseline', 'center');
+    el.setAttribute('baseline', baseline || 'center');
     el.setAttribute('color', color);
     el.setAttribute('width', width);
     el.setAttribute('wrap-count', wrapCount);
@@ -59,15 +60,17 @@ AFRAME.registerComponent('result-screen', {
   buildDisplay: function () {
     this.panelEl = document.createElement('a-plane');
     this.panelEl.setAttribute('width', 1.6);
-    this.panelEl.setAttribute('height', 1.3);
-    this.panelEl.setAttribute('material', { color: '#102027', opacity: 0.95, shader: 'flat' });
+    this.panelEl.setAttribute('height', 1.5);
+    // Buo (hindi transparent) ang panel para laging nauuna itong i-render bago ang text
+    this.panelEl.setAttribute('material', { color: '#102027', opacity: 1, shader: 'flat' });
     this.el.appendChild(this.panelEl);
 
-    this.titleEl = this.makeText(0.5, 1.5, 26, '#FFFFFF');
-    this.scoreEl = this.makeText(0.27, 1.5, 16, '#FFEB3B');
-    this.mistakesEl = this.makeText(-0.08, 1.45, 34, '#FFCDD2');
-    this.feedbackEl = this.makeText(-0.4, 1.45, 30, '#B3E5FC');
-    this.restartEl = this.makeText(-0.56, 1.3, 36, '#B0BEC5');
+    // Mula itaas pababa (ang panel ay mula y 0.75 hanggang -0.75)
+    this.titleEl = this.makeText(0.63, 1.5, 28, '#FFFFFF');
+    this.scoreEl = this.makeText(0.47, 1.5, 24, '#FFEB3B');                 // isang linya
+    this.mistakesEl = this.makeText(0.36, 1.45, 40, '#FFCDD2', 'top');      // pababa mula 0.36
+    this.feedbackEl = this.makeText(-0.42, 1.45, 34, '#B3E5FC');
+    this.restartEl = this.makeText(-0.64, 1.4, 40, '#B0BEC5');
 
     this.el.setAttribute('visible', false);
   },
@@ -89,14 +92,22 @@ AFRAME.registerComponent('result-screen', {
 
     this.scoreEl.setAttribute('value',
       'Score: ' + result.score + ' / ' + result.maxScore +
-      '\nOras: ' + this.formatTime(result.timeSeconds));
+      '     Oras: ' + this.formatTime(result.timeSeconds));
 
     this.mistakesEl.setAttribute('value', this.formatMistakes(result.mistakes));
     this.feedbackEl.setAttribute('value', result.feedback);
-    this.restartEl.setAttribute('value', 'Pindutin ang X para bumalik sa pagpili ng lugar.');
+    this.restartEl.setAttribute('value', 'Pindutin ang X (Space) para bumalik sa pagpili ng lugar.');
 
     this.el.setAttribute('visible', true);
     this.keepOnTop();
+  },
+
+  // Inuulit bawat frame habang nakikita, para siguradong nasa ibabaw ang text
+  // kahit palitan ng A-Frame ang mesh o material nito (magaan lang: 6 na object)
+  tick: function () {
+    if (this.shown) {
+      this.keepOnTop();
+    }
   },
 
   formatMistakes: function (mistakes) {

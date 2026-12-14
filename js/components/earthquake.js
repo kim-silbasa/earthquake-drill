@@ -57,7 +57,8 @@ AFRAME.registerComponent('earthquake', {
 
   getCalmDuration: function () {
     var debugValue = GAME_CONFIG.debug.calmDuration;
-    if (debugValue !== null && debugValue !== undefined) {
+    // Gagamitin lang ang debug na haba kapag naka-on ang debug mode
+    if (GAME_CONFIG.debug.enabled && debugValue !== null && debugValue !== undefined) {
       return debugValue;
     }
     return this.settings.calmDuration;
