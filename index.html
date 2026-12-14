@@ -35,11 +35,14 @@
   <script src="js/components/scoring.js"></script>
   <script src="js/components/result-screen.js"></script>
   <script src="js/components/menu.js"></script>
+  <script src="js/components/npc.js"></script>
 </head>
 <body>
   <!-- foveationLevel = mas magaan na rendering sa gilid ng view sa headset.
+       sortObjects = sundin ang renderOrder, para laging nasa ibabaw ang menu, warning,
+       at result screen (naka-off ito sa A-Frame bilang default).
        Ang FPS panel (stats) ay idinadagdag ng main.js kapag naka-on ang debug sa config. -->
-  <a-scene renderer="foveationLevel: 1">
+  <a-scene renderer="foveationLevel: 1; sortObjects: true">
 
     <!-- Langit at ilaw (walang anino, para magaan) -->
     <a-sky color="#BFE3F5"></a-sky>

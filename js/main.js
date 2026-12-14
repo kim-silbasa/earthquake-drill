@@ -86,6 +86,7 @@
     root.setAttribute('area-exits', '');
     root.setAttribute('safe-zone', { location: locationName });
     root.setAttribute('scoring', { location: locationName });
+    root.setAttribute('npc', { location: locationName });   // guro at estudyante (Training mode lang)
     sceneEl.appendChild(root);
   }
 

@@ -54,6 +54,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - [x] **M7: Scoring at result screen**
 - [x] **M8: Start screen at Location Select**
 - [ ] **M9: Buong run sa Go at pag-polish**
+- [x] **M10 (Nice to have, hiniling ng team): NPC na guro at 2 estudyante**
 
 ---
 
@@ -341,3 +342,27 @@ Lahat ng `TODO: i-verify` sa code, pinagsama para isang tanungan na lang:
 8. **Pagkatapos ng lindol:** hintayin ba ang guro? Paano ang aftershock? (`classroom.js` warnings)
 9. **Lahat ng mensahe ng warning at result** (Tagalog): tama at malinaw ba? (`classroom.js` warnings, scoring)
 10. **Go controller (hindi safety):** tama ba ang mga event at direksyon ng touchpad? (`gamepad-input.js`)
+11. **NPC:** nagtatago rin ba ang guro? Puwede bang dalawang tao sa iisang mesa? Ilang segundo ang hihintayin bago lumikas? Tinatakpan ba ang ulo habang lumalabas? (`classroom.js` npcs)
+
+### M10: NPC na guro at 2 estudyante (Nice to have)
+
+- **Layunin:** sa Training mode, may 1 guro at 2 estudyante na gumagawa ng tamang aksyon bilang halimbawa sa player.
+  - **Normal na eksena:** nakatayo ang guro sa harap, at nakaupo ang mga estudyante.
+  - **Lindol:** magtatago ang guro at ang estudyante 1 sa mesa sa harap, at ang estudyante 2 sa mesa sa likod-kanan.
+  - **Pagkatapos ng lindol:** lalabas sila sa pinto sa likod, pasilyo pa-timog, at hagdan sa timog. Sa quadrangle, nakatayo na sila sa Safe Zone.
+- **Desisyon ng team:**
+  - 2 bagong mesa.
+  - Training mode lang.
+  - Walang boses.
+  - Ang guro at ang 1 estudyante ay magkasama sa iisang mesa.
+- **Mga file:**
+  - `js/components/npc.js` (bago)
+  - `classroom.js`: `addTable`, 2 mesa, 2 cover zone, at `npcs`
+  - `main.js`
+  - `index.html`
+- **Test sa laptop at Go:**
+  - Panoorin ang mga NPC sa buong lindol.
+  - Lumipat sa Test mode (`GAME_CONFIG.session.mode: 'test'`). Dapat wala nang NPC.
+  - I-check ang FPS: mga 21 dagdag na box.
+- **Risk:** puwedeng gayahin lang ng player ang NPC. Kaya Training mode lang sila.
+- **Commit:** `Add teacher and student NPCs for training mode`

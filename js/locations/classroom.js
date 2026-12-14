@@ -110,20 +110,24 @@
     }
   }
 
-  // ---------- Matibay na mesa (para sa Cover) ----------
+  // ---------- Matitibay na mesa (para sa Cover) ----------
   // TODO: i-verify sa PHIVOLCS/NDRRMC kung anong klaseng mesa ang ligtas pagtaguan.
-  // Hindi madadaanan kapag nakatayo; makakapasok sa ilalim kapag naka-DROP (crouchPassable).
-  // shakePhase 50 sa lahat ng bahagi para sabay ang yanig ng buong mesa
-  add({ id: 'cover-table', position: [0, 0.73, 2.45], size: [1.4, 0.05, 0.8], color: '#5D4037',
-        solid: true, crouchPassable: true, shakes: true, shakeAmount: 0.01, shakePhase: 50 });
-  add({ id: 'cover-table-leg-1', position: [-0.65, 0.35, 2.1], size: [0.06, 0.7, 0.06], color: '#4E342E',
-        shakes: true, shakeAmount: 0.01, shakePhase: 50 });
-  add({ id: 'cover-table-leg-2', position: [0.65, 0.35, 2.1], size: [0.06, 0.7, 0.06], color: '#4E342E',
-        shakes: true, shakeAmount: 0.01, shakePhase: 50 });
-  add({ id: 'cover-table-leg-3', position: [-0.65, 0.35, 2.8], size: [0.06, 0.7, 0.06], color: '#4E342E',
-        shakes: true, shakeAmount: 0.01, shakePhase: 50 });
-  add({ id: 'cover-table-leg-4', position: [0.65, 0.35, 2.8], size: [0.06, 0.7, 0.06], color: '#4E342E',
-        shakes: true, shakeAmount: 0.01, shakePhase: 50 });
+  // Bawat mesa: 1.4m x 0.8m, 0.73m ang taas. Hindi madadaanan kapag nakatayo;
+  // makakapasok sa ilalim kapag naka-DROP (crouchPassable).
+  // Parehong shakePhase sa lahat ng bahagi para sabay ang yanig ng buong mesa.
+  function addTable(id, x, z, phase) {
+    add({ id: id, position: [x, 0.73, z], size: [1.4, 0.05, 0.8], color: '#5D4037',
+          solid: true, crouchPassable: true, shakes: true, shakeAmount: 0.01, shakePhase: phase });
+    var legs = [[-0.65, -0.35], [0.65, -0.35], [-0.65, 0.35], [0.65, 0.35]];
+    var i;
+    for (i = 0; i < legs.length; i++) {
+      add({ id: id + '-leg-' + (i + 1), position: [x + legs[i][0], 0.35, z + legs[i][1]],
+            size: [0.06, 0.7, 0.06], color: '#4E342E', shakes: true, shakeAmount: 0.01, shakePhase: phase });
+    }
+  }
+  addTable('cover-table', 0, 2.45, 50);          // sa likod, gitna
+  addTable('cover-table-front', 0, -2.2, 51);    // sa harap, malapit sa pisara (guro at 1 estudyante)
+  addTable('cover-table-back', 2.2, 2.45, 52);   // sa likod, kanan (1 estudyante)
 
   // ---------- Bookshelf (sa sulok malapit sa pinto sa harap; matutumba) ----------
   add({ id: 'bookshelf', position: [3.4, 0.9, -2.8], size: [1, 1.8, 0.35], color: '#6D4C41',
@@ -236,8 +240,76 @@
     //   - ano ang tamang gawin kapag walang malapit na mesa (hal. takpan ang ulo at leeg)
     //   - puwede bang lumipat papunta sa mesa habang lumilindol, at gaano kalayo
     coverZones: [
-      { id: 'cover-table', area: 'classroom', safe: true, minX: -0.7, maxX: 0.7, minZ: 2.05, maxZ: 2.85 }
+      { id: 'cover-table', area: 'classroom', safe: true, minX: -0.7, maxX: 0.7, minZ: 2.05, maxZ: 2.85 },
+      { id: 'cover-table-front', area: 'classroom', safe: true, minX: -0.7, maxX: 0.7, minZ: -2.6, maxZ: -1.8 },
+      { id: 'cover-table-back', area: 'classroom', safe: true, minX: 1.5, maxX: 2.9, minZ: 2.05, maxZ: 2.85 }
     ],
+
+    // Mga NPC: 1 guro at 2 estudyante na gumagawa ng tamang aksyon (halimbawa para sa player).
+    // Tingnan ang js/components/npc.js para sa format.
+    // Hindi sila solid (hindi haharang sa player), at walang epekto sa score.
+    // TODO: i-verify sa PHIVOLCS/NDRRMC (o sa DepEd school drill):
+    //   - nagtatago rin ba ang guro, o nagbibigay muna ng utos?
+    //   - puwede bang dalawang tao sa iisang mesa?
+    //   - ilang segundo ang hihintayin pagkatapos ng lindol bago lumikas (aftershock)?
+    //   - tinatakpan ba ang ulo (kamay o bag) habang lumalabas? (wala pang ganitong pose)
+    npcs: {
+      modes: ['training'],     // sa Training mode lang lalabas
+      walkSpeed: 1.0,          // metro bawat segundo, nakatayo
+      crouchSpeed: 0.5,        // metro bawat segundo, nakayuko
+      people: [
+        {
+          id: 'teacher', scale: 1.05,
+          colors: { shirt: '#FAFAFA', pants: '#37474F', skin: '#C68E6A', hair: '#212121' },
+          start: { x: -1.1, z: -2.2, pose: 'stand' },       // nakatayo sa harap, malapit sa pisara
+          // Puwesto sa Safe Zone (quadrangle): sa kanang bahagi sa likod, malayo sa
+          // dinadaanan ng player (pumapasok ang player mula sa z -7)
+          safeSpot: { x: 2.0, z: -12.2 },
+          // Sa simula ng lindol: yuyuko at magtatago sa mesa sa harap
+          onShaking: [
+            { wait: 0.5 }, { pose: 'crouch' }, { to: [-0.3, -2.2] }
+          ],
+          // Pagkatapos ng lindol: lalabas sa ilalim ng mesa, tatayo, at mangunguna
+          // papunta sa pinto sa likod, pasilyo pa-timog, at hagdan sa timog (ligtas na ruta)
+          onAfter: [
+            { wait: 3 }, { to: [-0.3, -1.6] }, { pose: 'stand' }, { wait: 0.4 },
+            { to: [0, -1.6] }, { to: [0, 1.7] }, { to: [3.4, 1.7] }, { to: [3.6, 2.0] },
+            { to: [4.6, 2.0] }, { to: [5.0, 2.5] }, { to: [5.05, 5.6] }, { hide: true }
+          ]
+        },
+        {
+          id: 'student-1', scale: 0.9,
+          colors: { shirt: '#FFFFFF', pants: '#1A237E', skin: '#B97A57', hair: '#3E2723' },
+          start: { x: -0.8, z: -1.2, pose: 'sit' },         // nakaupo sa armchair sa unang hilera
+          safeSpot: { x: 1.3, z: -11.7 },
+          // Kasama ng guro sa mesa sa harap
+          onShaking: [
+            { wait: 0.8 }, { pose: 'crouch' }, { to: [-0.8, -1.65] }, { to: [0, -1.65] }, { to: [0.3, -2.2] }
+          ],
+          onAfter: [
+            { wait: 4.5 }, { to: [0.3, -1.6] }, { pose: 'stand' }, { wait: 0.4 },
+            { to: [0, -1.6] }, { to: [0, 1.7] }, { to: [3.4, 1.7] }, { to: [3.6, 2.0] },
+            { to: [4.6, 2.0] }, { to: [5.0, 2.5] }, { to: [5.05, 5.6] }, { hide: true }
+          ]
+        },
+        {
+          id: 'student-2', scale: 0.9,
+          colors: { shirt: '#FFFFFF', pants: '#1A237E', skin: '#D2A07A', hair: '#000000' },
+          start: { x: 2.4, z: 1.2, pose: 'sit' },           // nakaupo sa armchair sa likod-kanan
+          safeSpot: { x: 2.5, z: -11.5 },
+          // Sa mesa sa likod-kanan
+          onShaking: [
+            { wait: 1 }, { pose: 'crouch' }, { to: [1.6, 1.2] }, { to: [1.6, 1.75] }, { to: [2.2, 2.45] }
+          ],
+          // Susunod sa guro (aalis pagkadaan ng guro at ng kasama)
+          onAfter: [
+            { wait: 12 }, { to: [2.2, 1.75] }, { pose: 'stand' }, { wait: 0.4 },
+            { to: [3.4, 1.75] }, { to: [3.6, 2.0] },
+            { to: [4.6, 2.0] }, { to: [5.0, 2.5] }, { to: [5.05, 5.6] }, { hide: true }
+          ]
+        }
+      ]
+    },
 
     // Mga hazard habang lumilindol (tingnan ang js/components/hazard.js para sa format).
     // at = segundo mula simula ng lindol. Lindol: 0-3s ramp up, 3-23s peak, 23-28s ramp down.
