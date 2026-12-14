@@ -60,11 +60,29 @@ var GAME_CONFIG = {
     sounds: {
       rumble: { file: 'earthquake-rumble.mp3', loop: true, volume: 1.0 },
       alarm: { file: 'alarm.wav', loop: false, volume: 0.8 },
-      ambience: { file: 'classroom-ambience.mp3', loop: true, volume: 0.3 }
+      ambience: { file: 'classroom-ambience.mp3', loop: true, volume: 0.3 },
+      warningDanger: { file: 'warning-danger.wav', loop: false, volume: 0.7 },
+      warningHint: { file: 'warning-hint.wav', loop: false, volume: 0.6 },
+      crash: { file: 'crash.mp3', loop: false, volume: 0.9 },
+      glassBreak: { file: 'glass-break.mp3', loop: false, volume: 0.9 },
+      safeZone: { file: 'safe-zone.wav', loop: false, volume: 0.8 }
     }
   },
 
+  warnings: {
+    // Ilang segundo nakikita ang bawat warning (3 hanggang 4 ayon sa PLAN)
+    duration: 3.5,
+    // Pagitan ng sunod-sunod na warning (segundo)
+    gap: 0.3,
+    // Kulay ng background: pula para sa panganib, asul para sa hint
+    colors: { danger: '#C62828', hint: '#1565C0' },
+    // Default na tunog bawat type (pangalan sa audio.sounds). Puwedeng palitan bawat warning.
+    sounds: { danger: 'warningDanger', hint: 'warningHint' }
+  },
+
   debug: {
+    // true = ipakita ang debug panel (status ng controller, lindol, kalagayan, FPS)
+    showPanel: true,
     // Kapag may numero: papalitan ang tagal ng normal na eksena (segundo) para mabilis mag-test.
     // Gawing null para gamitin ang nasa config ng lugar (2 hanggang 3 minuto).
     calmDuration: 10,

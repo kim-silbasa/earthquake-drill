@@ -27,6 +27,11 @@
   <script src="js/components/shake-object.js"></script>
   <script src="js/components/camera-shake.js"></script>
   <script src="js/components/player-actions.js"></script>
+  <script src="js/components/warning.js"></script>
+  <script src="js/components/hazard.js"></script>
+  <script src="js/components/fade-screen.js"></script>
+  <script src="js/components/area-exits.js"></script>
+  <script src="js/components/safe-zone.js"></script>
 </head>
 <body>
   <!-- stats = FPS panel sa laptop (pang-test; tatanggalin sa M9)
@@ -39,10 +44,18 @@
     <a-entity light="type: directional; intensity: 0.6" position="2 4 2"></a-entity>
 
     <!-- Dito binubuo ang lugar mula sa config (js/locations/classroom.js).
-         earthquake = engine ng lindol (parehong pangalan ng lugar) -->
+         location-loader = nagtatayo ng area (isa lang kada pagkakataon)
+         earthquake      = engine ng lindol
+         hazard          = mga nahuhulog/nababasag habang lumilindol
+         area-exits      = hagdan (fade papunta sa ibang area) at paglabas sa kwarto
+         safe-zone       = katapusan ng scenario
+         Parehong pangalan ng lugar ang lahat. -->
     <a-entity id="location-root"
               location-loader="name: classroom"
-              earthquake="location: classroom"></a-entity>
+              earthquake="location: classroom"
+              hazard="location: classroom"
+              area-exits
+              safe-zone="location: classroom"></a-entity>
 
     <!-- Player rig: ang rig ang ginagalaw, ang camera ang ulo.
          gamepad-input = nagbabasa ng keyboard, PS4, at Go controller
@@ -58,9 +71,18 @@
         <!-- Patay ang default WASD ng A-Frame; gamepad-input na ang bahala sa keyboard -->
         <a-camera position="0 1.6 0" wasd-controls-enabled="false">
 
-          <!-- Debug panel: nakadikit sa tingin, bahagyang nasa ibaba ng gitna.
-               Pang-test lang; papalitan sa M8. -->
-          <a-plane position="0 -0.4 -1.2" width="1.4" height="0.54" color="#000000" opacity="0.6">
+          <!-- Itim na tabing para sa paglipat ng area (hagdan). Malapit sa mata para takpan ang buong view. -->
+          <a-plane id="fade-screen" fade-screen position="0 0 -0.15" width="1" height="1"></a-plane>
+
+          <!-- Warning: 1.6 m sa harap, bahagyang nasa ibaba ng gitna ng view.
+               Ang mga mensahe ay nasa config ng lugar (warnings). -->
+          <a-entity id="warning"
+                    warning="location: classroom"
+                    position="0 -0.15 -1.6"></a-entity>
+
+          <!-- Debug panel: mas mababa pa sa warning para hindi magpatong.
+               Pang-test lang; itago gamit ang GAME_CONFIG.debug.showPanel. -->
+          <a-plane id="debug-panel" position="0 -0.6 -1.2" width="1.4" height="0.54" color="#000000" opacity="0.6">
             <a-text id="quake-status"
                     value="Pindutin ang START (Enter / Options) para magsimula."
                     align="center"

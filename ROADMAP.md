@@ -49,8 +49,8 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - [x] **M2: Classroom greybox mula sa config, at performance check**
 - [x] **M3: Earthquake engine at camera shake**
 - [x] **M4: Drop, Cover, Hold On**
-- [ ] **M5: Warning component**
-- [ ] **M6: Mga hazard, paglikas, at Safe Zone**
+- [x] **M5: Warning component**
+- [x] **M6: Mga hazard, paglikas, at Safe Zone**
 - [ ] **M7: Scoring at result screen**
 - [ ] **M8: Start screen at Location Select**
 - [ ] **M9: Buong run sa Go at pag-polish**
@@ -191,7 +191,9 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Mga file:**
   - `js/components/warning.js` (bago)
   - `js/locations/classroom.js`: listahan ng warning, base sa PLAN Section 7
-  - `index.html`
+  - `js/config.js`: `warnings` (tagal, kulay, tunog), `debug.showPanel`, tunog ng warning
+  - `index.html`: `#warning` sa loob ng camera; ibinaba ang debug panel
+  - `js/main.js`
 - **Test sa laptop:** lumalabas ang bawat warning sa tamang oras, may tunog, at nawawala.
 - **Test sa Go:** **nababasa ba nang malinaw** sa resolution ng Go? Komportable ba ang posisyon ng text?
 - **Risk:** malabong text sa Go. Kung mangyari, lalakihan ang font at paiikliin ang mensahe.
@@ -215,9 +217,11 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 - **Mga file:**
   - `js/components/hazard.js` (bago)
   - `js/components/safe-zone.js` (bago)
-  - `js/components/fade-transition.js` (bago)
-  - `js/locations/classroom.js`
-  - `js/location-loader.js`
+  - `js/components/fade-screen.js` (bago)
+  - `js/components/area-exits.js` (bago): hagdan at paglabas sa kwarto
+  - `js/locations/classroom.js`: hinati sa `areas` (classroom, quadrangle), `hazards`, `safeZone`; inilipat ang bookshelf malapit sa pinto sa harap
+  - `js/location-loader.js`: `loadArea()`, `setCollider()`, `hidden`, karatula (`shape: 'text'`)
+  - `js/components/warning.js` (`show-warning` event), `player-actions.js` (cover bawat area), `gamepad-move.js` (makaalis kapag naipit), `js/config.js`, `js/main.js`, `index.html`
 - **Test sa laptop:**
   - Subukan ang dalawang ruta.
   - Subukang lumabas habang lumilindol: dapat ma-record na pagkakamali.

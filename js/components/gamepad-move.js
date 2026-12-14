@@ -74,6 +74,12 @@ AFRAME.registerComponent('gamepad-move', {
     var pos = this.el.object3D.position;
     var colliders = this.getColliders();
 
+    // Kung naipit na ang player sa loob ng collider (hal. natumbahan ng bookshelf),
+    // payagang gumalaw para makaalis.
+    if (this.hitsCollider(pos.x, pos.z, colliders, isDropped)) {
+      colliders = [];
+    }
+
     // Subukan muna ang x, tapos ang z (para dumulas sa pader)
     var newX = pos.x + this.move.x * distance;
     if (!this.hitsCollider(newX, pos.z, colliders, isDropped)) {

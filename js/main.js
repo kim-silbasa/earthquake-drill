@@ -16,6 +16,9 @@
   var quakeStatusEl = document.getElementById('quake-status');
   var sceneEl = document.querySelector('a-scene');
 
+  // Itago ang debug panel kung naka-off sa config
+  document.getElementById('debug-panel').setAttribute('visible', GAME_CONFIG.debug.showPanel);
+
   function shortName(id) {
     if (id.length > MAX_NAME_LENGTH) {
       return id.substring(0, MAX_NAME_LENGTH) + '...';
@@ -61,6 +64,16 @@
   };
   sceneEl.addEventListener('quake-phase', function (event) {
     quakeStatusEl.setAttribute('value', QUAKE_TEXT[event.detail.phase] || event.detail.phase);
+  });
+
+  // Mga pagkakamali at pagtatapos (console muna; scoring at result screen sa M7)
+  sceneEl.addEventListener('mistake', function (event) {
+    console.log('[main] PAGKAKAMALI: ' + event.detail.id + ' | ' + event.detail.message);
+  });
+  sceneEl.addEventListener('safe-zone-reached', function (event) {
+    console.log('[main] TAPOS: nakarating sa Safe Zone, ' + event.detail.quakeEndToSafe +
+      ' s pagkatapos ng lindol');
+    quakeStatusEl.setAttribute('value', 'Nakarating sa Safe Zone!');
   });
 
   // Mula sa browser (dagdag na impormasyon sa console)

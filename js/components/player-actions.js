@@ -123,9 +123,15 @@ AFRAME.registerComponent('player-actions', {
   },
 
   findCoverZone: function (x, z) {
+    var root = document.querySelector('[location-loader]');
+    var loader = root && root.components['location-loader'];
+    var currentArea = loader ? loader.currentArea : null;
     var i, zone;
     for (i = 0; i < this.coverZones.length; i++) {
       zone = this.coverZones[i];
+      if (zone.area && zone.area !== currentArea) {
+        continue;    // ibang area (hal. nasa quadrangle na ang player)
+      }
       if (x >= zone.minX && x <= zone.maxX && z >= zone.minZ && z <= zone.maxZ) {
         return zone;
       }
