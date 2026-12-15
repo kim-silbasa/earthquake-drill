@@ -8,6 +8,8 @@
   - Nasa loob kapag tapos na ang lindol  -> TAPOS ang scenario:
       'safe-zone-reached' event sa scene ({ quakeEndToSafe: segundo mula matapos ang lindol })
       ipinapakita ang message at tinutugtog ang sound.
+  - Tuwing papasok o lalabas ang player (para sa scoring, hal. bilis ng pagdating sa open area):
+      'safe-zone-entered' ({ phase }) at 'safe-zone-left' ({ phase })
   Ang visual marker (berdeng sahig at karatula) ay nasa objects ng area, hindi dito.
 */
 AFRAME.registerComponent('safe-zone', {
@@ -24,6 +26,7 @@ AFRAME.registerComponent('safe-zone', {
     this.quakeEnd = null;
     this.reached = false;
     this.mistakeRecorded = false;
+    this.wasInside = false;     // nasa loob ba noong nakaraang frame
 
     var self = this;
     this.onPhase = function (event) {
@@ -49,6 +52,12 @@ AFRAME.registerComponent('safe-zone', {
     var pos = this.data.player.object3D.position;
     var z = this.zone;
     var inside = pos.x >= z.minX && pos.x <= z.maxX && pos.z >= z.minZ && pos.z <= z.maxZ;
+
+    // Pagpasok at paglabas (para sa scoring)
+    if (inside !== this.wasInside) {
+      this.wasInside = inside;
+      this.el.sceneEl.emit(inside ? 'safe-zone-entered' : 'safe-zone-left', { phase: this.phase });
+    }
     if (!inside) {
       return;
     }

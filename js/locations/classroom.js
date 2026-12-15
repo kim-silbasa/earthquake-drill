@@ -355,27 +355,24 @@
     ],
 
     // Scoring (PLAN.md Section 12). Baguhin ang mga numero kapag na-validate na sa client.
+    // Listahan ng criteria (tingnan ang js/components/scoring.js para sa lahat ng type).
     scoring: {
-      points: {
-        firstAction: 20,      // nag-DROP habang lumilindol
-        cover: 30,            // nagtago sa ilalim ng ligtas na cover (matibay na mesa)
-        holdUntilEnd: 20,     // naka-HOLD hanggang matapos ang lindol, hindi tumayo
-        safeEvacuation: 20,   // nakarating sa Safe Zone nang walang hazard o nilabag na patakaran
-        reactionSpeed: 10     // mabilis na DROP (tingnan ang reaction)
-      },
-      // Bilis ng reaksyon: buong puntos kung DROP sa loob ng fullSeconds, kalahati kung halfSeconds
-      reaction: { fullSeconds: 3, halfSeconds: 6 },
+      criteria: [
+        // Nag-DROP habang lumilindol
+        { type: 'drop', points: 20, message: 'Did not DROP during the earthquake.' },
+        // Nagtago sa ilalim ng ligtas na cover (matibay na mesa)
+        { type: 'cover', points: 30, message: 'Did not take cover under a sturdy table.' },
+        // Naka-HOLD hanggang matapos ang lindol, hindi tumayo
+        { type: 'holdUntilEnd', points: 20, message: 'Did not hold on until the shaking stopped.',
+          stoodUpMessage: 'Stood up while it was still shaking.' },
+        // Nakarating sa Safe Zone nang walang hazard o nilabag na patakaran
+        { type: 'safeEvacuation', points: 20, message: 'Did not reach the Safe Zone in time.' },
+        // Mabilis na DROP: buo kung <= fullSeconds, kalahati kung <= halfSeconds
+        { type: 'reactionSpeed', points: 10, fullSeconds: 3, halfSeconds: 6 }
+      ],
       hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
       timeLimit: 180,         // segundo mula simula ng lindol bago "Hindi ka pa nakarating..."
       resultDelay: 2.5,       // segundo bago lumabas ang result pagdating sa Safe Zone
-      // Mga pagkakamaling galing sa report ng player-actions
-      messages: {
-        noDrop: 'Did not DROP during the earthquake.',
-        noCover: 'Did not take cover under a sturdy table.',
-        notHeld: 'Did not hold on until the shaking stopped.',
-        stoodUp: 'Stood up while it was still shaking.',
-        notReached: 'Did not reach the Safe Zone in time.'
-      },
       // Feedback ayon sa porsyento ng score (unang tugma mula sa itaas)
       feedback: [
         { minPercent: 90, message: 'Excellent! You are ready for an earthquake.' },

@@ -248,24 +248,33 @@
         summary: 'Went near a concrete wall.' }
     ],
 
-    // PANSAMANTALANG scoring (O1): pagdating sa Safe Zone lang ang may puntos.
-    // Papalitan ito ng tamang criteria sa O3. Ang 0 na puntos ay nilalaktawan ng scoring.js.
+    // Scoring sa labas (inaprubahan ng team). Listahan ng criteria (tingnan ang scoring.js).
+    // Ang mga danger zone at hazard ay may sariling mensahe na sa result screen, kaya
+    // walang dagdag na mensahe ang "avoidMistakes" dito.
+    // TODO: i-verify sa PHIVOLCS/NDRRMC ang mga tamang aksyon na binibigyan ng puntos.
     scoring: {
-      points: {
-        firstAction: 0,
-        cover: 0,
-        holdUntilEnd: 0,
-        safeEvacuation: 100,
-        reactionSpeed: 0
-      },
-      reaction: { fullSeconds: 3, halfSeconds: 6 },
-      hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
-      dangerPenalty: 10,      // bawas bawat danger zone na nilapitan (pansamantala, aayusin sa O3)
+      criteria: [
+        // Lumayo agad sa gusali (hindi naabutan ng bubog o nahulog na karatula)
+        { id: 'leftBuilding', type: 'avoidMistakes', points: 20,
+          ids: ['near-building', 'school-glass-hit', 'school-glass-zone', 'store-sign-hit'] },
+        // Hindi lumapit sa poste, kable, puno, at pader
+        { id: 'avoidedHazards', type: 'avoidMistakes', points: 30,
+          ids: ['near-post-1', 'near-post-2', 'near-post-3', 'near-tree', 'near-wall',
+                'falling-post-hit', 'fallen-wires-hit', 'fallen-wires-zone',
+                'wall-collapse-hit', 'tree-branch-hit'] },
+        // Nakarating sa open area
+        { type: 'reachSafeZone', points: 30, message: 'Did not reach the open area in time.' },
+        // Bilis ng pagdating sa open area mula simula ng lindol.
+        // Mga 14 s ang pinakamaikling lakad mula sa simula; 28 s = tapos na ang lindol.
+        { type: 'reachSpeed', points: 10, fullSeconds: 20, halfSeconds: 28 },
+        // Nanatili sa open area hanggang matapos ang lindol
+        { type: 'stayInZone', points: 10, leftMessage: 'Left the open area while it was still shaking.' }
+      ],
+      // Walang dagdag na bawas: kasama na sa criteria sa itaas ang mga hazard at danger zone
+      hazardPenalty: 0,
+      dangerPenalty: 0,
       timeLimit: 180,
       resultDelay: 2.5,
-      messages: {
-        notReached: 'Did not reach the open area in time.'
-      },
       feedback: [
         { minPercent: 90, message: 'Excellent! You are ready for an earthquake.' },
         { minPercent: 60, message: 'Good job, but some things need work.' },
@@ -283,9 +292,9 @@
       mistakeDuringQuake: false
     },
 
-    // Mga warning (kumpleto sa O3)
+    // Mga warning at hint (maikli: 1 hanggang 2 linya, hanggang 44 na character)
     // TODO: i-verify sa PHIVOLCS/NDRRMC ang tamang unang aksyon sa labas
-    //   (lumayo agad, o mag-DROP muna at takpan ang ulo?).
+    //   (lumayo agad, o mag-DROP muna at takpan ang ulo?), at ang gagawin pagkatapos.
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
         message: 'EARTHQUAKE! Move away from the building!' },
@@ -293,8 +302,14 @@
       { trigger: { type: 'phase', phase: 'shaking', delay: 6 }, type: 'hint',
         message: 'Go to the open area (green).' },
 
+      { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
+        message: 'Stay away from posts, trees, and walls!' },
+
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Stay in the open area.' }
+        message: 'The shaking stopped. Stay in the open area.' },
+
+      { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
+        message: 'Watch out for fallen wires and debris.' }
     ]
   };
 })();

@@ -6,9 +6,25 @@
   Pinakikinggan:
     'quake-phase'        para sa timer (nagsisimula sa lindol)
     'player-report'      mula sa player-actions (DROP, COVER, HOLD)
-    'mistake'            mula sa hazard, area-exits, safe-zone ({ id, kind, summary })
+    'mistake'            mula sa hazard, danger-zones, area-exits, safe-zone ({ id, kind, summary })
+    'safe-zone-entered'  unang pagpasok sa Safe Zone habang o pagkatapos ng lindol (para sa bilis)
+    'safe-zone-left'     paglabas sa Safe Zone habang lumilindol pa
     'safe-zone-reached'  katapusan (humihinto ang timer)
   Kapag lumampas sa timeLimit: tapos din, pero hindi nakarating sa Safe Zone.
+
+  Ang score ay galing sa LISTAHAN NG CRITERIA sa config (scoring.criteria). Bawat isa:
+    { type, points, ...dagdag na setting }
+  Mga type:
+    drop            nag-DROP habang lumilindol                       message
+    cover           nagtago sa ilalim ng ligtas na cover               message
+    holdUntilEnd    naka-HOLD hanggang matapos, hindi tumayo           message, stoodUpMessage
+    safeEvacuation  nakarating, walang hazard o nilabag na patakaran   message (kapag hindi nakarating)
+    reactionSpeed   bilis ng unang DROP                                fullSeconds, halfSeconds
+    avoidMistakes   walang pagkakamali na may id na nasa listahan      ids, message (opsyonal)
+    reachSafeZone   nakarating sa Safe Zone (kahit may pagkakamali)    message (kapag hindi nakarating)
+    reachSpeed      bilis ng pagpasok sa Safe Zone mula simula ng lindol  fullSeconds, halfSeconds
+    stayInZone      pumasok habang lumilindol at hindi umalis           leftMessage (opsyonal)
+  Kapag 0 ang points, nilalaktawan ang criteria.
 
   Ipinapadala:
     'scenario-ended' sa scene: { result, record }
@@ -29,13 +45,30 @@ AFRAME.registerComponent('scoring', {
     this.report = null;        // mula sa player-actions
     this.mistakes = [];        // mula sa 'mistake' events: { id, kind, summary }
     this.ended = false;
+    this.phase = 'waiting';
+    this.enteredTime = null;          // unang pagpasok sa Safe Zone mula simula ng lindol (ms)
+    this.enteredDuringQuake = false;  // pumasok habang lumilindol pa
+    this.leftDuringQuake = false;     // umalis sa Safe Zone habang lumilindol pa
 
     var self = this;
     var scene = this.el.sceneEl;
     this.handlers = {
       'quake-phase': function (event) {
+        self.phase = event.detail.phase;
         if (event.detail.phase === 'shaking') {
           self.quakeStart = self.time;
+        }
+      },
+      'safe-zone-entered': function () {
+        // Binibilang lang kapag nagsimula na ang lindol
+        if (self.quakeStart !== null && self.enteredTime === null) {
+          self.enteredTime = self.time;
+          self.enteredDuringQuake = self.phase === 'shaking';
+        }
+      },
+      'safe-zone-left': function () {
+        if (self.phase === 'shaking' && self.enteredTime !== null) {
+          self.leftDuringQuake = true;
         }
       },
       'player-report': function (event) {
@@ -108,93 +141,56 @@ AFRAME.registerComponent('scoring', {
 
   compute: function (reached) {
     var s = this.settings;
-    var p = s.points;
     var r = this.report || {};
     var breakdown = {};
-    var mistakes = [];
-    var i, m;
+    var mistakes = [];        // mensahe mula sa criteria (lalabas muna)
+    var lateMistakes = [];    // "hindi nakarating" (lalabas sa dulo ng listahan)
+    var maxScore = 0;
+    var i, m, c, key, result;
 
-    // Paalala: kapag 0 ang puntos ng isang criteria sa config, nilalaktawan ito
-    // (walang puntos at walang mensahe ng pagkakamali). Hal. sa labas ng building,
-    // walang mesa kaya 0 ang cover at hold.
-
-    // 1. Tamang unang aksyon: nag-DROP habang lumilindol
-    breakdown.firstAction = 0;
-    if (p.firstAction) {
-      breakdown.firstAction = r.dropTime !== null && r.dropTime !== undefined ? p.firstAction : 0;
-      if (!breakdown.firstAction) {
-        mistakes.push(s.messages.noDrop);
-      }
-    }
-
-    // 2. Tamang posisyon o takip: nasa ilalim ng ligtas na cover
-    breakdown.cover = 0;
-    if (p.cover) {
-      breakdown.cover = r.coverSafe === true ? p.cover : 0;
-      if (!breakdown.cover) {
-        mistakes.push(s.messages.noCover);
-      }
-    }
-
-    // 3. Tamang pagtuloy: naka-HOLD pa nang matapos ang lindol at hindi tumayo habang lumilindol
-    breakdown.holdUntilEnd = 0;
-    if (p.holdUntilEnd) {
-      breakdown.holdUntilEnd = r.heldUntilEnd && !r.stoodUpDuringQuake ? p.holdUntilEnd : 0;
-      if (!r.heldUntilEnd) {
-        mistakes.push(s.messages.notHeld);
-      }
-      if (r.stoodUpDuringQuake) {
-        mistakes.push(s.messages.stoodUp);
-      }
-    }
-
-    // Mga pagkakamali mula sa events (hazard at mga patakaran)
+    // Bilangin ang mga pagkakamali mula sa events.
     // kind: 'hazard' (tinamaan o dumaan sa hazard), 'danger' (lumapit sa danger zone),
     // o 'rule' (nilabag na patakaran, hal. lumabas habang lumilindol)
-    var hazardCount = 0;
-    var dangerCount = 0;
-    var ruleCount = 0;
+    var counts = { hazard: 0, danger: 0, rule: 0 };
     for (i = 0; i < this.mistakes.length; i++) {
       m = this.mistakes[i];
-      mistakes.push(m.summary);
-      if (m.kind === 'hazard') {
-        hazardCount++;
-      } else if (m.kind === 'danger') {
-        dangerCount++;
+      if (m.kind === 'hazard' || m.kind === 'danger') {
+        counts[m.kind]++;
       } else {
-        ruleCount++;
+        counts.rule++;
       }
     }
 
-    // 4. Ligtas na paglikas: nakarating, walang tinamaang hazard, walang nilabag na patakaran
-    breakdown.safeEvacuation = reached && hazardCount === 0 && ruleCount === 0 ? p.safeEvacuation : 0;
-    if (!reached) {
-      mistakes.push(s.messages.notReached);
-    }
-
-    // 5. Bilis ng reaksyon (segundo hanggang unang DROP)
-    breakdown.reactionSpeed = 0;
-    if (p.reactionSpeed && r.dropTime !== null && r.dropTime !== undefined) {
-      if (r.dropTime <= s.reaction.fullSeconds) {
-        breakdown.reactionSpeed = p.reactionSpeed;
-      } else if (r.dropTime <= s.reaction.halfSeconds) {
-        breakdown.reactionSpeed = Math.round(p.reactionSpeed / 2);
+    // Isa-isahin ang criteria sa config
+    for (i = 0; i < s.criteria.length; i++) {
+      c = s.criteria[i];
+      if (!c.points) {
+        continue;    // 0 ang puntos: nilalaktawan
       }
+      key = c.id || c.type;
+      maxScore += c.points;
+      result = this.checkCriteria(c, r, reached, counts);
+      breakdown[key] = result.points;
+      mistakes = mistakes.concat(result.mistakes || []);
+      lateMistakes = lateMistakes.concat(result.late || []);
     }
 
-    // Bawas sa bawat hazard
-    breakdown.hazardPenalty = -hazardCount * s.hazardPenalty;
-    // Bawas sa bawat danger zone (kung walang dangerPenalty sa config, pareho sa hazardPenalty)
-    breakdown.dangerPenalty = -dangerCount * (s.dangerPenalty !== undefined ? s.dangerPenalty : s.hazardPenalty);
+    // Mga pagkakamali mula sa events (nasa gitna ng listahan)
+    for (i = 0; i < this.mistakes.length; i++) {
+      mistakes.push(this.mistakes[i].summary);
+    }
+    mistakes = mistakes.concat(lateMistakes);
+
+    // Bawas sa bawat hazard at danger zone
+    breakdown.hazardPenalty = -counts.hazard * (s.hazardPenalty || 0);
+    breakdown.dangerPenalty = -counts.danger * (s.dangerPenalty || 0);
 
     var score = 0;
-    var key;
     for (key in breakdown) {
       score += breakdown[key];
     }
     score = Math.max(0, score);
 
-    var maxScore = p.firstAction + p.cover + p.holdUntilEnd + p.safeEvacuation + p.reactionSpeed;
     var endTime = this.reachedTime !== null ? this.reachedTime : this.time;
 
     return {
@@ -206,6 +202,86 @@ AFRAME.registerComponent('scoring', {
       breakdown: breakdown,
       feedback: this.getFeedback(score, maxScore)
     };
+  },
+
+  // Puntos ayon sa bilis: buo kung <= fullSeconds, kalahati kung <= halfSeconds, wala kung lampas
+  speedPoints: function (seconds, c) {
+    if (seconds === null || seconds === undefined) {
+      return 0;
+    }
+    if (seconds <= c.fullSeconds) {
+      return c.points;
+    }
+    if (seconds <= c.halfSeconds) {
+      return Math.round(c.points / 2);
+    }
+    return 0;
+  },
+
+  // Isang criteria. Ibinabalik: { points, mistakes: [...] (opsyonal), late: [...] (opsyonal) }
+  // "late" = mga mensaheng ilalagay sa dulo ng listahan (hal. hindi nakarating).
+  checkCriteria: function (c, r, reached, counts) {
+    var hasDrop = r.dropTime !== null && r.dropTime !== undefined;
+    var ok, i, j;
+
+    if (c.type === 'drop') {
+      // Nag-DROP habang lumilindol
+      return hasDrop ? { points: c.points } : { points: 0, mistakes: [c.message] };
+    }
+    if (c.type === 'cover') {
+      // Nasa ilalim ng ligtas na cover
+      return r.coverSafe === true ? { points: c.points } : { points: 0, mistakes: [c.message] };
+    }
+    if (c.type === 'holdUntilEnd') {
+      // Naka-HOLD pa nang matapos ang lindol at hindi tumayo habang lumilindol
+      ok = r.heldUntilEnd && !r.stoodUpDuringQuake;
+      var holdMistakes = [];
+      if (!r.heldUntilEnd) {
+        holdMistakes.push(c.message);
+      }
+      if (r.stoodUpDuringQuake) {
+        holdMistakes.push(c.stoodUpMessage);
+      }
+      return { points: ok ? c.points : 0, mistakes: holdMistakes };
+    }
+    if (c.type === 'safeEvacuation') {
+      // Nakarating, walang tinamaang hazard, at walang nilabag na patakaran
+      ok = reached && counts.hazard === 0 && counts.rule === 0;
+      return { points: ok ? c.points : 0, late: reached ? [] : [c.message] };
+    }
+    if (c.type === 'reactionSpeed') {
+      // Bilis ng unang DROP (segundo mula simula ng lindol)
+      return { points: this.speedPoints(hasDrop ? r.dropTime : null, c) };
+    }
+    if (c.type === 'avoidMistakes') {
+      // Walang pagkakamali na may id na nasa listahan (hal. lumapit sa poste)
+      for (i = 0; i < this.mistakes.length; i++) {
+        for (j = 0; j < c.ids.length; j++) {
+          if (this.mistakes[i].id === c.ids[j]) {
+            return { points: 0, mistakes: c.message ? [c.message] : [] };
+          }
+        }
+      }
+      return { points: c.points };
+    }
+    if (c.type === 'reachSafeZone') {
+      // Nakarating sa Safe Zone (kahit may pagkakamali sa daan)
+      return reached ? { points: c.points } : { points: 0, late: [c.message] };
+    }
+    if (c.type === 'reachSpeed') {
+      // Bilis ng unang pagpasok sa Safe Zone mula simula ng lindol
+      var seconds = this.enteredTime !== null ? (this.enteredTime - this.quakeStart) / 1000 : null;
+      return { points: reached ? this.speedPoints(seconds, c) : 0 };
+    }
+    if (c.type === 'stayInZone') {
+      // Pumasok habang lumilindol at hindi umalis hanggang matapos
+      if (this.leftDuringQuake) {
+        return { points: 0, mistakes: c.leftMessage ? [c.leftMessage] : [] };
+      }
+      return { points: reached && this.enteredDuringQuake ? c.points : 0 };
+    }
+    console.warn('[scoring] Unknown criteria type: ' + c.type);
+    return { points: 0 };
   },
 
   getFeedback: function (score, maxScore) {

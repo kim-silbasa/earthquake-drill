@@ -388,7 +388,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 
 - [x] **O1: Layout ng kalye (greybox) at Location Select**
 - [x] **O2: Mga hazard at `danger-zones` (proximity warning)**
-- [ ] **O3: Scoring na nasa config, Safe Zone, warnings, at result**
+- [x] **O3: Scoring na nasa config, Safe Zone, warnings, at result**
 - [ ] **O4: NPC na mga taong naglalakad (Training mode lang)**
 
 ### O1: Layout ng kalye at Location Select
@@ -457,6 +457,16 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
   - Classroom: parehong score sa parehong laro. Ikumpara sa mga screenshot (70/100 at 50/100).
   - Labas: perpektong laro = 100/100, at delikadong ruta = may bawas.
 - **Risk:** masira ang score ng Classroom. Susubukan muna sa Node gamit ang parehong simulation sa M7.
+- **Ginawa:**
+  - `scoring.criteria` sa config, na may 9 na type:
+    - para sa Classroom: `drop`, `cover`, `holdUntilEnd`, `safeEvacuation`, `reactionSpeed`
+    - para sa labas: `avoidMistakes`, `reachSafeZone`, `reachSpeed`, `stayInZone`
+  - Bagong event sa `safe-zone.js`: `safe-zone-entered` at `safe-zone-left`, para malaman ang bilis at kung umalis sa open area.
+  - Sa labas:
+    - 20 s para sa buong 10 puntos ng bilis, at 28 s para sa kalahati.
+    - Walang dagdag na bawas, dahil nasa criteria na ang mga hazard at danger zone.
+  - Classroom: **pareho ang resulta sa 10 simulated na laro**, bago at pagkatapos.
+  - Pumunta sa open area bago pa lumindol: walang puntos sa bilis at sa pananatili (80/100), gaya ng desisyon na B sa Classroom.
 - **Commit:** `Make scoring config-driven and add outside scoring`
 
 ### O4: NPC sa labas (Training mode lang)
