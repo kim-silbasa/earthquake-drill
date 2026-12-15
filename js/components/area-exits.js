@@ -4,9 +4,11 @@
   Bahala sa paglipat ng area (hal. hagdan) at sa patakaran ng paglabas sa kwarto.
 
   Ginagamit ang config ng kasalukuyang area:
-    exits  [{ id, minX, maxX, minZ, maxZ, to, spawn }]
+    exits  [{ id, minX, maxX, minZ, maxZ, to, spawn, quakeMistake }]
            Pagpasok sa exit: didilim (fade), ilo-load ang area na "to", ilalagay ang player sa "spawn".
            Gumagana lang kapag lumilindol na o tapos na (hindi sa normal na eksena).
+           quakeMistake (opsyonal): { id, message, summary } kapag ginamit habang lumilindol.
+             Default: hagdan ('stairs-during-quake'). Hal. sa Mall: pinto palabas.
     room   { minX, maxX, minZ, maxZ }  (opsyonal)
            Paglabas dito habang lumilindol = pagkakamali.
 
@@ -71,8 +73,13 @@ AFRAME.registerComponent('area-exits', {
     var fade = this.data.fade && this.data.fade.components['fade-screen'];
 
     if (this.phase === 'shaking') {
-      this.mistake('stairs-during-quake', 'Do not use the stairs while shaking!',
-        'Used the stairs during the earthquake.');
+      var m = exit.quakeMistake;
+      if (m) {
+        this.mistake(m.id, m.message, m.summary);
+      } else {
+        this.mistake('stairs-during-quake', 'Do not use the stairs while shaking!',
+          'Used the stairs during the earthquake.');
+      }
     }
     console.log('[area-exits] ' + exit.id + ' -> ' + exit.to);
     this.busy = true;

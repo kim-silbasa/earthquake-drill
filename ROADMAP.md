@@ -296,6 +296,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
   - `false` = totoong session: walang debug panel, walang FPS panel, walang skipMenu, at normal ang haba ng eksena.
 - `debug.showStats`: ang FPS panel ay idinadagdag na ng `main.js`. Wala na ito sa `index.html`.
 - `debug.calmDuration` = `null`. Ang normal na eksena ay 150 segundo, mula sa config ng Classroom.
+  - **PANSAMANTALA (2026-12-16, hiling ng team):** `debug.calmDuration` = `10` habang ginagawa ang mga scene. **Ibalik sa `null` kapag tapos na ang lahat ng scene.**
 
 #### M9 bahagi 2: Naghihintay sa resulta ng test sa Go
 
@@ -527,6 +528,39 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 **TODO:** kunin ang opisyal na PHIVOLCS/NDRRMC na dokumento (hal. brochure sa phivolcs.dost.gov.ph) at iyon ang i-cite sa papel.
 
 ---
+
+# Mall (stretch goal, inaprubahan ng team 2026-12-16)
+
+- [x] **MA1: Layout ng mall at parking lot, at bukas na sa Location Select**
+- [ ] **MA2: Mga hazard at danger zones** (salamin, estante, nakabitin na karatula, debris sa pinto sa silangan, elevator, escalator paakyat)
+- [ ] **MA3: Scoring, warnings, tips, aftershock, at flicker ng ilaw**
+- [ ] **MA4: NPC na mamimili (Training), at arrow papunta sa ligtas na exit**
+
+### MA1: Layout
+
+- **Ginawa:** `js/locations/mall.js` (config lang), naka-load sa `index.html`, at `enabled: true` sa menu.
+  - Area 1 `mall` (20 x 16 m): food court na may 4 na mesa (dito nagsisimula), 3 tindahan (2 may glass storefront, 1 grocery na may matataas na estante), pasilyo na may nakabitin na karatula, escalator paakyat, elevator, at 2 pinto palabas.
+  - Area 2 `parking`: harap ng mall, mga sasakyan at poste ng ilaw (malayo sa Safe Zone), at Safe Zone sa gitna na may mall marshal (rescuer).
+  - Pinto sa timog = ligtas na ruta (malayo sa salamin). Pinto sa silangan = katabi ng salamin (hazard sa MA2).
+  - 100 object sa kabuuan, pero isang area lang ang naka-load (76 sa loob ng mall).
+  - Pansamantalang scoring, warnings, at tips na gaya ng sa Classroom (aayusin sa MA3).
+- **Bagong code:** `area-exits.js` may opsyonal na `quakeMistake` kada exit. Sa Mall, "Do not go outside while it is shaking!" ang mensahe, hindi "stairs".
+- **Test na nagawa:** layout check (unique IDs, malayang simula at spawn, cover zones na tugma sa mesa, mga ruta papunta sa 2 exit at sa Safe Zone, layo ng Safe Zone sa poste at sasakyan). Pasado lahat.
+
+### Listahan ng i-verify (Mall)
+
+| Tanong | Ngayon | Batayan |
+|---|---|---|
+| Duck, Cover, and Hold habang lumilindol | ✅ ginagamit | PHIVOLCS at NDRRMC (GMA, PTV) |
+| Lumayo sa salamin, estante, mabibigat na bagay | ✅ (MA2) | OCD (BusinessMirror); MMDA mall drill (Rappler) |
+| Huwag gumamit ng elevator | ✅ (MA2) | PHIVOLCS ayon sa ulat; UNICEF PH |
+| Huwag umakyat sa mas mataas na palapag | ✅ (MA2) | PHIVOLCS (BusinessWorld) |
+| Lumikas sa open space sa labas pagkatapos | ✅ ginagamit | MMDA mall drill (Rappler) |
+| DCH ulit sa aftershock hanggang makalabas | ✅ (MA3) | NDRRMC chief Pama (ulat) |
+| Ligtas bang pagtaguan ang mesa sa food court? | ❓ ginagamit muna | `TODO: i-verify` |
+| Escalator pababa: puwede ba bilang hagdan? | ❓ hindi bibilangin na mali | `TODO: i-verify` |
+| Kung walang mesa: malapit sa column/beam? | ❓ hindi ginagamit | Verafiles lang |
+| Hintayin ba ang mall marshal bago lumabas? | ❓ hindi ginagamit | `TODO: i-verify` |
 
 # Iba pang Should have (PLAN Section 11)
 

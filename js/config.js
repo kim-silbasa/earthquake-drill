@@ -105,7 +105,7 @@ var GAME_CONFIG = {
     locations: [
       { id: 'classroom', label: 'Classroom', enabled: true },
       { id: 'outside', label: 'Outside (street)', enabled: true },
-      { id: 'mall', label: 'Mall', enabled: false },
+      { id: 'mall', label: 'Mall', enabled: true },
       { id: 'house', label: 'House', enabled: false }
     ],
     // Mga mode (PLAN Section 7). Pinipili pagkatapos ng lugar.
@@ -137,7 +137,9 @@ var GAME_CONFIG = {
     // Kapag may numero: papalitan ang tagal ng normal na eksena (segundo) para mabilis mag-test.
     // null = gamitin ang nasa config ng lugar (150 segundo sa Classroom).
     // Para sa mabilis na test sa laptop, gawing 10.
-    calmDuration: null,
+    // PANSAMANTALA (hiling ng team): 10 segundo habang ginagawa ang mga scene.
+    // TODO: ibalik sa null kapag tapos na ang lahat ng scene.
+    calmDuration: 10,
     // true = lalaktawan ang start screen at Location Select; diretso sa Classroom
     // (sa mode na nasa session.mode).
     skipMenu: false
