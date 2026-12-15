@@ -571,8 +571,20 @@ Desisyon ng team (2026-12-16): ako (Claude) na ang pipili ng mga feature na maka
 - [x] **N1: Tips pagkatapos ng laro**
 - [x] **N2: Aftershock (Classroom)**
 - [x] **N3: Vibration ng controller habang lumilindol**
+- [x] **N4: Arrow sa sahig papunta sa Safe Zone (Classroom, Training mode)**
 - [ ] Voice-over ng warning (kailangan ng audio mula sa team)
 - [ ] Mall (malaki; kailangan ng plano)
+
+### N4: Arrow sa sahig papunta sa Safe Zone
+
+- **Bakit:** warning text lang ang nagsasabi kung saan pupunta, kaya madaling maligaw ang first-time player sa VR.
+- **Ginawa:** bagong `js/components/route-guide.js`, at `routeGuide` sa config ng Classroom.
+  - Mga dilaw na arrow sa sahig, bawat 1.2 m, nakaturo sa susunod na punto ng ruta.
+  - Lalabas kasabay ng Safe Zone (pagkatapos ng lindol). **Training mode lang.**
+  - Ruta: pinto sa likod, pasilyo pa-timog, at hagdan sa timog. Ito ang parehong ligtas na ruta na dinaraanan ng NPC. Sa quadrangle, may ruta mula sa alinmang hagdan papunta sa Safe Zone.
+  - 10 arrow sa classroom at 16 sa quadrangle. Isang area lang ang naka-load kada pagkakataon.
+- **Hindi pa:** Outside. Kita na roon ang plaza at ang rescuer, kaya mas mababa ang pangangailangan. Puwedeng idagdag gamit lang ang config.
+- **Test na nagawa:** mock test ng 11 kaso (bago at pagkatapos lumitaw, direksyon, walang doble, lipat ng area, Test mode). Pasado lahat.
 
 ### N3: Vibration ng controller habang lumilindol
 

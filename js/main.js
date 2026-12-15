@@ -104,6 +104,7 @@
     root.setAttribute('scoring', { location: locationName });
     root.setAttribute('npc', { location: locationName });   // guro at estudyante (Training mode lang)
     root.setAttribute('rescuer', { location: locationName });   // lalabas kapag lumitaw na ang Safe Zone
+    root.setAttribute('route-guide', { location: locationName });   // arrow sa sahig (Training mode)
     sceneEl.appendChild(root);
   }
 

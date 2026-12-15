@@ -443,6 +443,23 @@
       }
     },
 
+    // Mga arrow sa sahig papunta sa Safe Zone (tingnan ang js/components/route-guide.js).
+    // Training mode lang. Lalabas kasabay ng Safe Zone (pagkatapos ng lindol).
+    // Ang ruta ay ang ligtas na daan na ginagamit din ng NPC: pinto sa likod,
+    // pasilyo pa-timog, hagdan sa timog (iniiwasan ang bookshelf at debris sa hilaga).
+    routeGuide: {
+      modes: ['training'],
+      spacing: 1.2,
+      color: '#FFD600',
+      paths: [
+        { area: 'classroom',
+          points: [[0, -1.6], [0, 1.7], [3.4, 1.7], [3.6, 2.0], [4.6, 2.0], [5.05, 2.5], [5.05, 5.3]] },
+        // Sa quadrangle: mula sa alinmang hagdan papunta sa Safe Zone
+        { area: 'quadrangle', points: [[5, 2.0], [1.8, -6.6]] },
+        { area: 'quadrangle', points: [[-5, 2.0], [-1.8, -6.6]] }
+      ]
+    },
+
     // Mga warning at hint (tingnan ang js/components/warning.js para sa format).
     // Galing sa PLAN.md Section 7. Maikli dapat: 1 hanggang 2 linya.
     // TODO: i-verify ang bawat mensahe sa PHIVOLCS/NDRRMC, lalo na kung
