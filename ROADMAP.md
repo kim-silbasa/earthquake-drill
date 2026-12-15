@@ -386,7 +386,7 @@ Inaprubahan ng team ang lahat ng mungkahi:
 
 Isang milestone kada "ituloy", gaya ng sa Classroom.
 
-- [ ] **O1: Layout ng kalye (greybox) at Location Select**
+- [x] **O1: Layout ng kalye (greybox) at Location Select**
 - [ ] **O2: Mga hazard at `danger-zones` (proximity warning)**
 - [ ] **O3: Scoring na nasa config, Safe Zone, warnings, at result**
 - [ ] **O4: NPC na mga taong naglalakad (Training mode lang)**
@@ -409,6 +409,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - **Risk:**
   - Mas malaki ang area, kaya mas mahaba ang view distance. Panatilihing mga 60 object.
   - Engine na ginawa para sa Classroom: kailangang gumana ang `area-exits`, `player-actions`, at `scoring` sa area na walang `room` at walang mesa.
+- **Ginawa rin:** nilalaktawan na ng `scoring.js` ang criteria na 0 ang puntos. Pansamantalang scoring sa labas: Safe Zone lang (100), at papalitan ito sa O3. Walang nagbago sa Classroom.
 - **Commit:** `Add outside street layout and enable it in location select`
 
 ### O2: Mga hazard at danger-zones

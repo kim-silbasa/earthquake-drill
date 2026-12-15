@@ -114,25 +114,38 @@ AFRAME.registerComponent('scoring', {
     var mistakes = [];
     var i, m;
 
+    // Paalala: kapag 0 ang puntos ng isang criteria sa config, nilalaktawan ito
+    // (walang puntos at walang mensahe ng pagkakamali). Hal. sa labas ng building,
+    // walang mesa kaya 0 ang cover at hold.
+
     // 1. Tamang unang aksyon: nag-DROP habang lumilindol
-    breakdown.firstAction = r.dropTime !== null && r.dropTime !== undefined ? p.firstAction : 0;
-    if (!breakdown.firstAction) {
-      mistakes.push(s.messages.noDrop);
+    breakdown.firstAction = 0;
+    if (p.firstAction) {
+      breakdown.firstAction = r.dropTime !== null && r.dropTime !== undefined ? p.firstAction : 0;
+      if (!breakdown.firstAction) {
+        mistakes.push(s.messages.noDrop);
+      }
     }
 
     // 2. Tamang posisyon o takip: nasa ilalim ng ligtas na cover
-    breakdown.cover = r.coverSafe === true ? p.cover : 0;
-    if (!breakdown.cover) {
-      mistakes.push(s.messages.noCover);
+    breakdown.cover = 0;
+    if (p.cover) {
+      breakdown.cover = r.coverSafe === true ? p.cover : 0;
+      if (!breakdown.cover) {
+        mistakes.push(s.messages.noCover);
+      }
     }
 
     // 3. Tamang pagtuloy: naka-HOLD pa nang matapos ang lindol at hindi tumayo habang lumilindol
-    breakdown.holdUntilEnd = r.heldUntilEnd && !r.stoodUpDuringQuake ? p.holdUntilEnd : 0;
-    if (!r.heldUntilEnd) {
-      mistakes.push(s.messages.notHeld);
-    }
-    if (r.stoodUpDuringQuake) {
-      mistakes.push(s.messages.stoodUp);
+    breakdown.holdUntilEnd = 0;
+    if (p.holdUntilEnd) {
+      breakdown.holdUntilEnd = r.heldUntilEnd && !r.stoodUpDuringQuake ? p.holdUntilEnd : 0;
+      if (!r.heldUntilEnd) {
+        mistakes.push(s.messages.notHeld);
+      }
+      if (r.stoodUpDuringQuake) {
+        mistakes.push(s.messages.stoodUp);
+      }
     }
 
     // Mga pagkakamali mula sa events (hazard at mga patakaran)
@@ -156,7 +169,7 @@ AFRAME.registerComponent('scoring', {
 
     // 5. Bilis ng reaksyon (segundo hanggang unang DROP)
     breakdown.reactionSpeed = 0;
-    if (r.dropTime !== null && r.dropTime !== undefined) {
+    if (p.reactionSpeed && r.dropTime !== null && r.dropTime !== undefined) {
       if (r.dropTime <= s.reaction.fullSeconds) {
         breakdown.reactionSpeed = p.reactionSpeed;
       } else if (r.dropTime <= s.reaction.halfSeconds) {

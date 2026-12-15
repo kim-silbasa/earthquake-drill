@@ -67,6 +67,9 @@ var GAME_CONFIG = {
       glassBreak: { file: 'glass-break.mp3', loop: false, volume: 0.9 },
       safeZone: { file: 'safe-zone.wav', loop: false, volume: 0.8 },
       uiSelect: { file: 'ui-select.wav', loop: false, volume: 0.6 }
+      // Para sa Outside (street): alisin lang ang "// " sa simula ng linya sa ibaba
+      // kapag nailagay na ang file sa assets/audio/ (kasama na ang kuwit sa unahan).
+      // , streetAmbience: { file: 'street-ambience.mp3', loop: true, volume: 0.3 }
     }
   },
 
@@ -86,7 +89,7 @@ var GAME_CONFIG = {
   menu: {
     locations: [
       { id: 'classroom', label: 'Classroom', enabled: true },
-      { id: 'outside', label: 'Outside (street)', enabled: false },
+      { id: 'outside', label: 'Outside (street)', enabled: true },
       { id: 'mall', label: 'Mall', enabled: false },
       { id: 'house', label: 'House', enabled: false }
     ]

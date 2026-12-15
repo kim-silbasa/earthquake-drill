@@ -177,7 +177,7 @@ AFRAME.registerComponent('menu', {
 
     var loc = this.locations[this.selected];
     if (!loc.enabled) {
-      this.noteEl.setAttribute('value', 'Coming soon. Try the Classroom first.');
+      this.noteEl.setAttribute('value', 'Coming soon. Choose another location.');
       return;
     }
     this.hide();
