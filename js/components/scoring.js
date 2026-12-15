@@ -149,13 +149,18 @@ AFRAME.registerComponent('scoring', {
     }
 
     // Mga pagkakamali mula sa events (hazard at mga patakaran)
+    // kind: 'hazard' (tinamaan o dumaan sa hazard), 'danger' (lumapit sa danger zone),
+    // o 'rule' (nilabag na patakaran, hal. lumabas habang lumilindol)
     var hazardCount = 0;
+    var dangerCount = 0;
     var ruleCount = 0;
     for (i = 0; i < this.mistakes.length; i++) {
       m = this.mistakes[i];
       mistakes.push(m.summary);
       if (m.kind === 'hazard') {
         hazardCount++;
+      } else if (m.kind === 'danger') {
+        dangerCount++;
       } else {
         ruleCount++;
       }
@@ -179,6 +184,8 @@ AFRAME.registerComponent('scoring', {
 
     // Bawas sa bawat hazard
     breakdown.hazardPenalty = -hazardCount * s.hazardPenalty;
+    // Bawas sa bawat danger zone (kung walang dangerPenalty sa config, pareho sa hazardPenalty)
+    breakdown.dangerPenalty = -dangerCount * (s.dangerPenalty !== undefined ? s.dangerPenalty : s.hazardPenalty);
 
     var score = 0;
     var key;

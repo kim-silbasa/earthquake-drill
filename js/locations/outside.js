@@ -99,6 +99,9 @@
         color: '#6D4C41', solid: true, shakes: true, shakeAmount: 0.01, shakePhase: 90 });
   add({ id: 'tree-leaves', shape: 'cylinder', position: [-7, 3.8, -6.5], radius: 1.6, height: 2.2,
         color: '#4E7D3A', shakes: true, shakeAmount: 0.05, shakePhase: 90 });
+  // Sanga na mahuhulog (hazard)
+  add({ id: 'tree-branch', position: [-5.8, 3.0, -6.0], size: [1.8, 0.15, 0.15], color: '#5D4037',
+        shakes: true, shakeAmount: 0.06, shakePhase: 90 });
   // Pader na hollow block (2.2m ang taas)
   add({ id: 'block-wall', position: [-9.5, 1.1, -9], size: [11, 2.2, 0.2], color: '#B0A999',
         solid: true, shakes: true, shakeAmount: 0.01 });
@@ -110,6 +113,13 @@
   add({ id: 'safe-zone-board', position: [7, 2.2, -14.3], size: [3.2, 0.9, 0.08], color: '#1B5E20' });
   add({ id: 'safe-zone-text', shape: 'text', text: 'EVACUATION AREA\nLIGTAS NA LUGAR',
         position: [7, 2.2, -14.25], width: 3, wrapCount: 16, color: '#FFFFFF' });
+
+  // ---------- Mga nakatagong hazard (lalabas habang lumilindol) ----------
+  // Bubog sa bangketa sa harap ng school (mula sa mga bintana)
+  add({ id: 'school-glass-floor', position: [-4, 0.045, 5.35], size: [20, 0.01, 1.2], color: '#E1F5FE',
+        shader: 'flat', hidden: true });
+  // Kableng nahulog sa gilid ng kalye (sa pagitan ng post-1 at post-2)
+  add({ id: 'wire-down-a', position: [-6, 0.03, 3.1], size: [8, 0.04, 0.05], color: '#212121', hidden: true });
 
   // ---------- Bakod sa paligid (para hindi lumabas sa mapa) ----------
   add({ id: 'fence-west', position: [-15, 0.5, -3], size: [0.1, 1, 28], color: '#8D8D8D', solid: true });
@@ -152,8 +162,91 @@
     // Walang mesa sa labas
     coverZones: [],
 
-    // Mga hazard: sa O2 pa
-    hazards: [],
+    // Mga hazard habang lumilindol (parehong format ng classroom.js; tingnan ang hazard.js).
+    // at = segundo mula simula ng lindol. Lindol: 0-3s ramp up, 3-23s peak, 23-28s ramp down.
+    // TODO: i-verify sa PHIVOLCS/NDRRMC kung tama at makatotohanan ang mga hazard na ito.
+    hazards: [
+      {
+        // Bumabagsak na bubog mula sa mga bintana ng school, sa bangketa sa harap
+        id: 'school-glass', area: 'street', at: 8, sound: 'glassBreak',
+        hide: ['school-window-1', 'school-window-2', 'school-window-3', 'school-window-4',
+               'school-window-5', 'school-window-6', 'school-window-7', 'school-window-8'],
+        show: ['school-glass-floor'],
+        hitZone: { minX: -14, maxX: 6, minZ: 4.6, maxZ: 6 },
+        hitMessage: 'You were hit by glass from the windows!',
+        afterZone: { minX: -14, maxX: 6, minZ: 4.6, maxZ: 6 },
+        zoneMessage: 'Broken glass! Stay away from the building.',
+        zoneSummary: 'Walked over broken glass by the building.'
+      },
+      {
+        // Nahuhulog na karatula ng tindahan
+        id: 'store-sign', area: 'street', at: 12, sound: 'crash',
+        fall: { object: 'store-sign', position: [11, 0.06, 6.3], rotation: [90, 0, 0], duration: 0.6 },
+        hide: ['store-sign-text'],
+        hitZone: { minX: 8.8, maxX: 13.2, minZ: 5.5, maxZ: 7 },
+        hitMessage: 'A falling sign hit you!'
+      },
+      {
+        // Natutumbang poste (post-1), pahiga sa kalye
+        id: 'falling-post', area: 'street', at: 16, sound: 'crash',
+        fall: { object: 'post-1', position: [-10, 0.13, -0.2], rotation: [90, 0, 0], duration: 0.9 },
+        hide: ['post-1-arm'],
+        collider: { id: 'post-1', minX: -10.13, maxX: -9.87, minZ: -3.7, maxZ: 3.3 },
+        hitZone: { minX: -10.8, maxX: -9.2, minZ: -3.7, maxZ: 3.6 },
+        hitMessage: 'The falling post hit you!'
+      },
+      {
+        // Kasabay ng poste: nahuhulog ang kable sa pagitan ng post-1 at post-2
+        id: 'fallen-wires', area: 'street', at: 16.3,
+        hide: ['wire-a-1', 'wire-a-2'],
+        show: ['wire-down-a'],
+        hitZone: { minX: -10.3, maxX: -1.7, minZ: 2.6, maxZ: 4.0 },
+        hitMessage: 'You were hit by falling wires!',
+        afterZone: { minX: -10.3, maxX: -1.7, minZ: 2.6, maxZ: 4.0 },
+        zoneMessage: 'Fallen wires! Stay away!',
+        zoneSummary: 'Walked near fallen electric wires.'
+      },
+      {
+        // Gumuguhong pader na hollow block (bumabagsak pa-hilaga, papunta sa puno)
+        id: 'wall-collapse', area: 'street', at: 20, sound: 'crash',
+        fall: { object: 'block-wall', position: [-9.5, 0.1, -7.9], rotation: [90, 0, 0], duration: 0.7 },
+        collider: { id: 'block-wall', minX: -15, maxX: -4, minZ: -9, maxZ: -6.8 },
+        hitZone: { minX: -15, maxX: -4, minZ: -9.1, maxZ: -6.6 },
+        hitMessage: 'The collapsing wall hit you!'
+      },
+      {
+        // Nahuhulog na sanga ng puno
+        id: 'tree-branch', area: 'street', at: 22, sound: 'crash',
+        fall: { object: 'tree-branch', position: [-5.6, 0.08, -5.4], rotation: [0, 30, 0], duration: 0.5 },
+        hitZone: { minX: -8.8, maxX: -5.2, minZ: -8.3, maxZ: -4.7 },
+        hitMessage: 'A falling branch hit you!'
+      }
+    ],
+
+    // Mga lugar na bawal lapitan habang lumilindol (tingnan ang js/components/danger-zones.js).
+    // Kapag pumasok ang player: pulang warning, at itatala bilang pagkakamali (isang beses bawat zone).
+    // after = ilang segundo mula simula ng lindol bago bantayan (oras para makalayo).
+    // TODO: i-verify sa PHIVOLCS/NDRRMC kung gaano kalayo dapat sa gusali, poste, puno, at pader.
+    dangerZones: [
+      { id: 'near-building', area: 'street', after: 5, minX: -14.5, maxX: 14.5, minZ: 3.8, maxZ: 7,
+        message: 'Move away from the building!',
+        summary: 'Stayed near the building during the earthquake.' },
+      { id: 'near-post-1', area: 'street', after: 3, minX: -11.5, maxX: -8.5, minZ: 1.8, maxZ: 4.8,
+        message: 'Stay away from the post and wires!',
+        summary: 'Went near an electric post.' },
+      { id: 'near-post-2', area: 'street', after: 3, minX: -3.5, maxX: -0.5, minZ: 1.8, maxZ: 4.8,
+        message: 'Stay away from the post and wires!',
+        summary: 'Went near an electric post.' },
+      { id: 'near-post-3', area: 'street', after: 3, minX: 4.5, maxX: 7.5, minZ: 1.8, maxZ: 4.8,
+        message: 'Stay away from the post and wires!',
+        summary: 'Went near an electric post.' },
+      { id: 'near-tree', area: 'street', after: 0, minX: -9, maxX: -5, minZ: -8.5, maxZ: -4.5,
+        message: 'Stay away from the tree!',
+        summary: 'Went near a tree.' },
+      { id: 'near-wall', area: 'street', after: 0, minX: -15, maxX: -4, minZ: -10.5, maxZ: -6.5,
+        message: 'Stay away from the wall!',
+        summary: 'Went near a concrete wall.' }
+    ],
 
     // PANSAMANTALANG scoring (O1): pagdating sa Safe Zone lang ang may puntos.
     // Papalitan ito ng tamang criteria sa O3. Ang 0 na puntos ay nilalaktawan ng scoring.js.
@@ -166,7 +259,8 @@
         reactionSpeed: 0
       },
       reaction: { fullSeconds: 3, halfSeconds: 6 },
-      hazardPenalty: 5,
+      hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
+      dangerPenalty: 10,      // bawas bawat danger zone na nilapitan (pansamantala, aayusin sa O3)
       timeLimit: 180,
       resultDelay: 2.5,
       messages: {

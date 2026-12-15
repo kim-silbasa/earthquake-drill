@@ -83,6 +83,7 @@
     root.setAttribute('location-loader', { name: locationName });
     root.setAttribute('earthquake', { location: locationName });
     root.setAttribute('hazard', { location: locationName });
+    root.setAttribute('danger-zones', { location: locationName });   // wala sa Classroom (walang config)
     root.setAttribute('area-exits', '');
     root.setAttribute('safe-zone', { location: locationName });
     root.setAttribute('scoring', { location: locationName });

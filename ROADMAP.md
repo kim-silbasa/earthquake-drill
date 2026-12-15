@@ -387,7 +387,7 @@ Inaprubahan ng team ang lahat ng mungkahi:
 Isang milestone kada "ituloy", gaya ng sa Classroom.
 
 - [x] **O1: Layout ng kalye (greybox) at Location Select**
-- [ ] **O2: Mga hazard at `danger-zones` (proximity warning)**
+- [x] **O2: Mga hazard at `danger-zones` (proximity warning)**
 - [ ] **O3: Scoring na nasa config, Safe Zone, warnings, at result**
 - [ ] **O4: NPC na mga taong naglalakad (Training mode lang)**
 
@@ -430,6 +430,9 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
   - Sa Classroom, walang dapat magbago.
 - **Risk:**
   - Sobrang dami ng warning kapag sabay-sabay. Iisang warning lang bawat zone.
+- **Ginawa rin:**
+  - May bagong `kind: 'danger'` sa scoring. May bawas ito (`dangerPenalty`, 10 muna sa labas), pero hindi nito buburahin ang puntos ng Safe Zone.
+  - Walang nagbago sa Classroom (100, 75, at 0 pa rin sa simulation).
 - **Commit:** `Add outside hazards and danger zone warnings`
 
 ### O3: Scoring na nasa config, Safe Zone, at result
