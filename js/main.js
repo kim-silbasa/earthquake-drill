@@ -86,6 +86,7 @@
   function startLocation(locationName) {
     console.log('[main] Starting game: ' + locationName + ' (' + GAME_CONFIG.session.mode + ' mode)');
     inGame = true;
+    lastLocation = locationName;   // para sa "try again" sa result screen
     removeLocation();
     resetPlayer(locationName);
     menuFloorEl.setAttribute('visible', false);
@@ -137,8 +138,18 @@
     }
     startLocation(event.detail.location);
   });
-  sceneEl.addEventListener('result-continue', function () {
-    showMenu('select');
+  // Mula sa result screen: ulitin ang parehong lugar at mode, o pumili ng ibang lugar
+  sceneEl.addEventListener('result-continue', function (event) {
+    if (event.detail.retry && lastLocation) {
+      console.log('[main] Try again: ' + lastLocation);
+      // Hintayin munang matapos ang pindot na ito (para hindi ito mabilang na
+      // "START habang naglalaro" ng hold-to-quit sa ibaba)
+      setTimeout(function () {
+        startLocation(lastLocation);
+      }, 0);
+    } else {
+      showMenu('select');
+    }
   });
 
   // ---------- Hawakan ang START para bumalik sa menu (habang naglalaro) ----------
@@ -148,6 +159,7 @@
   // "piliin" sa menu, kaya baka hawak pa ito pagkasimula ng laro).
   var inGame = false;
   var startPressedInGame = false;
+  var lastLocation = null;
   sceneEl.addEventListener('action-start', function () {
     startPressedInGame = inGame;
     if (inGame) {

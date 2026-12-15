@@ -5,9 +5,10 @@
 
   Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, isang tip, feedback, mode,
   at kung na-save sa database (setSaveStatus, tinatawag ng main.js).
-  DROP o START (X / Space / Enter / Options / Go trigger): magpatuloy.
-  Nagpapadala ng 'result-continue' sa scene; ang main.js ang babalik sa Location Select
-  (walang reload, kaya hindi lalabas sa VR mode).
+  DROP o START (X / Space / Enter / Options / Go trigger): ulitin ang parehong lugar at mode.
+  HOLD (O / E / Go touchpad press): pumili ng ibang lugar.
+  Nagpapadala ng 'result-continue' ({ retry: true o false }) sa scene; ang main.js ang
+  bahala (walang reload, kaya hindi lalabas sa VR mode).
 */
 AFRAME.registerComponent('result-screen', {
   schema: {
@@ -25,21 +26,27 @@ AFRAME.registerComponent('result-screen', {
       var record = event.detail.record;
       self.show(event.detail.result, record ? record.mode : GAME_CONFIG.session.mode);
     };
-    this.onContinue = function () {
-      if (self.shown && Date.now() - self.shownAt >= self.data.cooldown * 1000) {
-        self.hide();
-        self.el.sceneEl.emit('result-continue');
-      }
-    };
+    this.onRetry = function () { self.finish(true); };
+    this.onChooseLocation = function () { self.finish(false); };
     this.el.sceneEl.addEventListener('scenario-ended', this.onEnded);
-    this.el.sceneEl.addEventListener('action-start', this.onContinue);
-    this.el.sceneEl.addEventListener('action-drop', this.onContinue);
+    this.el.sceneEl.addEventListener('action-start', this.onRetry);
+    this.el.sceneEl.addEventListener('action-drop', this.onRetry);
+    this.el.sceneEl.addEventListener('action-hold-start', this.onChooseLocation);
   },
 
   remove: function () {
     this.el.sceneEl.removeEventListener('scenario-ended', this.onEnded);
-    this.el.sceneEl.removeEventListener('action-start', this.onContinue);
-    this.el.sceneEl.removeEventListener('action-drop', this.onContinue);
+    this.el.sceneEl.removeEventListener('action-start', this.onRetry);
+    this.el.sceneEl.removeEventListener('action-drop', this.onRetry);
+    this.el.sceneEl.removeEventListener('action-hold-start', this.onChooseLocation);
+  },
+
+  // retry: true = ulitin ang parehong lugar at mode, false = pumili ng ibang lugar
+  finish: function (retry) {
+    if (this.shown && Date.now() - this.shownAt >= this.data.cooldown * 1000) {
+      this.hide();
+      this.el.sceneEl.emit('result-continue', { retry: retry });
+    }
   },
 
   hide: function () {
@@ -105,10 +112,19 @@ AFRAME.registerComponent('result-screen', {
     this.tipEl.setAttribute('value', result.tip || '');
     this.feedbackEl.setAttribute('value', result.feedback);
     this.modeEl.setAttribute('value', 'Mode: ' + (mode === 'test' ? 'Test' : 'Training'));
-    this.restartEl.setAttribute('value', 'Press X / Trigger to return to location select.');
+    this.restartEl.setAttribute('value', this.usingVrController() ?
+      'Trigger: retry    Grip: choose location' :
+      'X: try again    O: choose location');
 
     this.el.setAttribute('visible', true);
     this.keepOnTop();
+  },
+
+  // true kung VR controller (Quest/emulator) ang gamit, para tama ang pangalan ng button
+  usingVrController: function () {
+    var rig = document.getElementById('rig');
+    var input = rig && rig.components && rig.components['gamepad-input'];
+    return !!(input && input.activeId === 'VR controller');
   },
 
   // Kalagayan ng pag-save (mula sa main.js at js/database.js)

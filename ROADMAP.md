@@ -537,6 +537,17 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **V1: Handa sa VR kahit walang headset** (Quest/Touch controller at test sa emulator)
 - [x] **C1: Comfort mode sa menu**
 - [x] **Q1: Hawakan ang START para bumalik sa menu**
+- [x] **R1: "Try again" sa result screen**
+
+### R1: "Try again" sa result screen
+
+- **Bakit:** dati, kailangan pang dumaan sa Location Select at mode screen para maulit ang parehong lugar. Sa training, madalas gustong ulitin agad para itama ang mali.
+- **Ginawa:**
+  - X / Space / Enter / Options / trigger = **ulitin** ang parehong lugar at mode (bagong session, sine-save ulit).
+  - O / E / grip / Go touchpad press = **pumili ng ibang lugar** (Location Select).
+  - Footer: "X: try again    O: choose location" (sa VR controller: "Trigger: retry    Grip: choose location").
+  - Ipinagpapaliban nang kaunti ang bagong laro, para hindi mabilang ang pindot na ito sa hold-to-quit (Q1).
+- **Test na nagawa:** mock test ng 11 kaso. Pasado lahat, at pasado pa rin ang test ng Q1.
 
 ### Q1: Hawakan ang START para bumalik sa menu
 
