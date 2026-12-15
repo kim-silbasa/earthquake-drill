@@ -88,6 +88,7 @@
     root.setAttribute('safe-zone', { location: locationName });
     root.setAttribute('scoring', { location: locationName });
     root.setAttribute('npc', { location: locationName });   // guro at estudyante (Training mode lang)
+    root.setAttribute('rescuer', { location: locationName });   // lalabas kapag lumitaw na ang Safe Zone
     sceneEl.appendChild(root);
   }
 

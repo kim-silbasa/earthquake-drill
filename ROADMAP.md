@@ -1,7 +1,7 @@
 # ROADMAP.md: Classroom (Must have)
 
 Saklaw: lahat ng **Must have** sa `PLAN.md` Section 11 para sa **Classroom** lang.
-Hindi kasama: Firebase, dashboard, at Mall. Ang **Labas ng building** ay nasa dulo ng file na ito (O1 hanggang O4).
+Hindi kasama: Firebase, dashboard, at Mall. Ang **Labas ng building** ay nasa dulo ng file na ito (O1 hanggang O5).
 
 Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwanag ang ginawa, magbigay ng test checklist, at huminto. Ang susunod ay gagawin lang kapag sinabing **"ituloy"**.
 
@@ -389,7 +389,8 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **O1: Layout ng kalye (greybox) at Location Select**
 - [x] **O2: Mga hazard at `danger-zones` (proximity warning)**
 - [x] **O3: Scoring na nasa config, Safe Zone, warnings, at result**
-- [ ] **O4: NPC na mga taong naglalakad (Training mode lang)**
+- [x] **O4: NPC na mga taong naglalakad (Training mode lang)**
+- [x] **O5: Lilitaw lang ang Safe Zone kapag itinuro na, at may rescuer na kumakaway**
 
 ### O1: Layout ng kalye at Location Select
 
@@ -474,7 +475,35 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - **Layunin:** 2 o 3 taong naglalakad sa bangketa. Pagsimula ng lindol, lalayo sila sa gusali at pupunta sa plaza. Gagamitin ulit ang `npc.js`, config lang ang bago.
 - **Mga file:** `outside.js` (`npcs` config)
 - **Test:** panoorin sila habang lumilindol. Hindi sila dapat dumaan sa poste o pader.
+- **Ginawa:**
+  - 3 NPC:
+    - estudyante sa tabi ng school
+    - mamimili sa harap ng tindahan (pabalik-balik)
+    - taong naglalakad sa kabilang bangketa (pabalik-balik)
+  - Mga bago sa `npc.js`:
+    - `onCalm` at `{ repeat: true }`
+    - galing na sa config ng lugar ang area (dating naka-hardcode)
+    - kapag walang `onAfter`, itutuloy ng NPC ang ginagawa
+  - Simulation sa Node (4 na haba ng normal na eksena): laging nakararating sa plaza ang lahat, at walang danger zone, hazard, o solid na natamaan. Pareho pa rin ang galaw ng mga NPC sa Classroom.
 - **Commit:** `Add pedestrian NPCs outside for training mode`
+
+### O5: Paglitaw ng Safe Zone at rescuer (Classroom at Outside)
+
+- **Layunin:** hindi halata ang Safe Zone bago ito ituro ng system.
+  - Nakatago ang berdeng sahig at ang karatula hanggang 1 segundo pagkatapos ng lindol, kasabay ng warning na "pumunta na sa Safe Zone".
+  - Habang lumilindol, ginagabayan ng warnings ang player papunta sa open area, gaya ng sa Classroom.
+  - Rescuer na naka-orange na vest, nasa gilid ng Safe Zone, kumakaway, at may text bubble na "SAFE ZONE HERE! / DITO!". **Lalabas lang kapag lumitaw na ang Safe Zone**, sa Training at Test mode.
+- **Mga file:**
+  - Bago: `js/components/rescuer.js`
+  - Babaguhin: `safe-zone.js` (`activate`, `markerIds`, event na `safe-zone-activated`), `npc.js` (`NpcBody`, iisang gumagawa ng katawan), `main.js`, `index.html`, `classroom.js`, at `outside.js`
+- **Ginawa:**
+  - Sa labas, may puntos pa rin ang pagpunta sa plaza habang lumilindol, kahit wala pang marker.
+  - Mga bagong warning sa labas: "Go to an open area, away from buildings." at "The shaking stopped. Go to the Safe Zone."
+  - Simulation:
+    - Walang marker at rescuer habang normal at lumilindol. Lumilitaw sila 1 s pagkatapos ng lindol.
+    - Kahit nasa loob na ang player, natatapos lang ang scenario pagkalitaw ng Safe Zone.
+    - Pareho pa rin ang score ng Classroom (10 laro) at ng labas.
+- **Commit:** `Reveal safe zone after the quake and add a waving rescuer`
 
 ### Listahan ng i-verify (Labas ng building)
 

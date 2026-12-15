@@ -182,12 +182,13 @@
   addQuad({ id: 'quad-fence-right', position: [12, 0.5, -7], size: [0.1, 1, 22], color: '#8D8D8D', solid: true });
   addQuad({ id: 'quad-fence-front', position: [0, 0.5, -18], size: [24, 1, 0.1], color: '#8D8D8D', solid: true });
 
-  // Safe Zone: berdeng sahig at karatula
-  addQuad({ id: 'safe-zone-floor', position: [0, 0.01, -10], size: [6, 0.02, 6], color: '#43A047', shader: 'flat' });
-  addQuad({ id: 'safe-zone-post', position: [0, 0.9, -13.35], size: [0.1, 1.8, 0.1], color: '#5D4037' });
-  addQuad({ id: 'safe-zone-board', position: [0, 2.2, -13.3], size: [3.2, 0.9, 0.08], color: '#1B5E20' });
+  // Safe Zone: berdeng sahig at karatula.
+  // Nakatago hanggang lumitaw ang Safe Zone (tingnan ang safeZone.activate sa ibaba).
+  addQuad({ id: 'safe-zone-floor', position: [0, 0.01, -10], size: [6, 0.02, 6], color: '#43A047', shader: 'flat', hidden: true });
+  addQuad({ id: 'safe-zone-post', position: [0, 0.9, -13.35], size: [0.1, 1.8, 0.1], color: '#5D4037', hidden: true });
+  addQuad({ id: 'safe-zone-board', position: [0, 2.2, -13.3], size: [3.2, 0.9, 0.08], color: '#1B5E20', hidden: true });
   addQuad({ id: 'safe-zone-text', shape: 'text', text: 'EVACUATION AREA\nLIGTAS NA LUGAR',
-            position: [0, 2.2, -13.25], width: 3, wrapCount: 16, color: '#FFFFFF' });
+            position: [0, 2.2, -13.25], width: 3, wrapCount: 16, color: '#FFFFFF', hidden: true });
 
   // =====================================================================
   // CONFIG NG LUGAR
@@ -389,7 +390,17 @@
       minX: -3, maxX: 3, minZ: -13, maxZ: -7,
       message: 'You reached the safe area!',
       sound: 'safeZone',
-      mistakeDuringQuake: true
+      mistakeDuringQuake: true,
+      // Lilitaw ang Safe Zone kasabay ng warning na "Go to the quadrangle" (after, delay 1)
+      activate: { phase: 'after', delay: 1 },
+      markerIds: ['safe-zone-floor', 'safe-zone-post', 'safe-zone-board', 'safe-zone-text'],
+      // Rescuer sa kanang gilid ng Safe Zone (labas ng berdeng sahig)
+      rescuer: {
+        id: 'rescuer', position: [3.9, -9], scale: 1.05,
+        message: 'SAFE ZONE HERE!\nDITO!',
+        colors: { shirt: '#FF6D00', pants: '#263238', skin: '#C68E6A', hair: '#212121' },
+        stripeColor: '#FFEB3B'
+      }
     },
 
     // Mga warning at hint (tingnan ang js/components/warning.js para sa format).

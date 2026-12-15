@@ -108,11 +108,13 @@
 
   // ---------- Plaza (open area) at Safe Zone (timog-kanan) ----------
   add({ id: 'plaza', position: [7, 0.015, -11], size: [12, 0.03, 8], color: '#CFC8B8' });
-  add({ id: 'safe-zone-floor', position: [7, 0.035, -11], size: [6, 0.02, 6], color: '#43A047', shader: 'flat' });
-  add({ id: 'safe-zone-post', position: [7, 0.9, -14.35], size: [0.1, 1.8, 0.1], color: '#5D4037' });
-  add({ id: 'safe-zone-board', position: [7, 2.2, -14.3], size: [3.2, 0.9, 0.08], color: '#1B5E20' });
+  // Nakatago ang marker ng Safe Zone hanggang lumitaw ito (tingnan ang safeZone.activate).
+  // Bago iyon, ordinaryong plaza (open area) lang ito.
+  add({ id: 'safe-zone-floor', position: [7, 0.035, -11], size: [6, 0.02, 6], color: '#43A047', shader: 'flat', hidden: true });
+  add({ id: 'safe-zone-post', position: [7, 0.9, -14.35], size: [0.1, 1.8, 0.1], color: '#5D4037', hidden: true });
+  add({ id: 'safe-zone-board', position: [7, 2.2, -14.3], size: [3.2, 0.9, 0.08], color: '#1B5E20', hidden: true });
   add({ id: 'safe-zone-text', shape: 'text', text: 'EVACUATION AREA\nLIGTAS NA LUGAR',
-        position: [7, 2.2, -14.25], width: 3, wrapCount: 16, color: '#FFFFFF' });
+        position: [7, 2.2, -14.25], width: 3, wrapCount: 16, color: '#FFFFFF', hidden: true });
 
   // ---------- Mga nakatagong hazard (lalabas habang lumilindol) ----------
   // Bubog sa bangketa sa harap ng school (mula sa mga bintana)
@@ -248,6 +250,55 @@
         summary: 'Went near a concrete wall.' }
     ],
 
+    // Mga NPC: 3 tao sa kalye na gumagawa ng tamang aksyon (halimbawa para sa player).
+    // Tingnan ang js/components/npc.js. Iisa lang ang area, kaya sila mismo ang naglalakad
+    // papunta sa plaza at doon na nananatili (walang onAfter = itutuloy ang ginagawa).
+    // Ang mga ruta ay umiiwas sa lahat ng dangerZones at hazard sa itaas.
+    // TODO: i-verify sa PHIVOLCS/NDRRMC: tama bang maglakad agad papunta sa open area
+    //   habang lumilindol, o mag-DROP muna at takpan ang ulo?
+    npcs: {
+      modes: ['training'],     // sa Training mode lang lalabas
+      walkSpeed: 1.0,
+      crouchSpeed: 0.5,
+      people: [
+        {
+          // Estudyante na naghihintay sa labas ng school (kaliwa ng player)
+          id: 'student', scale: 0.9,
+          colors: { shirt: '#FFFFFF', pants: '#1A237E', skin: '#B97A57', hair: '#212121' },
+          start: { x: -8, z: 5.0, pose: 'stand' },
+          // Lalayo sa gusali (sa pagitan ng post-1 at post-2), tatawid, at pupunta sa plaza
+          onShaking: [
+            { wait: 0.5 }, { to: [-6.5, 1.0] }, { to: [-3, -3] }, { to: [7.2, -13.2] }
+          ]
+        },
+        {
+          // Mamimili sa harap ng tindahan (naglalakad nang pabalik-balik)
+          id: 'shopper', scale: 1.0,
+          colors: { shirt: '#AD1457', pants: '#5D4037', skin: '#D2A07A', hair: '#3E2723' },
+          start: { x: 11, z: 5.0, pose: 'stand' },
+          onCalm: [
+            { to: [12.5, 5.0] }, { wait: 3 }, { to: [9.5, 5.0] }, { wait: 3 }, { repeat: true }
+          ],
+          // Lalayo sa tindahan (malayo sa post-3), tatawid, at pupunta sa plaza
+          onShaking: [
+            { wait: 1 }, { to: [11, 1.0] }, { to: [8.5, -10] }, { to: [8.5, -12.5] }
+          ]
+        },
+        {
+          // Taong naglalakad sa bangketa sa kabila ng kalye (malayo sa puno)
+          id: 'walker', scale: 1.0,
+          colors: { shirt: '#1565C0', pants: '#424242', skin: '#C68E6A', hair: '#212121' },
+          start: { x: 2, z: -4.2, pose: 'stand' },
+          onCalm: [
+            { to: [10, -4.2] }, { wait: 2 }, { to: [-2, -4.2] }, { wait: 2 }, { repeat: true }
+          ],
+          onShaking: [
+            { wait: 1.5 }, { to: [6, -12.8] }
+          ]
+        }
+      ]
+    },
+
     // Scoring sa labas (inaprubahan ng team). Listahan ng criteria (tingnan ang scoring.js).
     // Ang mga danger zone at hazard ay may sariling mensahe na sa result screen, kaya
     // walang dagdag na mensahe ang "avoidMistakes" dito.
@@ -287,9 +338,20 @@
     safeZone: {
       area: 'street',
       minX: 4, maxX: 10, minZ: -14, maxZ: -8,
-      message: 'You reached the open area!',
+      message: 'You reached the Safe Zone!',
       sound: 'safeZone',
-      mistakeDuringQuake: false
+      mistakeDuringQuake: false,
+      // Lilitaw ang Safe Zone kasabay ng warning na "Go to the Safe Zone" (after, delay 1).
+      // Habang lumilindol, open area pa lang ang plaza (may puntos pa rin ang pagpunta rito).
+      activate: { phase: 'after', delay: 1 },
+      markerIds: ['safe-zone-floor', 'safe-zone-post', 'safe-zone-board', 'safe-zone-text'],
+      // Rescuer sa kaliwang gilid ng Safe Zone (galing dito ang player mula sa kalye)
+      rescuer: {
+        id: 'rescuer', position: [2.6, -9.5], scale: 1.05,
+        message: 'SAFE ZONE HERE!\nDITO!',
+        colors: { shirt: '#FF6D00', pants: '#263238', skin: '#C68E6A', hair: '#212121' },
+        stripeColor: '#FFEB3B'
+      }
     },
 
     // Mga warning at hint (maikli: 1 hanggang 2 linya, hanggang 44 na character)
@@ -300,13 +362,13 @@
         message: 'EARTHQUAKE! Move away from the building!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 6 }, type: 'hint',
-        message: 'Go to the open area (green).' },
+        message: 'Go to an open area, away from buildings.' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
         message: 'Stay away from posts, trees, and walls!' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Stay in the open area.' },
+        message: 'The shaking stopped. Go to the Safe Zone.' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
         message: 'Watch out for fallen wires and debris.' }

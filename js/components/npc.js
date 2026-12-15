@@ -8,13 +8,16 @@
   - Lalabas lang sa mga mode na nasa npcs.modes (hal. ['training']).
   - Anak sila ng #location-root, kaya nabubura sila kapag nag-load ng ibang area.
     Kaya binubuo ulit sila sa bawat 'area-loaded':
-      classroom  -> sa start na puwesto
-      quadrangle -> sa safeSpot (Safe Zone), kung tapos na ang lindol
+      startArea ng lugar (hal. classroom)    -> sa start na puwesto
+      area ng Safe Zone (hal. quadrangle)    -> sa safeSpot, kung tapos na ang lindol
+    Kapag iisa lang ang area (hal. Outside), sa start lang sila binubuo at sila mismo ang
+    naglalakad papunta sa Safe Zone.
 
   Bawat tao sa config:
     id, scale (1 = 1.6m ang taas), colors { shirt, pants, skin, hair }
     start     { x, z, pose }   pose: 'stand', 'sit' (nakaupo sa armchair), o 'crouch'
-    safeSpot  { x, z }         puwesto sa quadrangle pagkatapos ng lindol
+    safeSpot  { x, z }         puwesto sa Safe Zone pagkatapos ng lindol (kung ibang area)
+    onCalm    [ utos... ]      (opsyonal) gagawin habang normal pa (hal. naglalakad)
     onShaking [ utos... ]      gagawin pagsimula ng lindol
     onAfter   [ utos... ]      gagawin pagkatapos ng lindol
 
@@ -23,23 +26,51 @@
     { pose: 'crouch' }   yumuko (o 'stand' = tumayo, 'sit' = umupo)
     { to: [x, z] }       pumunta sa puwestong ito (tuwid na linya)
     { hide: true }       mawala (hal. bumaba na sa hagdan)
+    { repeat: true }     ulitin mula sa simula ang listahan (hal. paikot-ikot na lakad)
 */
+
+// Katawan ng tao (greybox). Ginagamit ng 'npc' at ng 'rescuer' (js/components/rescuer.js).
+var NpcBody = {
+  // Mga bahagi ng katawan (para sa scale 1; ang 0 ng y ay ang paa)
+  // [pangalan, kulay, lapad, taas, lalim, x, y]
+  PARTS: [
+    ['leftLeg', 'pants', 0.13, 0.8, 0.15, -0.09, 0.4],
+    ['rightLeg', 'pants', 0.13, 0.8, 0.15, 0.09, 0.4],
+    ['torso', 'shirt', 0.4, 0.55, 0.22, 0, 1.075],
+    ['leftArm', 'shirt', 0.1, 0.55, 0.12, -0.26, 1.07],
+    ['rightArm', 'shirt', 0.1, 0.55, 0.12, 0.26, 1.07],
+    ['head', 'skin', 0.22, 0.24, 0.22, 0, 1.47],
+    ['hair', 'hair', 0.23, 0.07, 0.23, 0, 1.58]
+  ],
+
+  // Gumawa ng katawan sa loob ng parentEl. config: { id, scale, colors }
+  // Ibinabalik ang { root, parts } (parts.rightArm, parts.torso, ...)
+  build: function (parentEl, config, idPrefix) {
+    var root = document.createElement('a-entity');
+    var s = config.scale || 1;
+    var parts = {};
+    var i, part, el;
+
+    root.setAttribute('id', (idPrefix === undefined ? 'npc-' : idPrefix) + config.id);
+    for (i = 0; i < this.PARTS.length; i++) {
+      part = this.PARTS[i];
+      el = document.createElement('a-entity');
+      el.setAttribute('geometry', { primitive: 'box', width: part[2] * s, height: part[3] * s, depth: part[4] * s });
+      el.setAttribute('material', { color: config.colors[part[1]], shader: GAME_CONFIG.graphics.shader });
+      el.setAttribute('position', { x: part[5] * s, y: part[6] * s, z: 0 });
+      root.appendChild(el);
+      parts[part[0]] = el;
+    }
+    parentEl.appendChild(root);
+    return { root: root, parts: parts };
+  }
+};
+
 AFRAME.registerComponent('npc', {
   schema: {
     location: { type: 'string', default: 'classroom' }   // pangalan sa LOCATIONS
   },
 
-  // Mga bahagi ng katawan (para sa scale 1; ang 0 ng y ay ang paa)
-  // [kulay, lapad, taas, lalim, x, y]
-  BODY_PARTS: [
-    ['pants', 0.13, 0.8, 0.15, -0.09, 0.4],    // kaliwang binti
-    ['pants', 0.13, 0.8, 0.15, 0.09, 0.4],     // kanang binti
-    ['shirt', 0.4, 0.55, 0.22, 0, 1.075],      // katawan
-    ['shirt', 0.1, 0.55, 0.12, -0.26, 1.07],   // kaliwang braso
-    ['shirt', 0.1, 0.55, 0.12, 0.26, 1.07],    // kanang braso
-    ['skin', 0.22, 0.24, 0.22, 0, 1.47],       // ulo
-    ['hair', 0.23, 0.07, 0.23, 0, 1.58]        // buhok
-  ],
   FULL_HEIGHT: 1.62,     // taas ng tao sa scale 1
   LEG_LENGTH: 0.8,       // haba ng binti sa scale 1
   SEAT_HEIGHT: 0.44,     // taas ng upuan ng armchair
@@ -49,7 +80,11 @@ AFRAME.registerComponent('npc', {
   init: function () {
     this.people = [];
     this.phase = 'calm';
-    this.config = LOCATIONS[this.data.location] ? LOCATIONS[this.data.location].npcs : null;
+    var location = LOCATIONS[this.data.location];
+    this.config = location ? location.npcs : null;
+    // Saang area nagsisimula ang mga NPC, at saang area ang Safe Zone
+    this.startArea = location ? location.startArea : null;
+    this.safeArea = location && location.safeZone ? location.safeZone.area : null;
 
     if (!this.config) {
       return;
@@ -87,32 +122,32 @@ AFRAME.registerComponent('npc', {
     var i, person;
     this.people = [];   // ang mga lumang entity ay binura na ng location-loader
 
+    var p;
     for (i = 0; i < list.length; i++) {
       person = list[i];
-      if (areaName === 'classroom') {
-        this.people.push(this.createPerson(person, person.start.x, person.start.z, person.start.pose));
-      } else if (areaName === 'quadrangle' && this.phase === 'after' && person.safeSpot) {
+      if (areaName === this.startArea) {
+        p = this.createPerson(person, person.start.x, person.start.z, person.start.pose);
+        // Habang normal pa ang eksena: simulan ang onCalm (hal. paglalakad)
+        if (this.phase === 'calm') {
+          this.startList(p, person.onCalm);
+        }
+        this.people.push(p);
+      } else if (areaName === this.safeArea && this.phase === 'after' && person.safeSpot) {
         // Nauna na silang lumikas: nakatayo na sa Safe Zone
         this.people.push(this.createPerson(person, person.safeSpot.x, person.safeSpot.z, 'stand'));
       }
     }
   },
 
-  createPerson: function (config, x, z, pose) {
-    var root = document.createElement('a-entity');
-    var s = config.scale || 1;
-    var i, part, el;
+  // Palitan ang listahan ng utos ng isang tao (kopya, para hindi magalaw ang config)
+  startList: function (person, list) {
+    person.list = list || [];
+    person.queue = person.list.slice();
+    person.command = null;
+  },
 
-    root.setAttribute('id', 'npc-' + config.id);
-    for (i = 0; i < this.BODY_PARTS.length; i++) {
-      part = this.BODY_PARTS[i];
-      el = document.createElement('a-entity');
-      el.setAttribute('geometry', { primitive: 'box', width: part[1] * s, height: part[2] * s, depth: part[3] * s });
-      el.setAttribute('material', { color: config.colors[part[0]], shader: GAME_CONFIG.graphics.shader });
-      el.setAttribute('position', { x: part[4] * s, y: part[5] * s, z: 0 });
-      root.appendChild(el);
-    }
-    this.el.appendChild(root);
+  createPerson: function (config, x, z, pose) {
+    var root = NpcBody.build(this.el, config).root;
 
     var person = {
       config: config,
@@ -121,6 +156,7 @@ AFRAME.registerComponent('npc', {
       z: z,
       pose: pose,
       y: 0,
+      list: [],          // ang buong listahan ngayon (para sa repeat)
       queue: [],         // mga utos na gagawin pa
       command: null,     // utos na ginagawa ngayon
       commandTime: 0     // segundo mula simula ng utos
@@ -154,8 +190,11 @@ AFRAME.registerComponent('npc', {
     var i, person;
     for (i = 0; i < this.people.length; i++) {
       person = this.people[i];
-      person.queue = (person.config[key] || []).slice();   // kopya, para hindi magalaw ang config
-      person.command = null;
+      // Kapag walang listahan para sa yugtong ito, ituloy lang ang ginagawa
+      // (hal. naglalakad pa papunta sa Safe Zone nang matapos ang lindol)
+      if (person.config[key]) {
+        this.startList(person, person.config[key]);
+      }
     }
   },
 
@@ -214,6 +253,12 @@ AFRAME.registerComponent('npc', {
     }
     if (command.hide) {
       person.el.setAttribute('visible', false);
+      return true;
+    }
+    if (command.repeat) {
+      // Ulitin ang listahan mula sa simula (ang "guard" sa updatePerson ang pumipigil
+      // sa walang-katapusang ikot sa iisang frame)
+      person.queue = person.list.slice();
       return true;
     }
     if (command.to) {
