@@ -3,11 +3,22 @@
 // (Tingnan ang FIREBASE-SETUP.md, hakbang 5.)
 //
 // Ang pinapayagan lang mula sa laro: MAGDAGDAG ng bagong session record na tama ang format.
-// Bawal magbasa, magbago, o magbura (walang makakakita o makakasira ng data ng iba).
+// Bawal magbago o magbura ang kahit sino (walang makakasira ng data).
+// Makakabasa lang ang mga admin (naka-login sa dashboard gamit ang Gmail na nasa listahan).
 // Mababasa pa rin ninyo ang data sa Firebase console (hindi apektado ng rules ang console).
+//
+// MAHALAGA: palitan ang 'ADMIN-EMAIL@gmail.com' ng totoong Gmail sa Firebase console
+// (HINDI dito sa repo, para hindi makita sa public na GitHub ang mga email ninyo).
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Mga Gmail na puwedeng makakita ng dashboard (hal. team at adviser)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ADMIN-EMAIL@gmail.com'];
+    }
 
     function isValidSession(d) {
       return d.keys().hasAll(['userId', 'location', 'mode', 'score', 'maxScore',
@@ -28,7 +39,8 @@ service cloud.firestore {
 
     match /sessions/{sessionId} {
       allow create: if isValidSession(request.resource.data);
-      allow read, update, delete: if false;
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
 
     // Lahat ng iba pa: bawal

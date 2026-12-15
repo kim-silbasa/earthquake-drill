@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earthquake Drill: Results</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+
+  <!-- Firebase Auth (para sa "Sign in with Google"). Sa dashboard lang ito, hindi sa laro. -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+  <!-- Pareho ang setting sa laro (apiKey, projectId, authDomain) -->
+  <script src="js/firebase-config.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Earthquake Drill: Results</h1>
+    <div id="account">
+      <span id="user-email"></span>
+      <button id="sign-in" type="button">Sign in with Google</button>
+      <button id="sign-out" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <p id="message">Sign in to see the results.</p>
+
+  <main id="content" hidden>
+    <section class="filters">
+      <label>Location
+        <select id="filter-location">
+          <option value="classroom">Classroom</option>
+          <option value="outside">Outside</option>
+          <option value="all">All</option>
+        </select>
+      </label>
+      <label>Mode
+        <select id="filter-mode">
+          <option value="test">Test</option>
+          <option value="training">Training</option>
+          <option value="all">All</option>
+        </select>
+      </label>
+      <label class="check">
+        <input id="filter-debug" type="checkbox"> Show debug runs
+      </label>
+      <button id="refresh" type="button">Refresh</button>
+    </section>
+
+    <section>
+      <h2>Leaderboard <small>(best score of each player)</small></h2>
+      <table id="leaderboard"></table>
+    </section>
+
+    <section>
+      <h2>Summary <small>(Training vs Test)</small></h2>
+      <table id="summary"></table>
+    </section>
+
+    <section>
+      <h2>All games
+        <button id="download" type="button">Download CSV</button>
+      </h2>
+      <table id="games"></table>
+    </section>
+  </main>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

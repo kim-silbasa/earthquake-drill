@@ -1,0 +1,114 @@
+/* Dashboard (para sa guro o admin, sa laptop o phone) */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 16px 24px;
+  background: #F5F7FA;
+  color: #1F2933;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #0D47A1;
+  padding-bottom: 8px;
+}
+
+h1 {
+  font-size: 1.5em;
+  margin: 0;
+  color: #0D47A1;
+}
+
+h2 {
+  font-size: 1.15em;
+  margin: 24px 0 8px;
+}
+
+h2 small {
+  font-weight: normal;
+  color: #616E7C;
+}
+
+#user-email {
+  margin-right: 8px;
+  color: #52606D;
+}
+
+button {
+  font-size: 0.95em;
+  padding: 6px 12px;
+  border: 1px solid #0D47A1;
+  border-radius: 4px;
+  background: #0D47A1;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1565C0;
+}
+
+h2 button {
+  margin-left: 12px;
+  font-size: 0.75em;
+}
+
+#message {
+  margin: 16px 0;
+  padding: 10px 12px;
+  background: #E3F2FD;
+  border-left: 4px solid #1565C0;
+}
+
+#message.error {
+  background: #FFEBEE;
+  border-left-color: #C62828;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.filters select {
+  margin-left: 6px;
+  font-size: 0.95em;
+  padding: 4px;
+}
+
+table {
+  border-collapse: collapse;
+  background: #FFFFFF;
+  min-width: 360px;
+}
+
+th, td {
+  border: 1px solid #CBD2D9;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #E4E7EB;
+}
+
+td.number {
+  text-align: right;
+}
+
+tr.top td {
+  font-weight: bold;
+}
+
+td.empty {
+  color: #7B8794;
+  font-style: italic;
+}

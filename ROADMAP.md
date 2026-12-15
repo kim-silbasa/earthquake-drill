@@ -531,8 +531,8 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 # Iba pang Should have (PLAN Section 11)
 
 - [x] **T1: Training mode at Test mode**
-- [x] **F1: Pag-save ng score sa Firebase** (code tapos na; kailangan pang gawin ng team ang FIREBASE-SETUP.md)
-- [ ] F2: Web dashboard
+- [x] **F1: Pag-save ng score sa Firebase** (gumagana na; Hakbang 7 kapag naka-upload na sa GitHub Pages)
+- [x] **F2: Web dashboard na may leaderboard** (kailangan pang gawin ng team ang Hakbang 6B ng FIREBASE-SETUP.md)
 - [ ] Flicker ng ilaw (Classroom)
 
 ### T1: Training mode at Test mode
@@ -577,7 +577,30 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
   - off, debug, saved, 403, network error, timeout, at walang mistakes: lahat tama ang status.
   - Tama ang Firestore format.
   - Hindi nagagalaw ang orihinal na record.
-- **Hindi pa nasusubok:**
-  - Ang totoong Firebase (kailangan ang setup ng team).
-  - Ang rules (wala akong Firebase CLI para i-test ito).
+- **Test ng team (2026-12-16):**
+  - Tapos ang Hakbang 1 hanggang 6 ng FIREBASE-SETUP.md.
+  - Na-publish ang rules.
+  - Na-save ang isang record (outside, test, 80/100, `debug: true`).
+  - Natitira pa ang Hakbang 7 (website restriction), kapag naka-upload na sa GitHub Pages.
 - **Commit:** `Save session results to Firestore via REST`
+
+### F2: Dashboard na may leaderboard
+
+- **Mga desisyon ng team:**
+  - **Walang binubura sa database.** Ang leaderboard ang pumipili ng best score ng bawat player.
+  - Login gamit ang **Sign in with Google** (opsyon B), sa dashboard lang at hindi sa headset.
+  - Ang mga Gmail ng admin ay sa Firebase console lang ilalagay, hindi sa public na repo.
+- **Laman ng dashboard:**
+  - Leaderboard bawat lugar at mode (tabla: mas mabilis ang mauuna).
+  - Summary ng Training vs Test (players, games, average score at oras, % na nakarating sa Safe Zone).
+  - Lahat ng laro, at Download CSV.
+  - Nakatago ang debug runs, maliban kung i-check.
+- **Mga file:**
+  - Bago: `dashboard.html`, `js/dashboard.js`, `css/dashboard.css`, at `tools/serve.js` (local server gamit ang Node, walang install)
+  - Binago: `firebase-config.js` (`authDomain`), `firestore.rules` (read para sa `isAdmin`), at `FIREBASE-SETUP.md` (Hakbang 6B at Hakbang 7)
+- **Bagong library:** Firebase Auth compat 10.14.1 mula sa CDN, sa dashboard lang. Walang epekto sa laro at sa Go.
+- **Check sa Node (pekeng login at data):**
+  - Tama ang best score bawat player at ang tiebreak.
+  - Tama ang summary, ang debug filter, ang CSV (may escaping), at ang mensahe kapag 403.
+  - Ang server: 200 sa mga file, 404 sa wala.
+- **Commit:** `Add results dashboard with leaderboard and CSV export`
