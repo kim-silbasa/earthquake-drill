@@ -1,6 +1,12 @@
 /*
   gamepad-input
-  Ilagay sa player rig. Iisang "input layer" para sa keyboard, PS4, at Go controller.
+  Ilagay sa player rig. Iisang "input layer" para sa keyboard, PS4, Go controller, at
+  VR controller na may thumbstick (hal. Meta Quest Touch, o ang Immersive Web Emulator).
+
+  VR controller (habang naka-VR mode lang; binabasa direkta mula sa WebXR):
+    thumbstick (kaliwang kamay muna)  = lakad, at pataas/pababa sa menu
+    trigger, o A / X                  = DROP (at "piliin" sa menu)
+    grip (pindot sa gilid)            = HOLD ON (at "back" sa mode screen)
 
   Ano ang ibinibigay nito sa laro:
   - Mga ACTION event (nagbu-bubble hanggang sa scene):
@@ -38,6 +44,9 @@ AFRAME.registerComponent('gamepad-input', {
     this.wasPressed = { drop: false, hold: false, start: false };
 
     this.move = { x: 0, y: 0 };
+
+    // VR controller na may thumbstick (mula sa WebXR, binabasa bawat frame)
+    this.xr = { found: false, x: 0, y: 0, drop: false, hold: false };
 
     this.setupKeyboard();
     this.setupGoController();
@@ -130,19 +139,68 @@ AFRAME.registerComponent('gamepad-input', {
   // ---------- Bawat frame ----------
 
   tick: function () {
+    this.readXrControllers();
     this.pad = this.findGamepad();
     this.updateActions();
     this.updateMove();
   },
 
-  findGamepad: function () {
-    if (!navigator.getGamepads) {
-      return null;
+  // ---------- VR controller (WebXR) ----------
+  // "xr-standard" na ayos ng buttons: 0 = trigger, 1 = grip, 4 = A/X.
+  // axes 2 at 3 = thumbstick. Ang Go controller (touchpad lang, walang thumbstick) ay
+  // hindi kasama dito; ang oculus-go-controls ang bahala doon.
+  readXrControllers: function () {
+    var xr = this.xr;
+    var session = this.el.sceneEl.xrSession;
+    var deadzone = this.config.deadzone;
+    var i, source, pad, x, y, stickHand;
+
+    xr.found = false;
+    xr.x = 0;
+    xr.y = 0;
+    xr.drop = false;
+    xr.hold = false;
+    if (!session || !session.inputSources) {
+      return;
     }
-    var chosen = this.chooseGamepad(navigator.getGamepads());
+
+    for (i = 0; i < session.inputSources.length; i++) {
+      source = session.inputSources[i];
+      pad = source.gamepad;
+      if (!pad || pad.mapping !== 'xr-standard' || pad.axes.length < 4) {
+        continue;
+      }
+      xr.found = true;
+      if (this.isButtonDown(pad, 0) || this.isButtonDown(pad, 4)) {
+        xr.drop = true;
+      }
+      if (this.isButtonDown(pad, 1)) {
+        xr.hold = true;
+      }
+      // Thumbstick: kaliwang kamay muna; ang kanan ay kapag hindi gumagalaw ang kaliwa
+      x = Math.abs(pad.axes[2]) < deadzone ? 0 : pad.axes[2];
+      y = Math.abs(pad.axes[3]) < deadzone ? 0 : pad.axes[3];
+      if ((x !== 0 || y !== 0) && (stickHand !== 'left')) {
+        xr.x = x;
+        xr.y = y;
+        stickHand = source.handedness;
+      }
+    }
+  },
+
+  isButtonDown: function (pad, index) {
+    var button = pad.buttons[index];
+    return !!(button && button.pressed);
+  },
+
+  findGamepad: function () {
+    var chosen = null;
+    if (navigator.getGamepads) {
+      chosen = this.chooseGamepad(navigator.getGamepads());
+    }
 
     // I-report kung nagbago ang ginagamit na controller
-    var newId = chosen ? chosen.id : null;
+    var newId = chosen ? chosen.id : (this.xr.found ? 'VR controller' : null);
     if (newId !== this.activeId) {
       this.activeId = newId;
       console.log('[gamepad-input] Now using:', newId);
@@ -215,8 +273,8 @@ AFRAME.registerComponent('gamepad-input', {
 
   // Pagsamahin ang keyboard, PS4, at Go controller, tapos mag-emit kapag nagbago
   updateActions: function () {
-    var drop = this.isKeyActive('drop') || this.isPadButtonPressed('drop') || this.goTrigger;
-    var hold = this.isKeyActive('hold') || this.isPadButtonPressed('hold') || this.goTrackpadPressed;
+    var drop = this.isKeyActive('drop') || this.isPadButtonPressed('drop') || this.goTrigger || this.xr.drop;
+    var hold = this.isKeyActive('hold') || this.isPadButtonPressed('hold') || this.goTrackpadPressed || this.xr.hold;
     var start = this.isKeyActive('start') || this.isPadButtonPressed('start');
 
     // DROP at START: isang beses lang sa pagpindot (hindi paulit-ulit habang hawak)
@@ -240,7 +298,7 @@ AFRAME.registerComponent('gamepad-input', {
     this.wasPressed.start = start;
   },
 
-  // Direksyon ng lakad. Prayoridad: gamepad stick, tapos keyboard, tapos Go touchpad.
+  // Direksyon ng lakad. Prayoridad: gamepad stick, keyboard, VR thumbstick, tapos Go touchpad.
   updateMove: function () {
     var deadzone = this.config.deadzone;
     var x = 0;
@@ -262,7 +320,13 @@ AFRAME.registerComponent('gamepad-input', {
       if (this.isKeyActive('down')) { y += 1; }
     }
 
-    // 3. Go touchpad (kung hinahawakan lang)
+    // 3. VR controller thumbstick (Quest o emulator)
+    if (x === 0 && y === 0) {
+      x = this.xr.x;
+      y = this.xr.y;
+    }
+
+    // 4. Go touchpad (kung hinahawakan lang)
     if (x === 0 && y === 0 && this.goTrackpadTouched) {
       x = this.goTrackpadX;
       y = this.goTrackpadY;

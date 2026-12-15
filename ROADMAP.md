@@ -534,6 +534,23 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **F1: Pag-save ng score sa Firebase** (gumagana na; Hakbang 7 kapag naka-upload na sa GitHub Pages)
 - [x] **F2: Web dashboard na may leaderboard** (tapos ang code; hindi pa gumagana ang login, tingnan ang "Naka-pending" sa ibaba)
 - [x] **Flicker ng ilaw (Classroom)**
+- [x] **V1: Handa sa VR kahit walang headset** (Quest/Touch controller at test sa emulator)
+
+### V1: Handa sa VR kahit walang headset
+
+- **Bakit:** wala pang Oculus Go ang team. Discontinued na rin ang Go, kaya malamang Quest ang mahihiram.
+- **Ginawa:**
+  - `gamepad-input.js` binabasa ang VR controller na may thumbstick (WebXR "xr-standard"), gaya ng Quest Touch o ang Immersive Web Emulator.
+    - Thumbstick (kaliwa muna) = lakad / menu.
+    - Trigger, A, o X = DROP / piliin.
+    - Grip = HOLD ON / back.
+    - Walang pag-ikot gamit ang stick (iwas hilo; ulo lang ang pang-ikot).
+  - Start screen: VR controls ang ipinapakita kapag VR controller ang gamit.
+  - Result screen: "Press X / Trigger ...".
+  - Ang Go controller ay `oculus-go-controls` pa rin (walang binago).
+- **Test na nagawa:** mock test ng 11 kaso (lakad, deadzone, kaliwa vs kanan, trigger, A, grip, hindi-VR na controller). Pasado lahat.
+- **Test ng team (walang headset):** Immersive Web Emulator sa Chrome/Brave/Edge, sa `http://localhost:8080` o sa GitHub Pages.
+- **Hindi pa na-test:** totoong headset (FPS, laki ng text, hilo). Kasama pa rin sa M9.
 
 # Nice to have (PLAN Section 11)
 

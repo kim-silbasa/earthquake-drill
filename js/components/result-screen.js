@@ -105,7 +105,7 @@ AFRAME.registerComponent('result-screen', {
     this.tipEl.setAttribute('value', result.tip || '');
     this.feedbackEl.setAttribute('value', result.feedback);
     this.modeEl.setAttribute('value', 'Mode: ' + (mode === 'test' ? 'Test' : 'Training'));
-    this.restartEl.setAttribute('value', 'Press X (Space) to return to location select.');
+    this.restartEl.setAttribute('value', 'Press X / Trigger to return to location select.');
 
     this.el.setAttribute('visible', true);
     this.keepOnTop();

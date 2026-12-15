@@ -105,12 +105,7 @@ AFRAME.registerComponent('menu', {
 
   showStart: function () {
     this.titleEl.setAttribute('value', 'EARTHQUAKE DRILL TRAINING');
-    this.bodyEl.setAttribute('value',
-      'Left stick / WASD: walk\n' +
-      'X / Space: DROP (down or up)\n' +
-      'Hold O / E: HOLD ON\n\n' +
-      'On laptop: click the screen first for sound.\n\n' +
-      'Participant: ' + GAME_CONFIG.session.userId);
+    this.bodyEl.setAttribute('value', this.startBodyText());
     this.bodyEl.setAttribute('visible', true);
     this.setOptionsVisible(false);
     this.footerEl.setAttribute('value', 'Press X to continue.');
@@ -171,12 +166,30 @@ AFRAME.registerComponent('menu', {
     return 0;
   },
 
+  // Ang controls sa Start screen. Kapag VR controller (Quest/emulator) ang gamit,
+  // ipakita ang mga button nito; kung hindi, ang PS4 at keyboard.
+  startBodyText: function () {
+    var input = this.data.player && this.data.player.components['gamepad-input'];
+    var usingVr = input && input.activeId === 'VR controller';
+    var controls = usingVr ?
+      'Thumbstick: walk\n' +
+      'Trigger / A / X: DROP (down or up)\n' +
+      'Hold grip: HOLD ON\n\n' :
+      'Left stick / WASD: walk\n' +
+      'X / Space: DROP (down or up)\n' +
+      'Hold O / E: HOLD ON\n\n' +
+      'On laptop: click the screen first for sound.\n\n';
+    return controls + 'Participant: ' + GAME_CONFIG.session.userId;
+  },
+
   updateControllerLine: function () {
     if (this.screen !== 'start') {
       return;
     }
     var input = this.data.player && this.data.player.components['gamepad-input'];
     var id = input ? input.activeId : null;
+    // Palitan din ang listahan ng controls kung VR controller na ang gamit
+    this.bodyEl.setAttribute('value', this.startBodyText());
     this.noteEl.setAttribute('value', id ?
       'Controller: ' + id.substring(0, 30) :
       'No controller. Press any button.');
