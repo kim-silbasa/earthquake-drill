@@ -536,6 +536,21 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **Flicker ng ilaw (Classroom)**
 - [x] **V1: Handa sa VR kahit walang headset** (Quest/Touch controller at test sa emulator)
 - [x] **C1: Comfort mode sa menu**
+- [x] **Q1: Hawakan ang START para bumalik sa menu**
+
+### Q1: Hawakan ang START para bumalik sa menu
+
+- **Bakit:** sa VR, hindi maaabot ng player ang keyboard. Kapag naligaw siya o kailangang ulitin ang laro, kailangan dati na i-reload ang page (at tanggalin ang headset).
+- **Ginawa:** kapag hawak ang START nang 2 segundo habang naglalaro, babalik sa Location Select.
+  - START = Options (PS4), Enter (keyboard), o B / Y (VR controller).
+  - Sa maikling pindot, may hint: "Keep holding to quit to the menu."
+  - Hindi sine-save ang larong hindi natapos.
+  - Binibilang lang kung nagsimula ang pindot habang naglalaro, para hindi agad mag-quit kung hawak pa ang START mula sa menu.
+  - Walang epekto sa result screen (doon, ang START ay "magpatuloy").
+  - Nasa config: `GAME_CONFIG.input.quitHoldSeconds` (2).
+  - Nasa listahan na rin ng controls sa Start screen.
+- **Limitasyon:** walang START ang Go controller, kaya hindi ito gumagana doon.
+- **Test na nagawa:** mock test ng 11 kaso. Pasado lahat.
 
 ### C1: Comfort mode sa menu
 

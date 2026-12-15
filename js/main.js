@@ -85,6 +85,7 @@
 
   function startLocation(locationName) {
     console.log('[main] Starting game: ' + locationName + ' (' + GAME_CONFIG.session.mode + ' mode)');
+    inGame = true;
     removeLocation();
     resetPlayer(locationName);
     menuFloorEl.setAttribute('visible', false);
@@ -110,6 +111,7 @@
 
   // screen: 'start' o 'select'
   function showMenu(screen) {
+    inGame = false;
     removeLocation();
     freezePlayer();
     rigEl.object3D.position.x = 0;
@@ -136,6 +138,28 @@
     startLocation(event.detail.location);
   });
   sceneEl.addEventListener('result-continue', function () {
+    showMenu('select');
+  });
+
+  // ---------- Hawakan ang START para bumalik sa menu (habang naglalaro) ----------
+  // Para sa VR: hindi maaabot ng player ang keyboard o ang reload ng page.
+  // Hindi sine-save ang larong hindi natapos.
+  // Binibilang lang kung nagsimula ang pindot HABANG naglalaro (ang START din ang
+  // "piliin" sa menu, kaya baka hawak pa ito pagkasimula ng laro).
+  var inGame = false;
+  var startPressedInGame = false;
+  sceneEl.addEventListener('action-start', function () {
+    startPressedInGame = inGame;
+    if (inGame) {
+      sceneEl.emit('show-warning', { message: 'Keep holding to quit to the menu.', type: 'hint', always: true });
+    }
+  });
+  sceneEl.addEventListener('action-quit', function () {
+    if (!inGame || !startPressedInGame) {
+      return;
+    }
+    console.log('[main] Quit to menu (game not saved).');
+    warningEl.removeAttribute('warning');   // burahin ang nakikitang warning
     showMenu('select');
   });
 
@@ -207,6 +231,7 @@
     quakeStatusEl.setAttribute('value', 'Reached the Safe Zone!');
   });
   sceneEl.addEventListener('scenario-ended', function (event) {
+    inGame = false;   // result screen na; ang START dito ay "magpatuloy"
     // Itago ang debug panel para malinis ang result screen
     debugPanelEl.setAttribute('visible', false);
 

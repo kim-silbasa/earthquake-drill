@@ -7,6 +7,7 @@
     thumbstick (kaliwang kamay muna)  = lakad, at pataas/pababa sa menu
     trigger, o A / X                  = DROP (at "piliin" sa menu)
     grip (pindot sa gilid)            = HOLD ON (at "back" sa mode screen)
+    B / Y                             = START (hawakan para bumalik sa menu)
 
   Ano ang ibinibigay nito sa laro:
   - Mga ACTION event (nagbu-bubble hanggang sa scene):
@@ -14,6 +15,7 @@
       action-hold-start  (pagsimula ng hawak)
       action-hold-end    (pagbitaw)
       action-start       (sa pagpindot)
+      action-quit        (kapag hawak ang START nang GAME_CONFIG.input.quitHoldSeconds; isang beses)
   - getMove(): direksyon ng lakad { x, y }, na may deadzone na.
       x: -1 kaliwa, +1 kanan
       y: -1 pasulong, +1 paatras
@@ -46,7 +48,11 @@ AFRAME.registerComponent('gamepad-input', {
     this.move = { x: 0, y: 0 };
 
     // VR controller na may thumbstick (mula sa WebXR, binabasa bawat frame)
-    this.xr = { found: false, x: 0, y: 0, drop: false, hold: false };
+    this.xr = { found: false, x: 0, y: 0, drop: false, hold: false, start: false };
+
+    // Gaano katagal nang hawak ang START (segundo), para sa action-quit
+    this.startHeldFor = 0;
+    this.quitSent = false;
 
     this.setupKeyboard();
     this.setupGoController();
@@ -138,15 +144,15 @@ AFRAME.registerComponent('gamepad-input', {
 
   // ---------- Bawat frame ----------
 
-  tick: function () {
+  tick: function (time, delta) {
     this.readXrControllers();
     this.pad = this.findGamepad();
-    this.updateActions();
+    this.updateActions((delta || 0) / 1000);
     this.updateMove();
   },
 
   // ---------- VR controller (WebXR) ----------
-  // "xr-standard" na ayos ng buttons: 0 = trigger, 1 = grip, 4 = A/X.
+  // "xr-standard" na ayos ng buttons: 0 = trigger, 1 = grip, 4 = A/X, 5 = B/Y.
   // axes 2 at 3 = thumbstick. Ang Go controller (touchpad lang, walang thumbstick) ay
   // hindi kasama dito; ang oculus-go-controls ang bahala doon.
   readXrControllers: function () {
@@ -160,6 +166,7 @@ AFRAME.registerComponent('gamepad-input', {
     xr.y = 0;
     xr.drop = false;
     xr.hold = false;
+    xr.start = false;
     if (!session || !session.inputSources) {
       return;
     }
@@ -176,6 +183,9 @@ AFRAME.registerComponent('gamepad-input', {
       }
       if (this.isButtonDown(pad, 1)) {
         xr.hold = true;
+      }
+      if (this.isButtonDown(pad, 5)) {
+        xr.start = true;
       }
       // Thumbstick: kaliwang kamay muna; ang kanan ay kapag hindi gumagalaw ang kaliwa
       x = Math.abs(pad.axes[2]) < deadzone ? 0 : pad.axes[2];
@@ -272,10 +282,23 @@ AFRAME.registerComponent('gamepad-input', {
   },
 
   // Pagsamahin ang keyboard, PS4, at Go controller, tapos mag-emit kapag nagbago
-  updateActions: function () {
+  // seconds = oras mula sa huling frame
+  updateActions: function (seconds) {
     var drop = this.isKeyActive('drop') || this.isPadButtonPressed('drop') || this.goTrigger || this.xr.drop;
     var hold = this.isKeyActive('hold') || this.isPadButtonPressed('hold') || this.goTrackpadPressed || this.xr.hold;
-    var start = this.isKeyActive('start') || this.isPadButtonPressed('start');
+    var start = this.isKeyActive('start') || this.isPadButtonPressed('start') || this.xr.start;
+
+    // Hawak na START = action-quit (isang beses kada hawak)
+    if (start) {
+      this.startHeldFor += seconds || 0;
+      if (!this.quitSent && this.startHeldFor >= this.config.quitHoldSeconds) {
+        this.quitSent = true;
+        this.el.emit('action-quit');
+      }
+    } else {
+      this.startHeldFor = 0;
+      this.quitSent = false;
+    }
 
     // DROP at START: isang beses lang sa pagpindot (hindi paulit-ulit habang hawak)
     if (drop && !this.wasPressed.drop) {

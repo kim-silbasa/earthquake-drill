@@ -25,7 +25,11 @@ var GAME_CONFIG = {
       drop: 0,
       hold: 1,
       start: 9
-    }
+    },
+
+    // Ilang segundong hawak ang START (Options / Enter / B o Y) para bumalik sa
+    // Location Select habang naglalaro. Matagal para hindi aksidenteng mapindot.
+    quitHoldSeconds: 2
   },
 
   player: {

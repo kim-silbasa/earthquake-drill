@@ -180,10 +180,12 @@ AFRAME.registerComponent('menu', {
     var controls = usingVr ?
       'Thumbstick: walk\n' +
       'Trigger / A / X: DROP (down or up)\n' +
-      'Hold grip: HOLD ON\n\n' :
+      'Hold grip: HOLD ON\n' +
+      'Hold B / Y: quit to menu\n\n' :
       'Left stick / WASD: walk\n' +
       'X / Space: DROP (down or up)\n' +
-      'Hold O / E: HOLD ON\n\n' +
+      'Hold O / E: HOLD ON\n' +
+      'Hold Options / Enter: quit to menu\n\n' +
       'On laptop: click the screen first for sound.\n\n';
     return controls + 'Participant: ' + GAME_CONFIG.session.userId;
   },
