@@ -1,16 +1,17 @@
 /*
   menu
   Ilagay sa isang entity sa loob ng camera (hal. 1.5 m sa harap).
-  Dalawang screen:
+  Tatlong screen:
     start   instructions at controller check. DROP o START = magpatuloy.
     select  Location Select (4 na scene). Pataas/pababa (stick, touchpad, W/S, arrows) = pumili,
             DROP o START = piliin. Ang listahan ay nasa GAME_CONFIG.menu.locations.
-            Hanggang 4 na lugar ang kasya; dagdagan ang optionEls kung lalampas.
+            Hanggang 4 na pagpipilian ang kasya; dagdagan ang optionEls kung lalampas.
+    mode    pagkatapos pumili ng lugar: Training o Test (GAME_CONFIG.menu.modes).
 
   Gamit (mula sa main.js):
     menu.showStart(), menu.showSelect(), menu.hide()
   Ipinapadala:
-    'menu-select-location' sa scene ({ location: 'classroom' })
+    'menu-select-location' sa scene ({ location: 'classroom', mode: 'training' })
 
   Paalala: DROP (X / Space / Go trigger) ang "piliin" para gumana rin sa Go controller,
   na walang START button.
@@ -27,7 +28,8 @@ AFRAME.registerComponent('menu', {
     this.time = 0;
     this.acceptAfter = 0;      // huwag tanggapin ang pindot bago ito (para hindi madoble)
     this.stickHeld = false;    // para isang hakbang lang bawat tulak ng stick
-    this.locations = GAME_CONFIG.menu.locations;
+    this.options = [];         // ang listahang nakikita ngayon (mga lugar o mga mode)
+    this.chosenLocation = null;   // ang napiling lugar (habang pumipili ng mode)
 
     this.buildDisplay();
 
@@ -111,13 +113,32 @@ AFRAME.registerComponent('menu', {
   },
 
   showSelect: function () {
-    this.titleEl.setAttribute('value', 'Choose a location');
-    this.bodyEl.setAttribute('visible', false);
-    this.setOptionsVisible(true);
+    this.showOptions('select', 'Choose a location', GAME_CONFIG.menu.locations, 'Up/down: choose    X: next');
     this.selected = this.firstEnabled();
     this.renderOptions();
-    this.footerEl.setAttribute('value', 'Up/down: choose    X: start');
-    this.open('select');
+  },
+
+  showMode: function () {
+    this.showOptions('mode', 'Choose a mode', GAME_CONFIG.menu.modes, 'Up/down: choose    X: start');
+    // Simulan sa huling ginamit na mode
+    var i;
+    for (i = 0; i < this.options.length; i++) {
+      if (this.options[i].id === GAME_CONFIG.session.mode) {
+        this.selected = i;
+      }
+    }
+    this.renderOptions();
+  },
+
+  // Screen na may listahan ng pagpipilian (lugar o mode)
+  showOptions: function (screen, title, options, footer) {
+    this.titleEl.setAttribute('value', title);
+    this.bodyEl.setAttribute('visible', false);
+    this.setOptionsVisible(true);
+    this.options = options;
+    this.selected = 0;
+    this.footerEl.setAttribute('value', footer);
+    this.open(screen);
   },
 
   hide: function () {
@@ -127,8 +148,8 @@ AFRAME.registerComponent('menu', {
 
   firstEnabled: function () {
     var i;
-    for (i = 0; i < this.locations.length; i++) {
-      if (this.locations[i].enabled) {
+    for (i = 0; i < this.options.length; i++) {
+      if (this.options[i].enabled) {
         return i;
       }
     }
@@ -149,7 +170,7 @@ AFRAME.registerComponent('menu', {
   renderOptions: function () {
     var i, loc, label;
     for (i = 0; i < this.optionEls.length; i++) {
-      loc = this.locations[i];
+      loc = this.options[i];
       if (!loc) {
         this.optionEls[i].setAttribute('value', '');
         continue;
@@ -175,13 +196,22 @@ AFRAME.registerComponent('menu', {
       return;
     }
 
-    var loc = this.locations[this.selected];
-    if (!loc.enabled) {
+    var option = this.options[this.selected];
+    if (!option.enabled) {
       this.noteEl.setAttribute('value', 'Coming soon. Choose another location.');
       return;
     }
+
+    if (this.screen === 'select') {
+      // Napili ang lugar; susunod ang mode
+      this.chosenLocation = option.id;
+      this.showMode();
+      return;
+    }
+
+    // screen === 'mode'
     this.hide();
-    this.el.sceneEl.emit('menu-select-location', { location: loc.id });
+    this.el.sceneEl.emit('menu-select-location', { location: this.chosenLocation, mode: option.id });
   },
 
   // Pataas/pababa gamit ang direksyon mula sa gamepad-input (stick, touchpad, o keyboard)
@@ -191,7 +221,7 @@ AFRAME.registerComponent('menu', {
     if (this.screen !== 'hidden') {
       this.keepOnTop();
     }
-    if (this.screen !== 'select') {
+    if (this.screen !== 'select' && this.screen !== 'mode') {
       return;
     }
     var input = this.data.player && this.data.player.components['gamepad-input'];
@@ -209,7 +239,7 @@ AFRAME.registerComponent('menu', {
     }
     this.stickHeld = true;
 
-    var count = Math.min(this.locations.length, this.optionEls.length);
+    var count = Math.min(this.options.length, this.optionEls.length);
     this.selected = (this.selected + (y > 0 ? 1 : -1) + count) % count;
     this.noteEl.setAttribute('value', '');
     this.renderOptions();

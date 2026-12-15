@@ -92,10 +92,18 @@ var GAME_CONFIG = {
       { id: 'outside', label: 'Outside (street)', enabled: true },
       { id: 'mall', label: 'Mall', enabled: false },
       { id: 'house', label: 'House', enabled: false }
+    ],
+    // Mga mode (PLAN Section 7). Pinipili pagkatapos ng lugar.
+    //   training = may hints at warning (para sa unang laro)
+    //   test     = walang hint (para sa pre-test at post-test). Itinatala pa rin ang mga pagkakamali.
+    modes: [
+      { id: 'training', label: 'Training (with hints)', enabled: true },
+      { id: 'test', label: 'Test (no hints)', enabled: true }
     ]
   },
 
-  // Para sa session record. Pansamantala: walang login at walang Test mode pa.
+  // Para sa session record. Pansamantala: walang login.
+  // mode: pinapalitan ng menu (Training o Test); ito ang default kapag skipMenu.
   session: {
     userId: 'guest',
     mode: 'training'
@@ -115,7 +123,8 @@ var GAME_CONFIG = {
     // null = gamitin ang nasa config ng lugar (150 segundo sa Classroom).
     // Para sa mabilis na test sa laptop, gawing 10.
     calmDuration: null,
-    // true = lalaktawan ang start screen at Location Select; diretso sa Classroom.
+    // true = lalaktawan ang start screen at Location Select; diretso sa Classroom
+    // (sa mode na nasa session.mode).
     skipMenu: false
   }
 };

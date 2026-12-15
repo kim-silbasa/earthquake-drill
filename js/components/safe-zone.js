@@ -141,7 +141,8 @@ AFRAME.registerComponent('safe-zone', {
       if (z.sound) {
         GameAudio.play(z.sound);
       }
-      this.el.sceneEl.emit('show-warning', { message: z.message, type: 'hint' });
+      // always: lalabas din sa Test mode (hindi ito hint, katapusan na ng scenario)
+      this.el.sceneEl.emit('show-warning', { message: z.message, type: 'hint', always: true });
       this.el.sceneEl.emit('safe-zone-reached', { quakeEndToSafe: seconds });
     }
   }

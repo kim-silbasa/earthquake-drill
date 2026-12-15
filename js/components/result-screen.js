@@ -3,7 +3,7 @@
   Ilagay sa isang entity sa loob ng camera (hal. 1.5 m sa harap).
   Nakatago hanggang dumating ang 'scenario-ended' (mula sa scoring).
 
-  Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, feedback.
+  Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, feedback, mode.
   DROP o START (X / Space / Enter / Options / Go trigger): magpatuloy.
   Nagpapadala ng 'result-continue' sa scene; ang main.js ang babalik sa Location Select
   (walang reload, kaya hindi lalabas sa VR mode).
@@ -20,7 +20,10 @@ AFRAME.registerComponent('result-screen', {
     this.buildDisplay();
 
     var self = this;
-    this.onEnded = function (event) { self.show(event.detail.result); };
+    this.onEnded = function (event) {
+      var record = event.detail.record;
+      self.show(event.detail.result, record ? record.mode : GAME_CONFIG.session.mode);
+    };
     this.onContinue = function () {
       if (self.shown && Date.now() - self.shownAt >= self.data.cooldown * 1000) {
         self.hide();
@@ -70,7 +73,8 @@ AFRAME.registerComponent('result-screen', {
     this.scoreEl = this.makeText(0.47, 1.5, 24, '#FFEB3B');                 // isang linya
     this.mistakesEl = this.makeText(0.36, 1.45, 40, '#FFCDD2', 'top');      // pababa mula 0.36
     this.feedbackEl = this.makeText(-0.42, 1.45, 34, '#B3E5FC');
-    this.restartEl = this.makeText(-0.64, 1.4, 40, '#B0BEC5');
+    this.modeEl = this.makeText(-0.54, 1.4, 40, '#90A4AE');                // hal. "Mode: Test"
+    this.restartEl = this.makeText(-0.65, 1.4, 40, '#B0BEC5');
 
     this.el.setAttribute('visible', false);
   },
@@ -81,7 +85,7 @@ AFRAME.registerComponent('result-screen', {
     return m + ':' + (s < 10 ? '0' : '') + s;
   },
 
-  show: function (result) {
+  show: function (result, mode) {
     this.shown = true;
     this.shownAt = Date.now();
 
@@ -96,6 +100,7 @@ AFRAME.registerComponent('result-screen', {
 
     this.mistakesEl.setAttribute('value', this.formatMistakes(result.mistakes));
     this.feedbackEl.setAttribute('value', result.feedback);
+    this.modeEl.setAttribute('value', 'Mode: ' + (mode === 'test' ? 'Test' : 'Training'));
     this.restartEl.setAttribute('value', 'Press X (Space) to return to location select.');
 
     this.el.setAttribute('visible', true);
@@ -120,7 +125,7 @@ AFRAME.registerComponent('result-screen', {
       lines.push('- ' + mistakes[i]);
     }
     if (mistakes.length > this.data.maxMistakes) {
-      lines.push('(+' + (mistakes.length - this.data.maxMistakes) + ' pa)');
+      lines.push('(+' + (mistakes.length - this.data.maxMistakes) + ' more)');
     }
     return lines.join('\n');
   },
@@ -133,7 +138,7 @@ AFRAME.registerComponent('result-screen', {
       panelMesh.material.depthTest = false;
       panelMesh.renderOrder = 1500;
     }
-    var texts = [this.titleEl, this.scoreEl, this.mistakesEl, this.feedbackEl, this.restartEl];
+    var texts = [this.titleEl, this.scoreEl, this.mistakesEl, this.feedbackEl, this.modeEl, this.restartEl];
     var i;
     for (i = 0; i < texts.length; i++) {
       texts[i].object3D.traverse(function (node) {

@@ -254,8 +254,8 @@
     // Tingnan ang js/components/npc.js. Iisa lang ang area, kaya sila mismo ang naglalakad
     // papunta sa plaza at doon na nananatili (walang onAfter = itutuloy ang ginagawa).
     // Ang mga ruta ay umiiwas sa lahat ng dangerZones at hazard sa itaas.
-    // TODO: i-verify sa PHIVOLCS/NDRRMC: tama bang maglakad agad papunta sa open area
-    //   habang lumilindol, o mag-DROP muna at takpan ang ulo?
+    // Naglalakad sila papunta sa open area habang lumilindol (tugma sa PHIVOLCS ayon sa mga ulat).
+    // TODO: i-verify: mag-DROP ba sila pagdating sa open area? (tingnan ang warnings sa ibaba)
     npcs: {
       modes: ['training'],     // sa Training mode lang lalabas
       walkSpeed: 1.0,
@@ -334,7 +334,10 @@
     },
 
     // Safe Zone: ang plaza (open area)
-    // TODO: i-verify sa PHIVOLCS/NDRRMC na tama ang pumunta sa open area HABANG lumilindol pa.
+    // Pagpunta sa open area HABANG lumilindol: tugma sa payo ng PHIVOLCS ayon sa mga ulat
+    //   (Inquirer, Rappler): "move in an open area and stay away from trees, power lines,
+    //   posts, and concrete structures". Pareho rin ang CDC at ShakeOut.
+    // TODO: i-verify: kunin ang opisyal na PHIVOLCS/NDRRMC na dokumento para i-cite sa papel.
     safeZone: {
       area: 'street',
       minX: 4, maxX: 10, minZ: -14, maxZ: -8,
@@ -355,23 +358,27 @@
     },
 
     // Mga warning at hint (maikli: 1 hanggang 2 linya, hanggang 44 na character)
-    // TODO: i-verify sa PHIVOLCS/NDRRMC ang tamang unang aksyon sa labas
-    //   (lumayo agad, o mag-DROP muna at takpan ang ulo?), at ang gagawin pagkatapos.
+    // Unang aksyon sa labas: lumayo sa gusali (at salamin), poste, kable, puno, at pader, at
+    //   pumunta sa open area. Tugma sa payo ng PHIVOLCS ayon sa mga ulat (tingnan ang safeZone).
+    // TODO: i-verify: mag-DROP at takpan ba ang ulo pagdating sa open area? (Sinasabi ito ng
+    //   CDC at ShakeOut, pero hindi ng PHIVOLCS sa mga nakitang ulat.) Kailangan ang opisyal na source.
+    // modes: ['training'] = hint na hindi lalabas sa Test mode. Ang walang modes ay lalabas
+    //   sa lahat ng mode (ang unang alert at ang "pumunta na sa Safe Zone").
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
         message: 'EARTHQUAKE! Move away from the building!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 6 }, type: 'hint',
-        message: 'Go to an open area, away from buildings.' },
+        modes: ['training'], message: 'Go to an open area, away from buildings.' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
-        message: 'Stay away from posts, trees, and walls!' },
+        modes: ['training'], message: 'Stay away from posts, trees, and walls!' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
         message: 'The shaking stopped. Go to the Safe Zone.' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
-        message: 'Watch out for fallen wires and debris.' }
+        modes: ['training'], message: 'Watch out for fallen wires and debris.' }
     ]
   };
 })();

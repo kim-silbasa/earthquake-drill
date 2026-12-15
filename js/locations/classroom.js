@@ -407,24 +407,26 @@
     // Galing sa PLAN.md Section 7. Maikli dapat: 1 hanggang 2 linya.
     // TODO: i-verify ang bawat mensahe sa PHIVOLCS/NDRRMC, lalo na kung
     //   "Drop, Cover, Hold On" o "Duck, Cover, and Hold" ang tamang tawag.
+    // modes: ['training'] = hint na hindi lalabas sa Test mode. Ang walang modes ay lalabas
+    //   sa lahat ng mode (ang unang alert at ang "pumunta na sa Safe Zone").
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
         message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 4 }, type: 'hint', onlyIf: 'notDropped',
-        message: 'Press X to DROP.' },
+        modes: ['training'], message: 'Press X to DROP.' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
-        message: 'Take cover under a sturdy table.' },
+        modes: ['training'], message: 'Take cover under a sturdy table.' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
-        message: 'Stay away from windows and glass!' },
+        modes: ['training'], message: 'Stay away from windows and glass!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
-        message: 'Cover your head and neck!' },
+        modes: ['training'], message: 'Cover your head and neck!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
-        message: 'Hold on to the table! (Hold O)' },
+        modes: ['training'], message: 'Hold on to the table! (Hold O)' },
 
       // TODO: i-verify kung ano ang tamang gawin pagkatapos ng lindol (hal. hintayin
       // ang guro, mag-ingat sa aftershock) bago lumabas papunta sa quadrangle.
@@ -432,7 +434,7 @@
         message: 'The shaking stopped. Go to the quadrangle.' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
-        message: 'Avoid broken glass and fallen objects.' }
+        modes: ['training'], message: 'Avoid broken glass and fallen objects.' }
     ]
   };
 })();

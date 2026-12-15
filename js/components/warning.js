@@ -9,8 +9,9 @@
                 { type: 'phase', phase: 'shaking', delay: 4 }  -> 4 segundo pagkasimula ng yugto
                 { type: 'time', seconds: 20 }                  -> 20 segundo pagka-START
               (Sa susunod: 'proximity' para sa lapit sa hazard. Should have pa ito.)
-    message   Tagalog, maikli (1 hanggang 2 linya)
+    message   English, maikli (1 hanggang 2 linya)
     type      'danger' (pula) o 'hint' (asul)
+    modes     (opsyonal) sa aling mode lalabas, hal. ['training']. Kapag wala: sa lahat ng mode.
     audio     (opsyonal) pangalan ng tunog sa GAME_CONFIG.audio.sounds, o false para walang tunog.
               Kapag wala, ang default ng type ang gagamitin.
     onlyIf    (opsyonal) ipakita lang kung:
@@ -24,6 +25,12 @@
   - Nag-e-emit ng 'warning-shown' ({ message, type }) para sa scoring o log sa susunod.
   - Puwede ring magpakita ang ibang component: sceneEl.emit('show-warning', { message, type }).
     Inuuna ito sa pila (hal. "Tinamaan ka ng nahulog na ilaw!").
+
+  TEST MODE (GAME_CONFIG.session.mode === 'test'):
+  - Ang mga warning sa config na may modes na walang 'test' ay hindi lalabas.
+  - Ang 'show-warning' mula sa ibang component (hazard, danger-zones, area-exits, safe-zone)
+    ay HINDI ipinapakita, maliban kung may always: true. Itinatala pa rin ng scoring ang
+    pagkakamali (hiwalay na 'mistake' event iyon).
 */
 AFRAME.registerComponent('warning', {
   schema: {
@@ -33,7 +40,8 @@ AFRAME.registerComponent('warning', {
 
   init: function () {
     var location = LOCATIONS[this.data.location];
-    this.list = (location && location.warnings) || [];
+    this.mode = GAME_CONFIG.session.mode;
+    this.list = this.forMode((location && location.warnings) || []);
     this.fired = [];            // fired[i] = true kapag na-trigger na ang warning #i
     this.queue = [];            // mga warning na naghihintay ipakita
     this.current = null;        // ang warning na nakikita ngayon
@@ -53,6 +61,10 @@ AFRAME.registerComponent('warning', {
 
     // Warning mula sa ibang component (hal. hazard, safe-zone). Inuuna sa pila.
     this.onShowWarning = function (event) {
+      if (self.mode === 'test' && !event.detail.always) {
+        console.log('[warning] Hidden in test mode: ' + event.detail.message);
+        return;
+      }
       self.queue.unshift({
         trigger: { type: 'event' },
         message: event.detail.message,
@@ -103,6 +115,22 @@ AFRAME.registerComponent('warning', {
     this.planeEl.appendChild(this.textEl);
     this.el.appendChild(this.planeEl);
     this.el.setAttribute('visible', false);
+  },
+
+  // Ang mga warning lang na para sa kasalukuyang mode
+  forMode: function (list) {
+    var result = [];
+    var i, w;
+    for (i = 0; i < list.length; i++) {
+      w = list[i];
+      if (!w.modes || w.modes.indexOf(this.mode) !== -1) {
+        result.push(w);
+      }
+    }
+    if (result.length < list.length) {
+      console.log('[warning] ' + this.mode + ' mode: ' + result.length + ' of ' + list.length + ' warnings active.');
+    }
+    return result;
   },
 
   setPhase: function (phase) {

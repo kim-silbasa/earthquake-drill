@@ -507,8 +507,51 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 
 ### Listahan ng i-verify (Labas ng building)
 
-1. Sa labas, ano ang **unang aksyon**? Lumayo agad, o mag-DROP muna at takpan ang ulo?
-2. Pagdating sa open area: mag-DROP ba at takpan ang ulo hanggang matapos ang lindol?
-3. Tama bang pumunta sa open area **habang lumilindol pa**?
-4. Gaano kalayo dapat sa gusali, poste, at puno?
-5. Ano ang gagawin kung walang malapit na open area?
+1. ✅ *(ayon sa mga ulat)* Sa labas, ano ang **unang aksyon**?
+   **Sagot:** lumayo sa puno, kable ng kuryente, poste, at konkretong istruktura, at pumunta sa open area. Lumayo rin sa gusaling may salamin.
+2. ❓ Pagdating sa open area: mag-DROP ba at takpan ang ulo hanggang matapos ang lindol?
+   - Oo, ayon sa CDC at ShakeOut.
+   - Hindi ito binabanggit ng PHIVOLCS sa mga nakitang ulat, kaya **hindi pa ito idinadagdag sa laro**.
+3. ✅ *(ayon sa mga ulat)* Tama bang pumunta sa open area **habang lumilindol pa**?
+   **Sagot:** oo, "move in an open area" ang payo ng PHIVOLCS. Tugma ang laro (`mistakeDuringQuake: false`).
+4. ❓ Gaano kalayo dapat sa gusali, poste, at puno? Walang tiyak na metro sa mga nakitang ulat.
+5. ❓ Ano ang gagawin kung walang malapit na open area?
+
+**Mga pinagkunan** (mga ulat na sumisipi sa PHIVOLCS, hindi ang opisyal na dokumento):
+- [Inquirer](https://newsinfo.inquirer.net/1726385)
+- [Rappler](https://www.rappler.com/?p=1366)
+- [BusinessWorld](https://www.bworldonline.com/?p=706375)
+- [CDC](https://cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html)
+- [ShakeOut](https://dacc.nmsu.edu/about/shake-out/media/ShakeOut_Recommended_Earthquake_Safety_Actions-EN.pdf)
+
+**TODO:** kunin ang opisyal na PHIVOLCS/NDRRMC na dokumento (hal. brochure sa phivolcs.dost.gov.ph) at iyon ang i-cite sa papel.
+
+---
+
+# Iba pang Should have (PLAN Section 11)
+
+- [x] **T1: Training mode at Test mode**
+- [ ] Pag-save ng score sa Firebase (kailangan munang pag-usapan kung paano ise-secure ang keys)
+- [ ] Web dashboard
+- [ ] Flicker ng ilaw (Classroom)
+
+### T1: Training mode at Test mode
+
+- **Layunin:** pumili ng mode pagkatapos ng lugar.
+  - Training: may hints.
+  - Test: walang hint, para sa pre-test at post-test (PLAN Section 7).
+- **Ang makikita sa Test mode:**
+  - Lalabas lang ang unang alert at ang "The shaking stopped. Go to ...".
+  - Hindi lalabas ang hint, ang danger warning sa iskedyul, at ang warning kapag lumapit o tinamaan ng hazard. Itinatala pa rin ang mga pagkakamali.
+  - Walang NPC.
+  - Nandiyan pa rin ang rescuer at ang marker ng Safe Zone.
+  - Pareho ang scoring.
+- **Mga file:** `config.js` (`menu.modes`), `menu.js` (bagong screen na `mode`), `main.js`, `warning.js` (`modes` sa bawat warning; ang `show-warning` ay may `always`), `safe-zone.js`, `result-screen.js` ("Mode: Test" na linya), `classroom.js`, at `outside.js`
+- **Ginawa rin:** ang natirang Tagalog sa result screen na `(+N pa)` ay ginawang `(+N more)`.
+- **Check sa Node:**
+  - Classroom: 8 warning sa Training, 2 sa Test.
+  - Outside: 5 sa Training, 2 sa Test.
+  - Nakatago ang hazard warning sa Test, pero lumalabas pa rin ang "reached".
+  - Tama ang daloy ng menu (lugar, mode, at event na may `mode`).
+  - Pareho ang lahat ng score.
+- **Commit:** `Add training and test mode selection`

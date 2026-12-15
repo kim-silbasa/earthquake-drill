@@ -3,7 +3,7 @@
   Pangkalahatang script ng laro.
 
   DALOY NG LARO (walang page reload, kaya hindi lalabas sa VR mode):
-    Start screen -> Location Select -> Laro -> Result screen -> Location Select -> ...
+    Start screen -> Location Select -> Mode (Training/Test) -> Laro -> Result screen -> Location Select -> ...
 
   - Sa bawat laro, gumagawa ng BAGONG #location-root (lugar, lindol, hazard, exits,
     Safe Zone, scoring), at nire-reset ang player-actions at warning.
@@ -72,7 +72,7 @@
   }
 
   function startLocation(locationName) {
-    console.log('[main] Starting game: ' + locationName);
+    console.log('[main] Starting game: ' + locationName + ' (' + GAME_CONFIG.session.mode + ' mode)');
     removeLocation();
     resetPlayer(locationName);
     menuFloorEl.setAttribute('visible', false);
@@ -113,6 +113,10 @@
   }
 
   sceneEl.addEventListener('menu-select-location', function (event) {
+    // Itakda ang mode BAGO buuin ang lugar (binabasa ito ng warning, npc, at scoring)
+    if (event.detail.mode) {
+      GAME_CONFIG.session.mode = event.detail.mode;
+    }
     startLocation(event.detail.location);
   });
   sceneEl.addEventListener('result-continue', function () {
