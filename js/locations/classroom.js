@@ -313,6 +313,13 @@
       ]
     },
 
+    // Kumukurap na ilaw habang lumilindol (tingnan ang js/components/flicker.js).
+    // Ang light-1 ay titigil sa 8 s (nahulog, tingnan ang 'falling-light') at mananatiling patay.
+    flicker: [
+      { ids: ['light-1'], phase: 'shaking', until: 8, offColor: '#5A5A5A', endColor: '#5A5A5A' },
+      { ids: ['light-2'], phase: 'shaking', offColor: '#5A5A5A' }
+    ],
+
     // Mga hazard habang lumilindol (tingnan ang js/components/hazard.js para sa format).
     // at = segundo mula simula ng lindol. Lindol: 0-3s ramp up, 3-23s peak, 23-28s ramp down.
     hazards: [

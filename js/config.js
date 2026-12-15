@@ -48,7 +48,8 @@ var GAME_CONFIG = {
   earthquake: {
     // Lakas ng camera shake sa metro (0.015 = 1.5 cm). Position lang, walang rotation.
     shakeIntensity: 0.015,
-    // true = PATAY ang camera shake (yumayanig pa rin ang mga gamit). Para sa madaling mahilo.
+    // true = PATAY ang camera shake at ang kumukurap na ilaw (yumayanig pa rin ang mga gamit).
+    // Para sa madaling mahilo o sensitibo sa kumukurap na ilaw.
     comfortMode: false,
     // Default na layo ng yanig ng mga gamit (metro). Puwedeng palitan bawat object sa config ng lugar.
     objectShakeAmount: 0.02

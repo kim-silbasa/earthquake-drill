@@ -15,7 +15,7 @@ var FIREBASE_CONFIG = {
   enabled: true,
 
   // Kopyahin mula sa Firebase console (Project settings > Your apps > Web app)
-  apiKey: 'AIzaSyBLWPAh6AkNLD-s-ABeiJEFU50qh5t9-Wc',
+  apiKey: 'AIzaSyBLWPAh6AkNlD-s-ABeiJEFU50qh5t9-Wc',
   projectId: 'earthquake-drill-ca445',
   // Para sa "Sign in with Google" ng dashboard lang (hindi ginagamit ng laro)
   authDomain: 'earthquake-drill-ca445.firebaseapp.com',

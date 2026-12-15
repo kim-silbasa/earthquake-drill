@@ -532,8 +532,24 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 
 - [x] **T1: Training mode at Test mode**
 - [x] **F1: Pag-save ng score sa Firebase** (gumagana na; Hakbang 7 kapag naka-upload na sa GitHub Pages)
-- [x] **F2: Web dashboard na may leaderboard** (kailangan pang gawin ng team ang Hakbang 6B ng FIREBASE-SETUP.md)
-- [ ] Flicker ng ilaw (Classroom)
+- [x] **F2: Web dashboard na may leaderboard** (tapos ang code; hindi pa gumagana ang login, tingnan ang "Naka-pending" sa ibaba)
+- [x] **Flicker ng ilaw (Classroom)**
+
+### Flicker ng ilaw (Classroom)
+
+- **Ginawa:** bagong `js/components/flicker.js`, at config na `flicker` sa `classroom.js`.
+  - `light-1`: kumukurap mula simula ng lindol hanggang 8 s (nahulog), tapos patay na.
+  - `light-2`: kumukurap habang lumilindol, at bumabalik sa normal pagkatapos.
+  - Kulay lang ng ilaw ang nagbabago. Walang bagong ilaw, kaya magaan sa Go.
+- **Comfort:**
+  - Mabagal: hindi bababa sa 0.6 s bawat kurap (≤ ~1.7 bawat segundo, mas mababa sa 3 na delikado sa photosensitivity).
+  - Patay ang flicker kapag `comfortMode: true`.
+- **Check sa Node:**
+  - Walang kurap habang normal pa.
+  - Tumigil ang `light-1` sa 8 s at nanatiling madilim. Bumalik sa puti ang `light-2`.
+  - Walang kurap kapag comfort mode.
+  - Pareho ang lahat ng score.
+- **Commit:** `Add slow light flicker during the earthquake in the classroom`
 
 ### T1: Training mode at Test mode
 
@@ -604,3 +620,14 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
   - Tama ang summary, ang debug filter, ang CSV (may escaping), at ang mensahe kapag 403.
   - Ang server: 200 sa mga file, 404 sa wala.
 - **Commit:** `Add results dashboard with leaderboard and CSV export`
+
+#### Naka-pending (babalikan pagkatapos ng laro)
+
+Test ng team (2026-12-16): sinubukan ang `http://localhost:8080/dashboard.html`.
+1. ✅ `auth/api-key-not-valid`: naayos na. Isang letra ang mali sa apiKey (`NlD`, hindi `NLD`). Kinopya na ng team ang tamang key.
+2. ❌ `auth/configuration-not-found`: **hindi pa naka-on ang Authentication.**
+   - Firebase console: **Security > Authentication > Get started > Sign-in method > Google > Enable**, piliin ang support email, tapos **Save**.
+3. ⏳ Tiyakin na na-Publish ang bagong `firestore.rules` (may `isAdmin` at `kaksstci10@gmail.com`).
+4. ⏳ Buksan ang dashboard sa Brave o Chrome (hindi sa browser ng VS Code), mag-sign in, at tingnan kung lumalabas ang data.
+5. ⏳ Desisyon: i-commit ba ang Gmail sa public na `firestore.rules`, o ibalik sa `ADMIN-EMAIL@gmail.com`?
+6. ⏳ Hakbang 7 (key restriction), kapag naka-upload na sa GitHub Pages.

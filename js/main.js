@@ -95,6 +95,7 @@
     root.setAttribute('location-loader', { name: locationName });
     root.setAttribute('earthquake', { location: locationName });
     root.setAttribute('hazard', { location: locationName });
+    root.setAttribute('flicker', { location: locationName });   // kumukurap na ilaw (Classroom)
     root.setAttribute('danger-zones', { location: locationName });   // wala sa Classroom (walang config)
     root.setAttribute('area-exits', '');
     root.setAttribute('safe-zone', { location: locationName });
