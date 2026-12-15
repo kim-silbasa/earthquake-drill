@@ -94,6 +94,7 @@
     root.setAttribute('id', 'location-root');
     root.setAttribute('location-loader', { name: locationName });
     root.setAttribute('earthquake', { location: locationName });
+    root.setAttribute('aftershock-check', { location: locationName });   // nag-DROP ba sa aftershock
     root.setAttribute('hazard', { location: locationName });
     root.setAttribute('flicker', { location: locationName });   // kumukurap na ilaw (Classroom)
     root.setAttribute('danger-zones', { location: locationName });   // wala sa Classroom (walang config)

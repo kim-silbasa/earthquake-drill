@@ -3,7 +3,7 @@
   Ilagay sa isang entity sa loob ng camera (hal. 1.5 m sa harap).
   Nakatago hanggang dumating ang 'scenario-ended' (mula sa scoring).
 
-  Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, feedback, mode,
+  Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, isang tip, feedback, mode,
   at kung na-save sa database (setSaveStatus, tinatawag ng main.js).
   DROP o START (X / Space / Enter / Options / Go trigger): magpatuloy.
   Nagpapadala ng 'result-continue' sa scene; ang main.js ang babalik sa Location Select
@@ -73,6 +73,7 @@ AFRAME.registerComponent('result-screen', {
     this.titleEl = this.makeText(0.63, 1.5, 28, '#FFFFFF');
     this.scoreEl = this.makeText(0.47, 1.5, 24, '#FFEB3B');                 // isang linya
     this.mistakesEl = this.makeText(0.36, 1.45, 40, '#FFCDD2', 'top');      // pababa mula 0.36
+    this.tipEl = this.makeText(-0.25, 1.45, 34, '#FFF59D');                 // isang tip
     this.feedbackEl = this.makeText(-0.42, 1.45, 34, '#B3E5FC');
     this.modeEl = this.makeText(-0.54, 1.4, 40, '#90A4AE');                // hal. "Mode: Test"
     this.saveEl = this.makeText(-0.62, 1.4, 40, '#90A4AE');                // "Result saved." at iba pa
@@ -101,6 +102,7 @@ AFRAME.registerComponent('result-screen', {
       '     Time: ' + this.formatTime(result.timeSeconds));
 
     this.mistakesEl.setAttribute('value', this.formatMistakes(result.mistakes));
+    this.tipEl.setAttribute('value', result.tip || '');
     this.feedbackEl.setAttribute('value', result.feedback);
     this.modeEl.setAttribute('value', 'Mode: ' + (mode === 'test' ? 'Test' : 'Training'));
     this.restartEl.setAttribute('value', 'Press X (Space) to return to location select.');
@@ -154,7 +156,7 @@ AFRAME.registerComponent('result-screen', {
       panelMesh.material.depthTest = false;
       panelMesh.renderOrder = 1500;
     }
-    var texts = [this.titleEl, this.scoreEl, this.mistakesEl, this.feedbackEl, this.modeEl, this.saveEl, this.restartEl];
+    var texts = [this.titleEl, this.scoreEl, this.mistakesEl, this.tipEl, this.feedbackEl, this.modeEl, this.saveEl, this.restartEl];
     var i;
     for (i = 0; i < texts.length; i++) {
       texts[i].object3D.traverse(function (node) {

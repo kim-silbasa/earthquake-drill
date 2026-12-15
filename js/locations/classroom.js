@@ -230,9 +230,24 @@
         calm: 'ambience',    // habang normal (loop)
         start: 'alarm',      // isang beses sa simula ng lindol
         loop: 'rumble'       // habang lumilindol (loop, sumusunod ang volume sa lakas)
-      }
+      },
       // TODO: i-verify kung anong hudyat (bell, siren, o sigaw ng guro) ang ginagamit
       // ng school sa drill, at kung kailan ito tumutunog.
+
+      // Aftershock habang naglalakad papunta sa quadrangle (tingnan ang earthquake.js at
+      // aftershock-check.js). Tamang gawin: DROP, COVER, and HOLD ON ulit; huwag tumakbo.
+      // Batayan: PHIVOLCS (ayon sa GMA News) at Ready.gov.
+      // TODO: i-verify sa opisyal na dokumento ng PHIVOLCS/NDRRMC.
+      aftershock: {
+        enabled: true,
+        at: 10,              // segundo pagkatapos ng lindol (pagkatapos ng warning sa 6 s)
+        rampUp: 1,
+        peakDuration: 4,
+        rampDown: 1,
+        intensity: 0.5,      // kalahati ng lakas ng lindol
+        dropWithin: 3,       // segundo para mag-DROP
+        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!'
+      }
     },
 
     // Mga lugar na "Cover" (tingin mula sa itaas, x at z). Nasa cover ang player kapag
@@ -378,6 +393,24 @@
         // Mabilis na DROP: buo kung <= fullSeconds, kalahati kung <= halfSeconds
         { type: 'reactionSpeed', points: 10, fullSeconds: 3, halfSeconds: 6 }
       ],
+      // Isang tip sa result screen: ang unang tugma mula sa itaas (pinakamahalagang aral muna).
+      // Galing lang sa mga warning na nasa laro na. TODO: i-verify sa PHIVOLCS/NDRRMC kasama ng warnings.
+      tips: [
+        { criteria: 'drop', message: 'Tip: DROP as soon as the shaking starts.' },
+        { criteria: 'cover', message: 'Tip: Take cover under a sturdy table.' },
+        { criteria: 'holdUntilEnd', message: 'Tip: Hold on to the table until the shaking stops.' },
+        { mistakes: ['left-room-during-quake', 'stairs-during-quake', 'safe-zone-during-quake'],
+          message: 'Tip: Do not leave the room while it is still shaking.' },
+        { mistakes: ['broken-windows-hit', 'broken-windows-zone'],
+          message: 'Tip: Stay away from windows and glass.' },
+        { mistakes: ['falling-light-hit', 'falling-light-zone', 'fallen-bookshelf-hit', 'hall-debris-hit', 'hall-debris-zone'],
+          message: 'Tip: Avoid broken glass and fallen objects.' },
+        { mistakes: ['aftershock-no-drop'],
+          message: 'Tip: DROP, COVER, and HOLD ON in aftershocks too.' },
+        { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go to the quadrangle.' },
+        { criteria: 'reactionSpeed', message: 'Tip: DROP right away when the shaking starts.' }
+      ],
+      perfectTip: 'Tip: Try Test mode next (no hints).',
       hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
       timeLimit: 180,         // segundo mula simula ng lindol bago "Hindi ka pa nakarating..."
       resultDelay: 2.5,       // segundo bago lumabas ang result pagdating sa Safe Zone

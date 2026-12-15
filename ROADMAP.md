@@ -535,6 +535,52 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **F2: Web dashboard na may leaderboard** (tapos ang code; hindi pa gumagana ang login, tingnan ang "Naka-pending" sa ibaba)
 - [x] **Flicker ng ilaw (Classroom)**
 
+# Nice to have (PLAN Section 11)
+
+Desisyon ng team (2026-12-16): ako (Claude) na ang pipili ng mga feature na makakaganda sa laro, basta ipapakita sa team ang ginawa.
+
+- [x] **N1: Tips pagkatapos ng laro**
+- [x] **N2: Aftershock (Classroom)**
+- [ ] Vibration ng gamepad (baka hindi gumana sa Go)
+- [ ] Voice-over ng warning (kailangan ng audio mula sa team)
+- [ ] Mall (malaki; kailangan ng plano)
+
+### N1: Tips pagkatapos ng laro
+
+- **Ginawa:** isang tip sa result screen (dilaw), batay sa pinakamahalagang pagkakamali ng player.
+  - Config na `scoring.tips` sa bawat lugar: ang unang tugma mula sa itaas ang ipapakita.
+  - Tugma kapag hindi buo ang puntos ng isang criteria, o kapag may pagkakamali na may ganoong id.
+  - `perfectTip`: "Tip: Try Test mode next (no hints)." Lalabas lang kapag perpekto sa Training mode.
+- **Kaligtasan:** galing lang ang mga tip sa mga warning na nasa laro na. Walang bagong safety step, at may `TODO: i-verify`.
+- **Hindi kasama sa database** ang tip (hindi nagbago ang record at ang rules).
+- **Check sa Node:**
+  - 18 sitwasyon: tama ang tip (hal. walang DROP → "DROP as soon as the shaking starts.").
+  - Totoo ang lahat ng id sa tips.
+  - Pareho ang lahat ng score.
+- **Commit:** `Show one safety tip on the result screen based on mistakes`
+
+### N2: Aftershock (Classroom)
+
+- **Batayan:**
+  - PHIVOLCS Director Bacolcol (ayon sa GMA News): duck, cover, and hold ulit kapag may aftershock, at huwag tumakbo.
+  - Ready.gov at VA: maging handang mag-Drop, Cover, and Hold On kapag may aftershock.
+  - May `TODO: i-verify`, kasi kailangan pa ang opisyal na dokumento ng PHIVOLCS.
+- **Paano:**
+  - 10 s pagkatapos ng lindol, may mas mahinang yanig (50%) nang 6 s (1 + 4 + 1).
+  - May rumble, at lalabas ang "AFTERSHOCK! DROP, COVER, and HOLD ON!" sa Training at Test.
+  - Hindi ito bagong yugto: nasa loob pa rin ng `after`, kaya walang nasira sa Safe Zone, NPC, warning, at scoring.
+  - Hindi na mangyayari kapag nakarating na sa Safe Zone. Tumitigil agad kapag tapos na ang laro.
+- **Tama:** naka-DROP sa loob ng 3 s, at hindi tumayo hanggang matapos.
+- **Mali:**
+  - Ang mistake ay `aftershock-no-drop` (`kind: 'rule'`), kaya mawawala ang 20 puntos ng "safe evacuation". Nananatiling /100 ang score.
+  - Bagong tip: "Tip: DROP, COVER, and HOLD ON in aftershocks too."
+- **Mga file:**
+  - Bago: `js/components/aftershock-check.js`
+  - Binago: `earthquake.js`, `classroom.js` (`earthquake.aftershock`, tip), `main.js`, at `index.html`
+- **Outside:** walang aftershock (walang config). Kadalasan, tapos na ang laro bago ang 10 s.
+- **Check sa Node:** 7 sitwasyon (tama, hindi nag-DROP, tumayo, nasa ilalim ng mesa, nakarating bago o habang may aftershock, at Outside). Lahat tama, at walang yanig sa result screen. Pareho ang lahat ng score.
+- **Commit:** `Add an aftershock in the classroom that requires DROP again`
+
 ### Flicker ng ilaw (Classroom)
 
 - **Ginawa:** bagong `js/components/flicker.js`, at config na `flicker` sa `classroom.js`.

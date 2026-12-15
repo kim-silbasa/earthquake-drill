@@ -14,6 +14,15 @@
     this.phase       kasalukuyang yugto
     this.intensity   lakas ng yanig ngayon, 0 hanggang 1
     'quake-phase'    event sa scene kapag nagbago ang yugto ({ phase: '...' })
+
+  AFTERSHOCK (opsyonal, earthquake.aftershock sa config ng lugar):
+    { enabled, at, rampUp, peakDuration, rampDown, intensity, message, dropWithin }
+    - Nangyayari sa loob ng 'after' na yugto (HINDI bagong yugto, para hindi masira ang
+      Safe Zone, NPC, warning, at scoring na umaasa sa mga yugto).
+    - at = segundo pagkatapos ng lindol. intensity = lakas kumpara sa lindol (0.5 = kalahati).
+    - 'aftershock' event sa scene: { state: 'start' } at { state: 'end' }.
+    - Hindi na mangyayari kapag nakarating na sa Safe Zone; tumitigil agad kapag tapos na ang laro.
+    - Ang pag-check kung nag-DROP ang player ay nasa js/components/aftershock-check.js.
 */
 AFRAME.registerComponent('earthquake', {
   schema: {
@@ -38,13 +47,33 @@ AFRAME.registerComponent('earthquake', {
       return;
     }
 
+    // Aftershock: 'none' (hindi pa), 'running' (yumayanig), 'done' (tapos o kinansela)
+    this.aftershock = this.settings.aftershock;
+    this.aftershockState = this.aftershock && this.aftershock.enabled !== false ? 'none' : 'done';
+    this.aftershockStart = 0;
+
     var self = this;
     this.onStart = function () {
       if (self.phase === 'waiting') {
         self.setPhase('calm');
       }
     };
+    // Nakarating na sa Safe Zone: wala nang aftershock (malapit nang matapos ang laro)
+    this.onReached = function () {
+      if (self.aftershockState === 'none') {
+        self.aftershockState = 'done';
+      }
+    };
+    // Tapos na ang laro: itigil agad ang aftershock (para hindi yumanig ang result screen)
+    this.onEnded = function () {
+      if (self.aftershockState === 'running') {
+        self.endAftershock();
+      }
+      self.aftershockState = 'done';
+    };
     this.el.sceneEl.addEventListener('action-start', this.onStart);
+    this.el.sceneEl.addEventListener('safe-zone-reached', this.onReached);
+    this.el.sceneEl.addEventListener('scenario-ended', this.onEnded);
 
     if (this.data.startOnLoad) {
       this.setPhase('calm');
@@ -53,6 +82,8 @@ AFRAME.registerComponent('earthquake', {
 
   remove: function () {
     this.el.sceneEl.removeEventListener('action-start', this.onStart);
+    this.el.sceneEl.removeEventListener('safe-zone-reached', this.onReached);
+    this.el.sceneEl.removeEventListener('scenario-ended', this.onEnded);
   },
 
   getCalmDuration: function () {
@@ -105,14 +136,57 @@ AFRAME.registerComponent('earthquake', {
         this.setPhase('after');
         return;
       }
-      this.intensity = this.computeIntensity(elapsed);
+      this.intensity = this.computeIntensity(elapsed, s);
       GameAudio.setVolume(s.sounds.loop, this.intensity);
+      return;
+    }
+
+    if (this.phase === 'after' && this.aftershockState !== 'done') {
+      this.updateAftershock(time, elapsed);
     }
   },
 
-  // Lakas ng yanig (0 hanggang 1) ayon sa segundo mula simula ng lindol
-  computeIntensity: function (t) {
-    var s = this.settings;
+  updateAftershock: function (time, elapsedAfter) {
+    var a = this.aftershock;
+    var sounds = this.settings.sounds;
+
+    if (this.aftershockState === 'none') {
+      if (elapsedAfter < a.at) {
+        return;
+      }
+      // Simula ng aftershock
+      this.aftershockState = 'running';
+      this.aftershockStart = time;
+      console.log('[earthquake] Aftershock!');
+      GameAudio.setVolume(sounds.loop, 0);
+      GameAudio.play(sounds.loop);
+      this.el.sceneEl.emit('aftershock', { state: 'start' });
+      if (a.message) {
+        // always: lalabas din sa Test mode (gaya ng unang alert ng lindol)
+        this.el.sceneEl.emit('show-warning', { message: a.message, type: 'danger', always: true });
+      }
+    }
+
+    var t = (time - this.aftershockStart) / 1000;
+    if (t >= a.rampUp + a.peakDuration + a.rampDown) {
+      this.endAftershock();
+      return;
+    }
+    this.intensity = a.intensity * this.computeIntensity(t, a);
+    GameAudio.setVolume(sounds.loop, this.intensity);
+  },
+
+  endAftershock: function () {
+    this.aftershockState = 'done';
+    this.intensity = 0;
+    GameAudio.stop(this.settings.sounds.loop);
+    console.log('[earthquake] Aftershock is over.');
+    this.el.sceneEl.emit('aftershock', { state: 'end' });
+  },
+
+  // Lakas ng yanig (0 hanggang 1) ayon sa segundo mula simula ng yanig.
+  // s = { rampUp, peakDuration, rampDown } (ang lindol o ang aftershock)
+  computeIntensity: function (t, s) {
     if (t < s.rampUp) {
       return t / s.rampUp;                                       // ramp up
     }

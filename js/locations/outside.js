@@ -321,6 +321,16 @@
         // Nanatili sa open area hanggang matapos ang lindol
         { type: 'stayInZone', points: 10, leftMessage: 'Left the open area while it was still shaking.' }
       ],
+      // Isang tip sa result screen: ang unang tugma mula sa itaas (pinakamahalagang aral muna).
+      // Galing lang sa mga warning na nasa laro na. TODO: i-verify sa PHIVOLCS/NDRRMC kasama ng warnings.
+      tips: [
+        { criteria: 'leftBuilding', message: 'Tip: Move away from buildings and glass right away.' },
+        { criteria: 'avoidedHazards', message: 'Tip: Stay away from posts, wires, trees, and walls.' },
+        { criteria: 'reachSafeZone', message: 'Tip: Go to an open area, away from buildings.' },
+        { criteria: 'stayInZone', message: 'Tip: Stay in the open area until the shaking stops.' },
+        { criteria: 'reachSpeed', message: 'Tip: Go to the open area right away.' }
+      ],
+      perfectTip: 'Tip: Try Test mode next (no hints).',
       // Walang dagdag na bawas: kasama na sa criteria sa itaas ang mga hazard at danger zone
       hazardPenalty: 0,
       dangerPenalty: 0,

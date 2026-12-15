@@ -26,6 +26,13 @@
     stayInZone      pumasok habang lumilindol at hindi umalis           leftMessage (opsyonal)
   Kapag 0 ang points, nilalaktawan ang criteria.
 
+  TIPS (scoring.tips): isang tip lang ang ipapakita sa result screen, ang UNANG tugma sa listahan
+  (kaya ilagay sa itaas ang pinakamahalagang aral). Bawat isa:
+    { criteria: 'drop', message }          kapag hindi buo ang puntos ng criteria (id o type)
+    { mistakes: ['id', ...], message }     kapag may pagkakamali na may ganitong id
+  scoring.perfectTip: (opsyonal) kapag walang tugma at Training mode, hal. "Try Test mode next".
+  Ang mga tip ay galing lang sa mga safety message na nasa laro na (walang bagong safety step).
+
   Ipinapadala:
     'scenario-ended' sa scene: { result, record }
       result = para sa result screen (score, oras, mga pagkakamali, feedback)
@@ -146,6 +153,7 @@ AFRAME.registerComponent('scoring', {
     var mistakes = [];        // mensahe mula sa criteria (lalabas muna)
     var lateMistakes = [];    // "hindi nakarating" (lalabas sa dulo ng listahan)
     var maxScore = 0;
+    var fullPoints = {};      // buong puntos ng bawat criteria (para sa tips)
     var i, m, c, key, result;
 
     // Bilangin ang mga pagkakamali mula sa events.
@@ -169,6 +177,7 @@ AFRAME.registerComponent('scoring', {
       }
       key = c.id || c.type;
       maxScore += c.points;
+      fullPoints[key] = c.points;
       result = this.checkCriteria(c, r, reached, counts);
       breakdown[key] = result.points;
       mistakes = mistakes.concat(result.mistakes || []);
@@ -200,8 +209,36 @@ AFRAME.registerComponent('scoring', {
       timeSeconds: Math.round((endTime - this.quakeStart) / 1000),
       mistakes: mistakes,
       breakdown: breakdown,
-      feedback: this.getFeedback(score, maxScore)
+      feedback: this.getFeedback(score, maxScore),
+      tip: this.getTip(breakdown, fullPoints)
     };
+  },
+
+  // Ang unang tip na tugma (tingnan ang TIPS sa itaas). '' kapag wala.
+  getTip: function (breakdown, fullPoints) {
+    var tips = this.settings.tips || [];
+    var i, j, k, t;
+    for (i = 0; i < tips.length; i++) {
+      t = tips[i];
+      // Hindi buo ang puntos ng criteria
+      if (t.criteria && fullPoints[t.criteria] !== undefined && breakdown[t.criteria] < fullPoints[t.criteria]) {
+        return t.message;
+      }
+      // May pagkakamali na may ganitong id
+      if (t.mistakes) {
+        for (j = 0; j < this.mistakes.length; j++) {
+          for (k = 0; k < t.mistakes.length; k++) {
+            if (this.mistakes[j].id === t.mistakes[k]) {
+              return t.message;
+            }
+          }
+        }
+      }
+    }
+    if (this.settings.perfectTip && GAME_CONFIG.session.mode === 'training') {
+      return this.settings.perfectTip;
+    }
+    return '';
   },
 
   // Puntos ayon sa bilis: buo kung <= fullSeconds, kalahati kung <= halfSeconds, wala kung lampas
