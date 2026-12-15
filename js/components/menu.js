@@ -7,6 +7,8 @@
             DROP o START = piliin. Ang listahan ay nasa GAME_CONFIG.menu.locations.
             Hanggang 4 na pagpipilian ang kasya; dagdagan ang optionEls kung lalampas.
     mode    pagkatapos pumili ng lugar: Training o Test (GAME_CONFIG.menu.modes).
+            Pabalik sa Location Select: piliin ang "Back to locations" (gumagana sa lahat ng
+            controller, pati Go) o pindutin ang HOLD (O / E).
 
   Gamit (mula sa main.js):
     menu.showStart(), menu.showSelect(), menu.hide()
@@ -35,13 +37,16 @@ AFRAME.registerComponent('menu', {
 
     var self = this;
     this.onConfirm = function () { self.confirm(); };
+    this.onBack = function () { self.back(); };
     this.onGamepadChanged = function () { self.updateControllerLine(); };
+    this.el.sceneEl.addEventListener('action-hold-start', this.onBack);
     this.el.sceneEl.addEventListener('action-drop', this.onConfirm);
     this.el.sceneEl.addEventListener('action-start', this.onConfirm);
     this.el.sceneEl.addEventListener('gamepad-changed', this.onGamepadChanged);
   },
 
   remove: function () {
+    this.el.sceneEl.removeEventListener('action-hold-start', this.onBack);
     this.el.sceneEl.removeEventListener('action-drop', this.onConfirm);
     this.el.sceneEl.removeEventListener('action-start', this.onConfirm);
     this.el.sceneEl.removeEventListener('gamepad-changed', this.onGamepadChanged);
@@ -104,7 +109,8 @@ AFRAME.registerComponent('menu', {
       'Left stick / WASD: walk\n' +
       'X / Space: DROP (down or up)\n' +
       'Hold O / E: HOLD ON\n\n' +
-      'On laptop: click the screen first for sound.');
+      'On laptop: click the screen first for sound.\n\n' +
+      'Participant: ' + GAME_CONFIG.session.userId);
     this.bodyEl.setAttribute('visible', true);
     this.setOptionsVisible(false);
     this.footerEl.setAttribute('value', 'Press X to continue.');
@@ -115,11 +121,20 @@ AFRAME.registerComponent('menu', {
   showSelect: function () {
     this.showOptions('select', 'Choose a location', GAME_CONFIG.menu.locations, 'Up/down: choose    X: next');
     this.selected = this.firstEnabled();
+    // Pagbalik mula sa mode screen: naka-select pa rin ang dating napiling lugar
+    var i;
+    for (i = 0; i < this.options.length; i++) {
+      if (this.options[i].id === this.chosenLocation) {
+        this.selected = i;
+      }
+    }
     this.renderOptions();
   },
 
   showMode: function () {
-    this.showOptions('mode', 'Choose a mode', GAME_CONFIG.menu.modes, 'Up/down: choose    X: start');
+    // Mga mode + "Back" sa dulo
+    var options = GAME_CONFIG.menu.modes.concat([{ id: 'back', label: 'Back to locations', enabled: true }]);
+    this.showOptions('mode', 'Choose a mode', options, 'X: start    O: back');
     // Simulan sa huling ginamit na mode
     var i;
     for (i = 0; i < this.options.length; i++) {
@@ -210,8 +225,21 @@ AFRAME.registerComponent('menu', {
     }
 
     // screen === 'mode'
+    if (option.id === 'back') {
+      this.showSelect();
+      return;
+    }
     this.hide();
     this.el.sceneEl.emit('menu-select-location', { location: this.chosenLocation, mode: option.id });
+  },
+
+  // HOLD (O / E): bumalik sa Location Select mula sa mode screen
+  back: function () {
+    if (this.screen !== 'mode' || this.time < this.acceptAfter) {
+      return;
+    }
+    GameAudio.play('uiSelect');
+    this.showSelect();
   },
 
   // Pataas/pababa gamit ang direksyon mula sa gamepad-input (stick, touchpad, o keyboard)

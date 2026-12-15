@@ -1,0 +1,39 @@
+// Firestore Security Rules para sa Earthquake Drill.
+// I-paste ito sa Firebase console: Firestore Database > Rules > Publish.
+// (Tingnan ang FIREBASE-SETUP.md, hakbang 5.)
+//
+// Ang pinapayagan lang mula sa laro: MAGDAGDAG ng bagong session record na tama ang format.
+// Bawal magbasa, magbago, o magbura (walang makakakita o makakasira ng data ng iba).
+// Mababasa pa rin ninyo ang data sa Firebase console (hindi apektado ng rules ang console).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidSession(d) {
+      return d.keys().hasAll(['userId', 'location', 'mode', 'score', 'maxScore',
+                              'timeSeconds', 'reachedSafeZone', 'mistakes', 'date'])
+        && d.keys().hasOnly(['userId', 'location', 'mode', 'score', 'maxScore',
+                             'timeSeconds', 'reachedSafeZone', 'mistakes', 'date', 'debug'])
+        && d.userId is string && d.userId.size() > 0 && d.userId.size() <= 20
+        && d.location in ['classroom', 'outside', 'mall', 'house']
+        && d.mode in ['training', 'test']
+        && d.maxScore is int && d.maxScore > 0 && d.maxScore <= 1000
+        && d.score is int && d.score >= 0 && d.score <= d.maxScore
+        && d.timeSeconds is number && d.timeSeconds >= 0 && d.timeSeconds <= 3600
+        && d.reachedSafeZone is bool
+        && d.mistakes is list && d.mistakes.size() <= 50
+        && d.date is timestamp
+        && (!('debug' in d) || d.debug is bool);
+    }
+
+    match /sessions/{sessionId} {
+      allow create: if isValidSession(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Lahat ng iba pa: bawal
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

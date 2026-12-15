@@ -531,8 +531,8 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 # Iba pang Should have (PLAN Section 11)
 
 - [x] **T1: Training mode at Test mode**
-- [ ] Pag-save ng score sa Firebase (kailangan munang pag-usapan kung paano ise-secure ang keys)
-- [ ] Web dashboard
+- [x] **F1: Pag-save ng score sa Firebase** (code tapos na; kailangan pang gawin ng team ang FIREBASE-SETUP.md)
+- [ ] F2: Web dashboard
 - [ ] Flicker ng ilaw (Classroom)
 
 ### T1: Training mode at Test mode
@@ -555,3 +555,29 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
   - Tama ang daloy ng menu (lugar, mode, at event na may `mode`).
   - Pareho ang lahat ng score.
 - **Commit:** `Add training and test mode selection`
+- **Dagdag (hiling ng team):** "Back to locations" at O/E sa mode screen.
+  - **Commit:** `Add back option to mode select screen`
+
+### F1: Pag-save ng score sa Firebase (Firestore)
+
+- **Mga desisyon ng team:**
+  - Firebase (hindi Google Sheets).
+  - User ID sa link (`?user=P01`).
+  - Hindi nagse-save habang debug mode.
+  - Kapag pumalya, isusulat ng facilitator ang score (walang localStorage).
+- **Paraan:** REST API gamit ang `XMLHttpRequest`. Walang Firebase library, kaya magaan ito para sa Go at walang bagong dependency.
+- **Seguridad:**
+  - Hindi lihim ang web apiKey.
+  - Proteksyon ang `firestore.rules`: create lang at may validation; bawal ang read, update, at delete.
+  - Dagdag na lock ang website restriction sa Google Cloud.
+- **Mga file:**
+  - Bago: `js/firebase-config.js`, `js/database.js`, `firestore.rules`, at `FIREBASE-SETUP.md`
+  - Binago: `index.html`, `main.js` (user ID at pag-save), `result-screen.js` (linya ng save status; panel 1.6 m ang taas), at `menu.js` ("Participant:" sa Start screen)
+- **Check sa Node (pekeng request):**
+  - off, debug, saved, 403, network error, timeout, at walang mistakes: lahat tama ang status.
+  - Tama ang Firestore format.
+  - Hindi nagagalaw ang orihinal na record.
+- **Hindi pa nasusubok:**
+  - Ang totoong Firebase (kailangan ang setup ng team).
+  - Ang rules (wala akong Firebase CLI para i-test ito).
+- **Commit:** `Save session results to Firestore via REST`

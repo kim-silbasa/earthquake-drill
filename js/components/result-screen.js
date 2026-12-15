@@ -3,7 +3,8 @@
   Ilagay sa isang entity sa loob ng camera (hal. 1.5 m sa harap).
   Nakatago hanggang dumating ang 'scenario-ended' (mula sa scoring).
 
-  Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, feedback, mode.
+  Ipinapakita: kung nakarating sa Safe Zone, score, oras, hanggang 3 pagkakamali, feedback, mode,
+  at kung na-save sa database (setSaveStatus, tinatawag ng main.js).
   DROP o START (X / Space / Enter / Options / Go trigger): magpatuloy.
   Nagpapadala ng 'result-continue' sa scene; ang main.js ang babalik sa Location Select
   (walang reload, kaya hindi lalabas sa VR mode).
@@ -63,18 +64,19 @@ AFRAME.registerComponent('result-screen', {
   buildDisplay: function () {
     this.panelEl = document.createElement('a-plane');
     this.panelEl.setAttribute('width', 1.6);
-    this.panelEl.setAttribute('height', 1.5);
+    this.panelEl.setAttribute('height', 1.6);
     // Buo (hindi transparent) ang panel para laging nauuna itong i-render bago ang text
     this.panelEl.setAttribute('material', { color: '#102027', opacity: 1, shader: 'flat' });
     this.el.appendChild(this.panelEl);
 
-    // Mula itaas pababa (ang panel ay mula y 0.75 hanggang -0.75)
+    // Mula itaas pababa (ang panel ay mula y 0.8 hanggang -0.8)
     this.titleEl = this.makeText(0.63, 1.5, 28, '#FFFFFF');
     this.scoreEl = this.makeText(0.47, 1.5, 24, '#FFEB3B');                 // isang linya
     this.mistakesEl = this.makeText(0.36, 1.45, 40, '#FFCDD2', 'top');      // pababa mula 0.36
     this.feedbackEl = this.makeText(-0.42, 1.45, 34, '#B3E5FC');
     this.modeEl = this.makeText(-0.54, 1.4, 40, '#90A4AE');                // hal. "Mode: Test"
-    this.restartEl = this.makeText(-0.65, 1.4, 40, '#B0BEC5');
+    this.saveEl = this.makeText(-0.62, 1.4, 40, '#90A4AE');                // "Result saved." at iba pa
+    this.restartEl = this.makeText(-0.72, 1.4, 40, '#B0BEC5');
 
     this.el.setAttribute('visible', false);
   },
@@ -105,6 +107,20 @@ AFRAME.registerComponent('result-screen', {
 
     this.el.setAttribute('visible', true);
     this.keepOnTop();
+  },
+
+  // Kalagayan ng pag-save (mula sa main.js at js/database.js)
+  setSaveStatus: function (status) {
+    var TEXT = {
+      saving: ['Saving result...', '#90A4AE'],
+      saved: ['Result saved.', '#A5D6A7'],
+      failed: ['NOT saved! Please write down the score.', '#FF8A80'],
+      debug: ['Not saved (debug mode).', '#90A4AE'],
+      off: ['Saving is off.', '#90A4AE']
+    };
+    var t = TEXT[status] || TEXT.off;
+    this.saveEl.setAttribute('value', t[0]);
+    this.saveEl.setAttribute('color', t[1]);
   },
 
   // Inuulit bawat frame habang nakikita, para siguradong nasa ibabaw ang text
@@ -138,7 +154,7 @@ AFRAME.registerComponent('result-screen', {
       panelMesh.material.depthTest = false;
       panelMesh.renderOrder = 1500;
     }
-    var texts = [this.titleEl, this.scoreEl, this.mistakesEl, this.feedbackEl, this.modeEl, this.restartEl];
+    var texts = [this.titleEl, this.scoreEl, this.mistakesEl, this.feedbackEl, this.modeEl, this.saveEl, this.restartEl];
     var i;
     for (i = 0; i < texts.length; i++) {
       texts[i].object3D.traverse(function (node) {

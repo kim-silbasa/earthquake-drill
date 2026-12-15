@@ -37,6 +37,18 @@
     sceneEl.setAttribute('stats', '');
   }
 
+  // User ID ng participant mula sa link, hal. index.html?user=P01
+  // Letra, numero, - at _ lang, hanggang 20 character (ayon din sa firestore.rules).
+  // Kapag wala, 'guest' (mula sa config).
+  (function readUserId() {
+    var match = /[?&]user=([^&#]*)/.exec(window.location.search);
+    var id = match ? decodeURIComponent(match[1]).replace(/[^A-Za-z0-9_-]/g, '').substring(0, 20) : '';
+    if (id) {
+      GAME_CONFIG.session.userId = id;
+    }
+    console.log('[main] Participant: ' + GAME_CONFIG.session.userId);
+  })();
+
   // =====================================================================
   // DALOY NG LARO
   // =====================================================================
@@ -190,10 +202,22 @@
       ' s after the earthquake');
     quakeStatusEl.setAttribute('value', 'Reached the Safe Zone!');
   });
-  sceneEl.addEventListener('scenario-ended', function () {
+  sceneEl.addEventListener('scenario-ended', function (event) {
     // Itago ang debug panel para malinis ang result screen
     debugPanelEl.setAttribute('visible', false);
+
+    // I-save ang resulta sa Firebase (tingnan ang js/database.js)
+    var resultScreen = resultEl.components['result-screen'];
+    var thisSave = ++saveCount;
+    resultScreen.setSaveStatus('saving');
+    GameDatabase.saveSession(event.detail.record, function (status) {
+      // Huwag galawin ang result screen kung may mas bagong laro na (huling sagot ng lumang save)
+      if (thisSave === saveCount) {
+        resultScreen.setSaveStatus(status);
+      }
+    });
   });
+  var saveCount = 0;
 
   // Mula sa browser (dagdag na impormasyon sa console)
   window.addEventListener('gamepadconnected', function (event) {
