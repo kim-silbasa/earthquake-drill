@@ -138,6 +138,7 @@ AFRAME.registerComponent('scoring', {
       timeSeconds: result.timeSeconds,
       reachedSafeZone: reached,
       mistakes: result.mistakes,
+      comfortMode: GAME_CONFIG.earthquake.comfortMode === true,   // pinili sa menu
       date: new Date().toISOString()
     };
 

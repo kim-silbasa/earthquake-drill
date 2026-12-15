@@ -137,6 +137,7 @@
     }
     record.date = record.date ? new Date(record.date) : null;
     record.debug = record.debug === true;
+    record.comfortMode = record.comfortMode === true;   // wala sa mga lumang record = OFF
     record.mistakes = record.mistakes || [];
     return record;
   }
@@ -276,11 +277,12 @@
         num(s.score + ' / ' + s.maxScore), num(formatTime(s.timeSeconds)),
         s.reachedSafeZone ? 'Yes' : 'No',
         s.mistakes.length ? s.mistakes.join('\n') : '-',
+        s.comfortMode ? 'On' : '',
         s.debug ? 'debug' : ''
       ] });
     }
     renderTable($('games'),
-      ['Date', 'Player', 'Location', 'Mode', 'Score', 'Time', 'Safe Zone', 'Mistakes', ''], rows,
+      ['Date', 'Player', 'Location', 'Mode', 'Score', 'Time', 'Safe Zone', 'Mistakes', 'Comfort', ''], rows,
       'No games yet for this location and mode.');
   }
 
@@ -351,14 +353,14 @@
   function downloadCsv() {
     var list = gamesForTable();
     var lines = [['date', 'userId', 'location', 'mode', 'score', 'maxScore', 'timeSeconds',
-                  'reachedSafeZone', 'mistakeCount', 'mistakes', 'debug'].join(',')];
+                  'reachedSafeZone', 'mistakeCount', 'mistakes', 'comfortMode', 'debug'].join(',')];
     var i, s;
     for (i = 0; i < list.length; i++) {
       s = list[i];
       lines.push([
         csvCell(s.date ? s.date.toISOString() : ''), csvCell(s.userId), csvCell(s.location), csvCell(s.mode),
         s.score, s.maxScore, s.timeSeconds, s.reachedSafeZone, s.mistakes.length,
-        csvCell(s.mistakes.join(' | ')), s.debug
+        csvCell(s.mistakes.join(' | ')), s.comfortMode, s.debug
       ].join(','));
     }
     // ﻿ para tama ang basa ng Excel sa mga letra

@@ -543,7 +543,9 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - **Ginawa:** sa mode screen, may bagong linya na `Comfort mode: OFF`. Pindutin ang X para gawing ON o OFF.
   - ON = walang camera shake at walang kumukurap na ilaw. Yumayanig pa rin ang mga gamit, may tunog, at may vibration.
   - Naaalala habang bukas ang page. Bumabalik sa config value kapag ni-refresh.
-  - Hindi pa ito naitatala sa Firebase, dahil kailangang baguhin ang `firestore.rules` (hasOnly). Puwedeng idagdag kung gusto ng team.
+  - Naitatala na sa Firebase bilang `comfortMode` (true/false). Optional ito sa `firestore.rules`, kaya papasa pa rin ang mga lumang record.
+  - Dashboard: may "Comfort" na column sa All games, at `comfortMode` sa CSV.
+  - **Paalala:** i-publish muna ang bagong `firestore.rules` sa Firebase console BAGO i-push ang laro. Kung hindi, babagsak ang pag-save.
 - **Test na nagawa:** menu flow test: ON, OFF, naaalala, at gumagana pa rin ang Back at HOLD.
 
 ### V1: Handa sa VR kahit walang headset
