@@ -94,6 +94,7 @@
     root.setAttribute('id', 'location-root');
     root.setAttribute('location-loader', { name: locationName });
     root.setAttribute('earthquake', { location: locationName });
+    root.setAttribute('controller-rumble', '');   // vibration ng controller habang lumilindol
     root.setAttribute('aftershock-check', { location: locationName });   // nag-DROP ba sa aftershock
     root.setAttribute('hazard', { location: locationName });
     root.setAttribute('flicker', { location: locationName });   // kumukurap na ilaw (Classroom)

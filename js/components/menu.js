@@ -7,6 +7,9 @@
             DROP o START = piliin. Ang listahan ay nasa GAME_CONFIG.menu.locations.
             Hanggang 4 na pagpipilian ang kasya; dagdagan ang optionEls kung lalampas.
     mode    pagkatapos pumili ng lugar: Training o Test (GAME_CONFIG.menu.modes).
+            "Comfort mode": ON/OFF. Kapag ON, walang camera shake at walang kumukurap na ilaw
+            (para sa madaling mahilo). Binabago nito ang GAME_CONFIG.earthquake.comfortMode,
+            at naaalala habang bukas ang page.
             Pabalik sa Location Select: piliin ang "Back to locations" (gumagana sa lahat ng
             controller, pati Go) o pindutin ang HOLD (O / E).
 
@@ -127,9 +130,12 @@ AFRAME.registerComponent('menu', {
   },
 
   showMode: function () {
-    // Mga mode + "Back" sa dulo
-    var options = GAME_CONFIG.menu.modes.concat([{ id: 'back', label: 'Back to locations', enabled: true }]);
-    this.showOptions('mode', 'Choose a mode', options, 'X: start    O: back');
+    // Mga mode, tapos Comfort mode, tapos "Back" sa dulo (4 na linya ang kasya)
+    var options = GAME_CONFIG.menu.modes.concat([
+      { id: 'comfort', label: this.comfortLabel(), enabled: true },
+      { id: 'back', label: 'Back to locations', enabled: true }
+    ]);
+    this.showOptions('mode', 'Choose a mode', options, 'X: choose    O: back');
     // Simulan sa huling ginamit na mode
     var i;
     for (i = 0; i < this.options.length; i++) {
@@ -242,8 +248,28 @@ AFRAME.registerComponent('menu', {
       this.showSelect();
       return;
     }
+    if (option.id === 'comfort') {
+      this.toggleComfort(option);
+      return;
+    }
     this.hide();
     this.el.sceneEl.emit('menu-select-location', { location: this.chosenLocation, mode: option.id });
+  },
+
+  comfortLabel: function () {
+    return 'Comfort mode: ' + (GAME_CONFIG.earthquake.comfortMode ? 'ON' : 'OFF');
+  },
+
+  // Buksan o patayin ang Comfort mode. Mananatili sa mode screen.
+  toggleComfort: function (option) {
+    var settings = GAME_CONFIG.earthquake;
+    settings.comfortMode = !settings.comfortMode;
+    option.label = this.comfortLabel();
+    this.renderOptions();
+    this.noteEl.setAttribute('value', settings.comfortMode ?
+      'No camera shake or light flicker.' :
+      'Camera shake and flicker are on.');
+    console.log('[menu] Comfort mode: ' + (settings.comfortMode ? 'ON' : 'OFF'));
   },
 
   // HOLD (O / E): bumalik sa Location Select mula sa mode screen

@@ -55,6 +55,16 @@ var GAME_CONFIG = {
     objectShakeAmount: 0.02
   },
 
+  // Vibration ng controller habang lumilindol (PS4, at VR controller gaya ng Quest Touch).
+  vibration: {
+    // false = walang vibration
+    enabled: true,
+    // Lakas sa pinakamalakas na yanig (0 hanggang 1)
+    strength: 0.8,
+    // Hindi magva-vibrate kapag mas mahina ang yanig dito (0 hanggang 1)
+    minIntensity: 0.05
+  },
+
   audio: {
     folder: 'assets/audio/',
     // volume: 0 hanggang 1. Sa rumble, ito ang volume sa pinakamalakas na yanig.

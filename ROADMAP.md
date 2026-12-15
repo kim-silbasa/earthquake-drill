@@ -17,7 +17,7 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
 
 | Tanong | Desisyon |
 |---|---|
-| Comfort option | `shakeIntensity` at `comfortMode` bilang **config flag** sa M3. Should have pa rin ang toggle sa menu. |
+| Comfort option | `shakeIntensity` at `comfortMode` bilang **config flag** sa M3. Ang toggle sa menu ay ginawa sa C1 (tingnan sa "Iba pang Should have"). |
 | Training/Test mode | Hindi kasama (Should have). Nakapirmi muna sa `mode: "training"` ang session record. |
 | User ID | `guest` muna. Pag-uusapan kapag Firebase na. |
 | Audio | Opsyonal sa code. Eksaktong pangalan ng file sa ibaba. |
@@ -535,6 +535,16 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **F2: Web dashboard na may leaderboard** (tapos ang code; hindi pa gumagana ang login, tingnan ang "Naka-pending" sa ibaba)
 - [x] **Flicker ng ilaw (Classroom)**
 - [x] **V1: Handa sa VR kahit walang headset** (Quest/Touch controller at test sa emulator)
+- [x] **C1: Comfort mode sa menu**
+
+### C1: Comfort mode sa menu
+
+- **Bakit:** nasa config lang dati ang `comfortMode`, kaya hindi ito mapipili ng player. Kailangan ito bago mag-test sa totoong tao, kasi may mga madaling mahilo.
+- **Ginawa:** sa mode screen, may bagong linya na `Comfort mode: OFF`. Pindutin ang X para gawing ON o OFF.
+  - ON = walang camera shake at walang kumukurap na ilaw. Yumayanig pa rin ang mga gamit, may tunog, at may vibration.
+  - Naaalala habang bukas ang page. Bumabalik sa config value kapag ni-refresh.
+  - Hindi pa ito naitatala sa Firebase, dahil kailangang baguhin ang `firestore.rules` (hasOnly). Puwedeng idagdag kung gusto ng team.
+- **Test na nagawa:** menu flow test: ON, OFF, naaalala, at gumagana pa rin ang Back at HOLD.
 
 ### V1: Handa sa VR kahit walang headset
 
@@ -558,9 +568,20 @@ Desisyon ng team (2026-12-16): ako (Claude) na ang pipili ng mga feature na maka
 
 - [x] **N1: Tips pagkatapos ng laro**
 - [x] **N2: Aftershock (Classroom)**
-- [ ] Vibration ng gamepad (baka hindi gumana sa Go)
+- [x] **N3: Vibration ng controller habang lumilindol**
 - [ ] Voice-over ng warning (kailangan ng audio mula sa team)
 - [ ] Mall (malaki; kailangan ng plano)
+
+### N3: Vibration ng controller habang lumilindol
+
+- **Ginawa:** bagong `js/components/controller-rumble.js`, nakakabit sa location root.
+  - Bawat 0.25 s habang lumilindol (at sa aftershock), nagva-vibrate ang controller. Sumasabay ang lakas sa yanig.
+  - PS4: Gamepad API `vibrationActuator` (Chrome, Edge, Brave).
+  - VR controller (hal. Quest Touch): WebXR `hapticActuators`.
+  - Walang vibration sa Go controller at sa Firefox. Hindi masisira ang laro, wala lang mangyayari.
+- **Config:** `GAME_CONFIG.vibration { enabled, strength: 0.8, minIntensity: 0.05 }`.
+- **Test na nagawa:** mock test ng 8 kaso, pasado lahat.
+- **Test ng team:** PS4 sa Chrome/Brave. Dapat mag-vibrate habang lumilindol at tumigil pagkatapos.
 
 ### N1: Tips pagkatapos ng laro
 
