@@ -81,7 +81,7 @@ AFRAME.registerComponent('hazard', {
   trigger: function (h) {
     var loader = this.getLoader();
     if (!loader || loader.currentArea !== h.area) {
-      console.log('[hazard] Nilaktawan (wala sa area): ' + h.id);
+      console.log('[hazard] Skipped (not in this area): ' + h.id);
       return;
     }
     console.log('[hazard] ' + h.id);

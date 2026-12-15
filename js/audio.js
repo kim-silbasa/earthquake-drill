@@ -28,7 +28,7 @@ var GameAudio = (function () {
     el.preload = 'auto';
     el.volume = settings.volume;
     el.addEventListener('error', function () {
-      console.warn('[audio] Hindi ma-load ang "' + settings.file + '". Tuloy ang laro nang walang tunog na ito.');
+      console.warn('[audio] Could not load "' + settings.file + '". The game continues without this sound.');
     });
     return { el: el, settings: settings };
   }
@@ -44,8 +44,8 @@ var GameAudio = (function () {
     var promise = sound.el.play();
     if (promise && promise.catch) {
       promise.catch(function (error) {
-        console.warn('[audio] Hindi tumunog ang "' + name + '" (' + error.name + '). ' +
-          'Mag-click o pumindot muna ng keyboard sa page.');
+        console.warn('[audio] Could not play "' + name + '" (' + error.name + '). ' +
+          'Click or press a key on the page first.');
       });
     }
   }

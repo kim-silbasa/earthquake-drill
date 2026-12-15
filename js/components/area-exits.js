@@ -49,8 +49,8 @@ AFRAME.registerComponent('area-exits', {
 
     // Lumabas ng kwarto habang lumilindol?
     if (this.phase === 'shaking' && area.room && !this.isInside(area.room, pos.x, pos.z)) {
-      this.mistake('left-room-during-quake', 'Huwag lumabas habang lumilindol pa!',
-        'Lumabas ng kwarto habang lumilindol.');
+      this.mistake('left-room-during-quake', 'Do not leave while it is shaking!',
+        'Left the room during the earthquake.');
     }
 
     // Pumasok sa exit (hagdan)?
@@ -71,8 +71,8 @@ AFRAME.registerComponent('area-exits', {
     var fade = this.data.fade && this.data.fade.components['fade-screen'];
 
     if (this.phase === 'shaking') {
-      this.mistake('stairs-during-quake', 'Huwag gumamit ng hagdan habang lumilindol!',
-        'Gumamit ng hagdan habang lumilindol.');
+      this.mistake('stairs-during-quake', 'Do not use the stairs while shaking!',
+        'Used the stairs during the earthquake.');
     }
     console.log('[area-exits] ' + exit.id + ' -> ' + exit.to);
     this.busy = true;

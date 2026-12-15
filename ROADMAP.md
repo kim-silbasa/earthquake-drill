@@ -1,7 +1,7 @@
 # ROADMAP.md: Classroom (Must have)
 
 Saklaw: lahat ng **Must have** sa `PLAN.md` Section 11 para sa **Classroom** lang.
-Hindi kasama: Firebase, dashboard, Labas ng building, at Mall.
+Hindi kasama: Firebase, dashboard, at Mall. Ang **Labas ng building** ay nasa dulo ng file na ito (O1 hanggang O4).
 
 Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwanag ang ginawa, magbigay ng test checklist, at huminto. Ang susunod ay gagawin lang kapag sinabing **"ituloy"**.
 
@@ -366,3 +366,106 @@ Lahat ng `TODO: i-verify` sa code, pinagsama para isang tanungan na lang:
   - I-check ang FPS: mga 21 dagdag na box.
 - **Risk:** puwedeng gayahin lang ng player ang NPC. Kaya Training mode lang sila.
 - **Commit:** `Add teacher and student NPCs for training mode`
+
+### L1: English na text (desisyon ng team)
+
+- **English na ngayon:** lahat ng text na makikita ng player (menu, warning, result, debug panel), mga string, at console logs.
+- **Tagalog pa rin:** ang mga comment sa code.
+- **Bilingual:** ang mga karatula sa 3D: `STAIRS / HAGDAN` at `EVACUATION AREA / LIGTAS NA LUGAR`.
+- Na-update ang `CLAUDE.md` (may pahintulot ng team).
+- **Commit:** `Switch player-facing text and logs to English`
+
+---
+
+# Labas ng building (Should have)
+
+Inaprubahan ng team ang lahat ng mungkahi:
+- Kalye sa harap ng school, at plaza o court bilang Safe Zone.
+- Isasama ang NPC (O4).
+- `street-ambience.mp3`: opsyonal, ang team ang maglalagay.
+
+Isang milestone kada "ituloy", gaya ng sa Classroom.
+
+- [ ] **O1: Layout ng kalye (greybox) at Location Select**
+- [ ] **O2: Mga hazard at `danger-zones` (proximity warning)**
+- [ ] **O3: Scoring na nasa config, Safe Zone, warnings, at result**
+- [ ] **O4: NPC na mga taong naglalakad (Training mode lang)**
+
+### O1: Layout ng kalye at Location Select
+
+- **Layunin:** iisang area, mga 30 × 30 m.
+  - Gusaling may 2 palapag (may bintana at karatula), at bangketa kung saan nagsisimula ang player.
+  - 3 poste na may kable, kalye, puno, at pader na hollow block.
+  - Plaza na may berdeng Safe Zone at bilingual na karatula.
+  - Magiging `enabled: true` ang "Outside (street)" sa Location Select.
+  - May lindol na, pero wala pang hazard.
+- **Mga file:**
+  - Bago: `js/locations/outside.js`
+  - Babaguhin: `index.html` (script tag) at `js/config.js` (menu)
+- **Test sa laptop at Go:**
+  - Piliin ang "Outside (street)" at maglakad hanggang plaza.
+  - Hindi madadaanan ang gusali, poste, puno, at pader.
+  - I-check ang FPS, at ihambing sa Classroom.
+- **Risk:**
+  - Mas malaki ang area, kaya mas mahaba ang view distance. Panatilihing mga 60 object.
+  - Engine na ginawa para sa Classroom: kailangang gumana ang `area-exits`, `player-actions`, at `scoring` sa area na walang `room` at walang mesa.
+- **Commit:** `Add outside street layout and enable it in location select`
+
+### O2: Mga hazard at danger-zones
+
+- **Layunin:**
+  - 5 hazard:
+    - bubog mula sa bintana
+    - karatula o debris mula sa gusali
+    - natutumbang poste at kable
+    - gumuguhong pader
+    - sanga ng puno
+  - Bagong `danger-zones` component: kapag lumapit ang player habang lumilindol, lalabas ang "Move away! It's dangerous here." at may bawas sa score (PLAN Section 7).
+- **Mga file:**
+  - Bago: `js/components/danger-zones.js`
+  - Babaguhin: `outside.js`, `main.js`, at `index.html`
+- **Test:**
+  - Lumapit sa bawat hazard habang lumilindol. Dapat may warning at console log.
+  - Sa Classroom, walang dapat magbago.
+- **Risk:**
+  - Sobrang dami ng warning kapag sabay-sabay. Iisang warning lang bawat zone.
+- **Commit:** `Add outside hazards and danger zone warnings`
+
+### O3: Scoring na nasa config, Safe Zone, at result
+
+- **Layunin:**
+  - Magiging **listahan ng criteria sa config** ang scoring.
+    - Gagamitin ng Classroom ang parehong 5 criteria, kaya **walang magbabago sa score nito**.
+    - Sa labas (100):
+
+      | Criteria | Puntos |
+      |---|---|
+      | Lumayo agad sa gusali | 20 |
+      | Hindi lumapit sa poste, kable, puno, at pader | 30 |
+      | Nakarating sa open area | 30 |
+      | Bilis ng pagdating | 10 |
+      | Nanatili sa open area hanggang matapos ang lindol | 10 |
+
+  - Ang Safe Zone ay `mistakeDuringQuake: false`, kaya tama ang pumunta sa open area habang lumilindol.
+  - Mga warning sa labas, sa English.
+- **Mga file:** `scoring.js`, `outside.js`, at `classroom.js` (ililipat ang criteria sa config)
+- **Test:**
+  - Classroom: parehong score sa parehong laro. Ikumpara sa mga screenshot (70/100 at 50/100).
+  - Labas: perpektong laro = 100/100, at delikadong ruta = may bawas.
+- **Risk:** masira ang score ng Classroom. Susubukan muna sa Node gamit ang parehong simulation sa M7.
+- **Commit:** `Make scoring config-driven and add outside scoring`
+
+### O4: NPC sa labas (Training mode lang)
+
+- **Layunin:** 2 o 3 taong naglalakad sa bangketa. Pagsimula ng lindol, lalayo sila sa gusali at pupunta sa plaza. Gagamitin ulit ang `npc.js`, config lang ang bago.
+- **Mga file:** `outside.js` (`npcs` config)
+- **Test:** panoorin sila habang lumilindol. Hindi sila dapat dumaan sa poste o pader.
+- **Commit:** `Add pedestrian NPCs outside for training mode`
+
+### Listahan ng i-verify (Labas ng building)
+
+1. Sa labas, ano ang **unang aksyon**? Lumayo agad, o mag-DROP muna at takpan ang ulo?
+2. Pagdating sa open area: mag-DROP ba at takpan ang ulo hanggang matapos ang lindol?
+3. Tama bang pumunta sa open area **habang lumilindol pa**?
+4. Gaano kalayo dapat sa gusali, poste, at puno?
+5. Ano ang gagawin kung walang malapit na open area?

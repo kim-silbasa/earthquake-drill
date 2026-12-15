@@ -82,7 +82,7 @@ AFRAME.registerComponent('player-actions', {
   addLog: function (action) {
     var entry = { t: this.quakeSeconds(), phase: this.phase, action: action };
     this.report.log.push(entry);
-    console.log('[player-actions] ' + action + ' (yugto: ' + entry.phase + ', t: ' + entry.t + ')');
+    console.log('[player-actions] ' + action + ' (phase: ' + entry.phase + ', t: ' + entry.t + ')');
   },
 
   toggleDrop: function () {
@@ -100,13 +100,13 @@ AFRAME.registerComponent('player-actions', {
 
     // Gustong tumayo
     if (this.isHoldingOn) {
-      this.addLog('stand-blocked (naka-HOLD)');
+      this.addLog('stand-blocked (holding on)');
       return;
     }
     var move = this.el.components['gamepad-move'];
     var pos = this.el.object3D.position;
     if (move && move.isUnderCrouchOnly(pos.x, pos.z)) {
-      this.addLog('stand-blocked (nasa ilalim ng mesa)');
+      this.addLog('stand-blocked (under the table)');
       return;
     }
     this.isDropped = false;
@@ -217,13 +217,13 @@ AFRAME.registerComponent('player-actions', {
   updateState: function () {
     var state;
     if (this.isHoldingOn) {
-      state = 'HOLD: nakahawak sa ilalim ng mesa';
+      state = 'HOLD: holding on under the table';
     } else if (this.coverZone) {
-      state = 'Nasa ilalim ng mesa';
+      state = 'Under the table';
     } else if (this.isDropped) {
-      state = 'Naka-DROP';
+      state = 'Dropped';
     } else {
-      state = 'Nakatayo';
+      state = 'Standing';
     }
     if (state !== this.state) {
       this.state = state;

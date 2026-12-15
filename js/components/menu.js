@@ -97,26 +97,26 @@ AFRAME.registerComponent('menu', {
   },
 
   showStart: function () {
-    this.titleEl.setAttribute('value', 'PAGSASANAY SA LINDOL');
+    this.titleEl.setAttribute('value', 'EARTHQUAKE DRILL TRAINING');
     this.bodyEl.setAttribute('value',
-      'Kaliwang stick / WASD: lakad\n' +
-      'X / Space: DROP (baba o tayo)\n' +
-      'Hawakan ang O / E: HOLD ON\n\n' +
-      'Sa laptop: i-click muna ang screen para may tunog.');
+      'Left stick / WASD: walk\n' +
+      'X / Space: DROP (down or up)\n' +
+      'Hold O / E: HOLD ON\n\n' +
+      'On laptop: click the screen first for sound.');
     this.bodyEl.setAttribute('visible', true);
     this.setOptionsVisible(false);
-    this.footerEl.setAttribute('value', 'Pindutin ang X para magpatuloy.');
+    this.footerEl.setAttribute('value', 'Press X to continue.');
     this.open('start');
     this.updateControllerLine();   // pagkatapos ng open(), kasi binubura ng open() ang note
   },
 
   showSelect: function () {
-    this.titleEl.setAttribute('value', 'Pumili ng lugar');
+    this.titleEl.setAttribute('value', 'Choose a location');
     this.bodyEl.setAttribute('visible', false);
     this.setOptionsVisible(true);
     this.selected = this.firstEnabled();
     this.renderOptions();
-    this.footerEl.setAttribute('value', 'Pataas/pababa: pumili    X: simulan');
+    this.footerEl.setAttribute('value', 'Up/down: choose    X: start');
     this.open('select');
   },
 
@@ -143,7 +143,7 @@ AFRAME.registerComponent('menu', {
     var id = input ? input.activeId : null;
     this.noteEl.setAttribute('value', id ?
       'Controller: ' + id.substring(0, 30) :
-      'Walang controller. Pindutin ang kahit anong button.');
+      'No controller. Press any button.');
   },
 
   renderOptions: function () {
@@ -154,7 +154,7 @@ AFRAME.registerComponent('menu', {
         this.optionEls[i].setAttribute('value', '');
         continue;
       }
-      label = loc.label + (loc.enabled ? '' : ' (Malapit na)');
+      label = loc.label + (loc.enabled ? '' : ' (Coming soon)');
       if (i === this.selected) {
         label = '> ' + label + ' <';
       }
@@ -177,7 +177,7 @@ AFRAME.registerComponent('menu', {
 
     var loc = this.locations[this.selected];
     if (!loc.enabled) {
-      this.noteEl.setAttribute('value', 'Malapit na ito. Classroom muna.');
+      this.noteEl.setAttribute('value', 'Coming soon. Try the Classroom first.');
       return;
     }
     this.hide();

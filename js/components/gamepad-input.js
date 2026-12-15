@@ -145,7 +145,7 @@ AFRAME.registerComponent('gamepad-input', {
     var newId = chosen ? chosen.id : null;
     if (newId !== this.activeId) {
       this.activeId = newId;
-      console.log('[gamepad-input] Ginagamit ngayon:', newId);
+      console.log('[gamepad-input] Now using:', newId);
       this.el.emit('gamepad-changed', { id: newId });
     }
     return chosen;
@@ -185,7 +185,7 @@ AFRAME.registerComponent('gamepad-input', {
   logGamepads: function (pads) {
     var count = 0;
     var i, pad;
-    console.log('[gamepad-input] Listahan ng gamepad:');
+    console.log('[gamepad-input] Gamepad list:');
     for (i = 0; i < pads.length; i++) {
       pad = pads[i];
       if (!pad) {
@@ -198,7 +198,7 @@ AFRAME.registerComponent('gamepad-input', {
         ', axes: ' + pad.axes.length);
     }
     if (count === 0) {
-      console.log('  (wala)');
+      console.log('  (none)');
     }
   },
 

@@ -86,17 +86,17 @@ AFRAME.registerComponent('result-screen', {
     this.shownAt = Date.now();
 
     this.titleEl.setAttribute('value', result.reached ?
-      'Nakarating ka sa ligtas na lugar!' :
-      'Hindi ka pa nakarating sa ligtas na lugar.');
+      'You reached the safe area!' :
+      'You did not reach the safe area.');
     this.titleEl.setAttribute('color', result.reached ? '#A5D6A7' : '#EF9A9A');
 
     this.scoreEl.setAttribute('value',
       'Score: ' + result.score + ' / ' + result.maxScore +
-      '     Oras: ' + this.formatTime(result.timeSeconds));
+      '     Time: ' + this.formatTime(result.timeSeconds));
 
     this.mistakesEl.setAttribute('value', this.formatMistakes(result.mistakes));
     this.feedbackEl.setAttribute('value', result.feedback);
-    this.restartEl.setAttribute('value', 'Pindutin ang X (Space) para bumalik sa pagpili ng lugar.');
+    this.restartEl.setAttribute('value', 'Press X (Space) to return to location select.');
 
     this.el.setAttribute('visible', true);
     this.keepOnTop();
@@ -112,9 +112,9 @@ AFRAME.registerComponent('result-screen', {
 
   formatMistakes: function (mistakes) {
     if (mistakes.length === 0) {
-      return 'Walang pagkakamali. Mahusay!';
+      return 'No mistakes. Great job!';
     }
-    var lines = ['Mga pagkakamali:'];
+    var lines = ['Mistakes:'];
     var i;
     for (i = 0; i < mistakes.length && i < this.data.maxMistakes; i++) {
       lines.push('- ' + mistakes[i]);

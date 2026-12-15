@@ -56,12 +56,12 @@ AFRAME.registerComponent('safe-zone', {
     if (this.phase === 'shaking') {
       if (z.mistakeDuringQuake && !this.mistakeRecorded) {
         this.mistakeRecorded = true;
-        var message = 'Lumilindol pa! Hintaying tumigil ang yanig.';
+        var message = 'Still shaking! Wait for it to stop.';
         this.el.sceneEl.emit('mistake', {
           id: 'safe-zone-during-quake',
           kind: 'rule',
           message: message,
-          summary: 'Pumunta sa Safe Zone habang lumilindol pa.'
+          summary: 'Went to the Safe Zone during the earthquake.'
         });
         this.el.sceneEl.emit('show-warning', { message: message, type: 'danger' });
       }
@@ -71,7 +71,7 @@ AFRAME.registerComponent('safe-zone', {
     if (this.phase === 'after') {
       this.reached = true;
       var seconds = Math.round((time - this.quakeEnd) / 100) / 10;
-      console.log('[safe-zone] Nakarating! ' + seconds + ' s pagkatapos ng lindol');
+      console.log('[safe-zone] Reached! ' + seconds + ' s after the earthquake');
       if (z.sound) {
         GameAudio.play(z.sound);
       }

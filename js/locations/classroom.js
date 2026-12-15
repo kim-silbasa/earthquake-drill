@@ -72,9 +72,10 @@
   // Hagdan (palatandaan lang; fade ang paglipat sa quadrangle)
   add({ id: 'stairs-north-floor', position: [5.05, 0.01, -5.7], size: [1.9, 0.02, 0.6], color: '#455A64', shader: 'flat' });
   add({ id: 'stairs-south-floor', position: [5.05, 0.01, 5.7], size: [1.9, 0.02, 0.6], color: '#455A64', shader: 'flat' });
-  add({ id: 'stairs-north-sign', shape: 'text', text: 'HAGDAN', position: [5.05, 2.2, -5.99],
+  // Bilingual na karatula (English / Tagalog)
+  add({ id: 'stairs-north-sign', shape: 'text', text: 'STAIRS\nHAGDAN', position: [5.05, 2.2, -5.99],
         width: 3, color: '#263238' });
-  add({ id: 'stairs-south-sign', shape: 'text', text: 'HAGDAN', position: [5.05, 2.2, 5.99],
+  add({ id: 'stairs-south-sign', shape: 'text', text: 'STAIRS\nHAGDAN', position: [5.05, 2.2, 5.99],
         rotation: [0, 180, 0], width: 3, color: '#263238' });
 
   // Lupa sa ibaba (makikita mula sa barandilya)
@@ -185,7 +186,7 @@
   addQuad({ id: 'safe-zone-floor', position: [0, 0.01, -10], size: [6, 0.02, 6], color: '#43A047', shader: 'flat' });
   addQuad({ id: 'safe-zone-post', position: [0, 0.9, -13.35], size: [0.1, 1.8, 0.1], color: '#5D4037' });
   addQuad({ id: 'safe-zone-board', position: [0, 2.2, -13.3], size: [3.2, 0.9, 0.08], color: '#1B5E20' });
-  addQuad({ id: 'safe-zone-text', shape: 'text', text: 'LIGTAS NA LUGAR\nEVACUATION AREA',
+  addQuad({ id: 'safe-zone-text', shape: 'text', text: 'EVACUATION AREA\nLIGTAS NA LUGAR',
             position: [0, 2.2, -13.25], width: 3, wrapCount: 16, color: '#FFFFFF' });
 
   // =====================================================================
@@ -318,20 +319,20 @@
         id: 'falling-light', area: 'classroom', at: 8, sound: 'crash',
         fall: { object: 'light-1', position: [-1.6, 0.03, -0.5], rotation: [0, 25, 0], duration: 0.5 },
         hitZone: { minX: -2.1, maxX: -1.1, minZ: -1.2, maxZ: 0.2 },
-        hitMessage: 'Tinamaan ka ng nahulog na ilaw!',
+        hitMessage: 'You were hit by a falling light!',
         afterZone: { minX: -1.8, maxX: -1.4, minZ: -1.1, maxZ: 0.1 },
-        zoneMessage: 'Iwasan ang basag na ilaw sa sahig!',
-        zoneSummary: 'Dumaan sa basag na ilaw.'
+        zoneMessage: 'Avoid the broken light on the floor!',
+        zoneSummary: 'Walked over the broken light.'
       },
       {
         id: 'broken-windows', area: 'classroom', at: 12, sound: 'glassBreak',
         hide: ['window-1', 'window-2'],
         show: ['glass-1', 'glass-2'],
         hitZone: { minX: -4, maxX: -3.2, minZ: -2.2, maxZ: 2.2 },
-        hitMessage: 'Tinamaan ka ng bubog mula sa bintana!',
+        hitMessage: 'You were hit by glass from the window!',
         afterZone: { minX: -4, maxX: -3.3, minZ: -2.1, maxZ: 2.1 },
-        zoneMessage: 'May bubog! Lumayo sa bintana.',
-        zoneSummary: 'Dumaan sa bubog malapit sa bintana.'
+        zoneMessage: 'Broken glass! Stay away from windows.',
+        zoneSummary: 'Walked over broken glass by the window.'
       },
       {
         // Natumbang bookshelf: haharangan ang pinto sa harap
@@ -339,17 +340,17 @@
         fall: { object: 'bookshelf', position: [3.4, 0.175, -1.9], rotation: [90, 0, 0], duration: 0.6 },
         collider: { id: 'bookshelf', minX: 2.9, maxX: 3.9, minZ: -2.8, maxZ: -1.0 },
         hitZone: { minX: 2.9, maxX: 3.9, minZ: -2.8, maxZ: -0.9 },
-        hitMessage: 'Nadaganan ka ng natumbang bookshelf!'
+        hitMessage: 'The falling bookshelf hit you!'
       },
       {
         // Debris sa pasilyo pa-hilaga (ang ruta na may hazard)
         id: 'hall-debris', area: 'classroom', at: 20, sound: 'crash',
         show: ['hall-debris-1', 'hall-debris-2'],
         hitZone: { minX: 4.1, maxX: 6, minZ: -5, maxZ: -3.8 },
-        hitMessage: 'Tinamaan ka ng nahulog na debris!',
+        hitMessage: 'You were hit by falling debris!',
         afterZone: { minX: 4.1, maxX: 6, minZ: -5, maxZ: -3.8 },
-        zoneMessage: 'May debris dito! Gumamit ng ibang daan.',
-        zoneSummary: 'Dumaan sa debris sa pasilyo.'
+        zoneMessage: 'Debris here! Use another way.',
+        zoneSummary: 'Walked through debris in the hallway.'
       }
     ],
 
@@ -369,17 +370,17 @@
       resultDelay: 2.5,       // segundo bago lumabas ang result pagdating sa Safe Zone
       // Mga pagkakamaling galing sa report ng player-actions
       messages: {
-        noDrop: 'Hindi nag-DROP habang lumilindol.',
-        noCover: 'Hindi nagtago sa ilalim ng matibay na mesa.',
-        notHeld: 'Hindi kumapit hanggang matapos ang lindol.',
-        stoodUp: 'Tumayo habang lumilindol pa.',
-        notReached: 'Hindi nakarating sa Safe Zone sa takdang oras.'
+        noDrop: 'Did not DROP during the earthquake.',
+        noCover: 'Did not take cover under a sturdy table.',
+        notHeld: 'Did not hold on until the shaking stopped.',
+        stoodUp: 'Stood up while it was still shaking.',
+        notReached: 'Did not reach the Safe Zone in time.'
       },
       // Feedback ayon sa porsyento ng score (unang tugma mula sa itaas)
       feedback: [
-        { minPercent: 90, message: 'Mahusay! Handa ka sa lindol.' },
-        { minPercent: 60, message: 'Magaling, pero may dapat pang ayusin.' },
-        { minPercent: 0, message: 'Subukan ulit. Balikan ang Drop, Cover, Hold On.' }
+        { minPercent: 90, message: 'Excellent! You are ready for an earthquake.' },
+        { minPercent: 60, message: 'Good job, but some things need work.' },
+        { minPercent: 0, message: 'Try again. Review Drop, Cover, Hold On.' }
       ]
     },
 
@@ -389,7 +390,7 @@
     safeZone: {
       area: 'quadrangle',
       minX: -3, maxX: 3, minZ: -13, maxZ: -7,
-      message: 'Nakarating ka sa ligtas na lugar!',
+      message: 'You reached the safe area!',
       sound: 'safeZone',
       mistakeDuringQuake: true
     },
@@ -400,30 +401,30 @@
     //   "Drop, Cover, Hold On" o "Duck, Cover, and Hold" ang tamang tawag.
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
-        message: 'LUMILINDOL! Mag-DROP, COVER, at HOLD ON!' },
+        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 4 }, type: 'hint', onlyIf: 'notDropped',
-        message: 'Pindutin ang X para mag-DROP.' },
+        message: 'Press X to DROP.' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
-        message: 'Magtago sa ilalim ng matibay na mesa.' },
+        message: 'Take cover under a sturdy table.' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
-        message: 'Lumayo sa bintana at salamin!' },
+        message: 'Stay away from windows and glass!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
-        message: 'Takpan ang ulo at leeg!' },
+        message: 'Cover your head and neck!' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
-        message: 'Kumapit sa mesa! (Hawakan ang O)' },
+        message: 'Hold on to the table! (Hold O)' },
 
       // TODO: i-verify kung ano ang tamang gawin pagkatapos ng lindol (hal. hintayin
       // ang guro, mag-ingat sa aftershock) bago lumabas papunta sa quadrangle.
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'Tapos na ang lindol. Pumunta sa quadrangle.' },
+        message: 'The shaking stopped. Go to the quadrangle.' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
-        message: 'Iwasan ang bubog at natumbang gamit.' }
+        message: 'Avoid broken glass and fallen objects.' }
     ]
   };
 })();

@@ -25,7 +25,7 @@ AFRAME.registerComponent('location-loader', {
 
     this.config = LOCATIONS[this.data.name];
     if (!this.config) {
-      console.error('[location-loader] Walang lugar na "' + this.data.name + '" sa LOCATIONS.');
+      console.error('[location-loader] No location "' + this.data.name + '" in LOCATIONS.');
       return;
     }
     this.loadArea(this.config.startArea);
@@ -39,7 +39,7 @@ AFRAME.registerComponent('location-loader', {
   loadArea: function (areaName, spawn) {
     var area = this.config.areas[areaName];
     if (!area) {
-      console.error('[location-loader] Walang area na "' + areaName + '".');
+      console.error('[location-loader] No area "' + areaName + '".');
       return;
     }
 
@@ -57,7 +57,7 @@ AFRAME.registerComponent('location-loader', {
     this.currentArea = areaName;
     this.placePlayer(spawn || area.playerStart);
 
-    console.log('[location-loader] Na-load: ' + this.config.name + ' / ' + areaName +
+    console.log('[location-loader] Loaded: ' + this.config.name + ' / ' + areaName +
       ' | objects: ' + area.objects.length +
       ' | colliders: ' + this.colliders.length);
     this.el.sceneEl.emit('area-loaded', { area: areaName });
@@ -131,7 +131,7 @@ AFRAME.registerComponent('location-loader', {
     var halfW, halfD;
 
     if (obj.rotation) {
-      console.warn('[location-loader] Hindi suportado ang rotation sa solid na object:', obj.id);
+      console.warn('[location-loader] Rotation is not supported on solid objects:', obj.id);
     }
     if (obj.shape === 'cylinder') {
       halfW = obj.radius;

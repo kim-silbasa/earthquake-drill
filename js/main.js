@@ -72,7 +72,7 @@
   }
 
   function startLocation(locationName) {
-    console.log('[main] Simula ng laro: ' + locationName);
+    console.log('[main] Starting game: ' + locationName);
     removeLocation();
     resetPlayer(locationName);
     menuFloorEl.setAttribute('visible', false);
@@ -100,7 +100,7 @@
     // Nakatago ang debug panel sa menu para hindi matakpan ang menu.
     // (May sariling "Controller:" na linya ang Start screen.)
     debugPanelEl.setAttribute('visible', false);
-    quakeStatusEl.setAttribute('value', 'Nasa menu.');
+    quakeStatusEl.setAttribute('value', 'In menu.');
 
     var menu = menuEl.components.menu;
     if (screen === 'start') {
@@ -146,8 +146,8 @@
   rigEl.addEventListener('gamepad-changed', function (event) {
     var id = event.detail.id;
     statusEl.setAttribute('value', id ?
-      'Ginagamit: ' + shortName(id) :
-      'Walang controller. Pindutin ang kahit anong button.');
+      'Using: ' + shortName(id) :
+      'No controller. Press any button.');
   });
 
   // Mga action (console lang)
@@ -156,20 +156,20 @@
   }
   rigEl.addEventListener('action-drop', function () { logAction('DROP'); });
   rigEl.addEventListener('action-hold-start', function () { logAction('HOLD'); });
-  rigEl.addEventListener('action-hold-end', function () { logAction('BITAW'); });
+  rigEl.addEventListener('action-hold-end', function () { logAction('RELEASE'); });
   rigEl.addEventListener('action-start', function () { logAction('START'); });
 
-  // Kalagayan ng player (Nakatayo, Naka-DROP, Nasa ilalim ng mesa, HOLD)
+  // Kalagayan ng player (Standing, Dropped, Under the table, HOLD)
   rigEl.addEventListener('player-state', function (event) {
-    actionStatusEl.setAttribute('value', 'Kalagayan: ' + event.detail.state);
+    actionStatusEl.setAttribute('value', 'State: ' + event.detail.state);
   });
 
   // Yugto ng lindol
   var QUAKE_TEXT = {
-    waiting: 'Naghihintay...',
-    calm: 'Normal na eksena...',
-    shaking: 'LUMILINDOL!',
-    after: 'Tapos na ang lindol.'
+    waiting: 'Waiting...',
+    calm: 'Normal scene...',
+    shaking: 'EARTHQUAKE!',
+    after: 'Earthquake is over.'
   };
   sceneEl.addEventListener('quake-phase', function (event) {
     quakeStatusEl.setAttribute('value', QUAKE_TEXT[event.detail.phase] || event.detail.phase);
@@ -177,12 +177,12 @@
 
   // Mga pagkakamali at pagtatapos
   sceneEl.addEventListener('mistake', function (event) {
-    console.log('[main] PAGKAKAMALI: ' + event.detail.id + ' | ' + event.detail.message);
+    console.log('[main] MISTAKE: ' + event.detail.id + ' | ' + event.detail.message);
   });
   sceneEl.addEventListener('safe-zone-reached', function (event) {
-    console.log('[main] TAPOS: nakarating sa Safe Zone, ' + event.detail.quakeEndToSafe +
-      ' s pagkatapos ng lindol');
-    quakeStatusEl.setAttribute('value', 'Nakarating sa Safe Zone!');
+    console.log('[main] DONE: reached the Safe Zone, ' + event.detail.quakeEndToSafe +
+      ' s after the earthquake');
+    quakeStatusEl.setAttribute('value', 'Reached the Safe Zone!');
   });
   sceneEl.addEventListener('scenario-ended', function () {
     // Itago ang debug panel para malinis ang result screen
@@ -192,12 +192,12 @@
   // Mula sa browser (dagdag na impormasyon sa console)
   window.addEventListener('gamepadconnected', function (event) {
     var pad = event.gamepad;
-    console.log('[main] Nakakonekta: #' + pad.index + ' "' + pad.id + '"' +
+    console.log('[main] Connected: #' + pad.index + ' "' + pad.id + '"' +
       ', mapping: "' + pad.mapping + '"' +
       ', buttons: ' + pad.buttons.length +
       ', axes: ' + pad.axes.length);
   });
   window.addEventListener('gamepaddisconnected', function (event) {
-    console.log('[main] Natanggal: #' + event.gamepad.index + ' "' + event.gamepad.id + '"');
+    console.log('[main] Disconnected: #' + event.gamepad.index + ' "' + event.gamepad.id + '"');
   });
 })();

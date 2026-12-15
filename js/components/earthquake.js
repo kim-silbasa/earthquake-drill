@@ -34,7 +34,7 @@ AFRAME.registerComponent('earthquake', {
     this.phaseStart = 0;    // kailan nagsimula ang yugto (ms)
 
     if (!this.settings) {
-      console.error('[earthquake] Walang "earthquake" sa config ng ' + locationName);
+      console.error('[earthquake] No "earthquake" in the config of ' + locationName);
       return;
     }
 
@@ -69,7 +69,7 @@ AFRAME.registerComponent('earthquake', {
 
     this.phase = phase;
     this.phaseStart = this.time;
-    console.log('[earthquake] Yugto: ' + phase);
+    console.log('[earthquake] Phase: ' + phase);
 
     if (phase === 'calm') {
       GameAudio.play(sounds.calm);

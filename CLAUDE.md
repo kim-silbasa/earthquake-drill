@@ -11,9 +11,9 @@ Ang mga gumagawa ay mga **first-time sa VR at game development**. Ipaliwanag ang
 ## Wika
 
 - Makipag-usap sa amin sa Tagalog/Taglish.
-- Code, variable names, at file names ay **English**.
-- Comments sa code ay simpleng Tagalog o English.
-- Lahat ng text na makikita ng player ay **Tagalog**.
+- Code, variable names, file names, strings, at console logs ay **English**.
+- Comments (notes) sa code ay simpleng Tagalog o English.
+- Lahat ng text na makikita ng player ay **English**. Ang mga karatula sa 3D na mundo ay puwedeng bilingual (English / Tagalog).
 
 ## Tech Stack
 
@@ -80,7 +80,7 @@ earthquake-drill/
 ## Warning System
 
 - Gumawa ng iisang reusable na **Warning component** na ginagamit ng lahat ng lugar.
-- Ang mga warning ay nasa config ng bawat lugar: `trigger` (oras, lapit sa hazard, o yugto ng lindol), `message` (Tagalog), `type` (`hint` o `danger`), `audio` (opsyonal).
+- Ang mga warning ay nasa config ng bawat lugar: `trigger` (oras, lapit sa hazard, o yugto ng lindol), `message` (English), `type` (`hint` o `danger`), `audio` (opsyonal).
 - Text ay malaki, maikli (1 hanggang 2 linya), 1.5 hanggang 2 metro ang layo sa player, bahagyang nasa ibaba ng gitna ng view, at nawawala pagkatapos ng 3 hanggang 4 segundo.
 - Pula o orange para sa panganib, asul o berde para sa hint.
 - May **Training mode** (may hints) at **Test mode** (kakaunti o walang hints).
@@ -89,7 +89,7 @@ earthquake-drill/
 
 - Bawat lugar ay may Safe Zone sa config (posisyon, laki, mensahe).
 - Kapag pumasok ang player sa Safe Zone at tapos na ang lindol, titigil ang timer at ipapakita ang result screen.
-- May malinaw na visual marker at karatula sa Tagalog ("LIGTAS NA LUGAR / EVACUATION AREA").
+- May malinaw na visual marker at bilingual na karatula ("EVACUATION AREA / LIGTAS NA LUGAR").
 - Ang pagpasok sa Safe Zone habang lumilindol pa ay pagkakamali, maliban kung open area ang lugar at ligtas ito ayon sa PHIVOLCS/NDRRMC.
 
 ## Kaligtasan ng Nilalaman (Mahalaga)

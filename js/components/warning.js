@@ -137,7 +137,7 @@ AFRAME.registerComponent('warning', {
       if (this.conditionOk(w.onlyIf)) {
         this.queue.push(w);
       } else {
-        console.log('[warning] Nilaktawan (' + w.onlyIf + '): ' + w.message);
+        console.log('[warning] Skipped (' + w.onlyIf + '): ' + w.message);
       }
     }
   },
@@ -149,7 +149,7 @@ AFRAME.registerComponent('warning', {
     if (trigger.type === 'time') {
       return this.startTime !== null && this.secondsSince(this.startTime) >= trigger.seconds;
     }
-    console.warn('[warning] Hindi kilalang trigger type: ' + trigger.type);
+    console.warn('[warning] Unknown trigger type: ' + trigger.type);
     return true;    // para ma-mark na "fired" at hindi na ulit-ulitin ang babala
   },
 
@@ -163,7 +163,7 @@ AFRAME.registerComponent('warning', {
     if (onlyIf === 'notCovered') { return !actions.coverZone; }
     if (onlyIf === 'notHolding') { return !actions.isHoldingOn; }
     if (onlyIf === 'coveredNotHolding') { return !!actions.coverZone && !actions.isHoldingOn; }
-    console.warn('[warning] Hindi kilalang onlyIf: ' + onlyIf);
+    console.warn('[warning] Unknown onlyIf: ' + onlyIf);
     return true;
   },
 

@@ -55,7 +55,7 @@ AFRAME.registerComponent('npc', {
       return;
     }
     if (this.config.modes && this.config.modes.indexOf(GAME_CONFIG.session.mode) === -1) {
-      console.log('[npc] Walang NPC sa mode na "' + GAME_CONFIG.session.mode + '".');
+      console.log('[npc] No NPCs in mode "' + GAME_CONFIG.session.mode + '".');
       this.config = null;
       return;
     }
@@ -231,7 +231,7 @@ AFRAME.registerComponent('npc', {
       person.z += dz / distance * step;
       return false;
     }
-    console.warn('[npc] Hindi kilalang utos:', command);
+    console.warn('[npc] Unknown command:', command);
     return true;
   }
 });

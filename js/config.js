@@ -86,9 +86,9 @@ var GAME_CONFIG = {
   menu: {
     locations: [
       { id: 'classroom', label: 'Classroom', enabled: true },
-      { id: 'outside', label: 'Labas ng building', enabled: false },
+      { id: 'outside', label: 'Outside (street)', enabled: false },
       { id: 'mall', label: 'Mall', enabled: false },
-      { id: 'house', label: 'Bahay', enabled: false }
+      { id: 'house', label: 'House', enabled: false }
     ]
   },
 
