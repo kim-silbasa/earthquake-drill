@@ -55,10 +55,11 @@ AFRAME.registerComponent('menu', {
     this.el.sceneEl.removeEventListener('gamepad-changed', this.onGamepadChanged);
   },
 
-  makeText: function (y, width, wrapCount, color) {
+  // baseline 'top' = nagsisimula ang text sa y at bumababa (para sa mahahabang text)
+  makeText: function (y, width, wrapCount, color, baseline) {
     var el = document.createElement('a-text');
     el.setAttribute('align', 'center');
-    el.setAttribute('baseline', 'center');
+    el.setAttribute('baseline', baseline || 'center');
     el.setAttribute('color', color);
     el.setAttribute('width', width);
     el.setAttribute('wrap-count', wrapCount);
@@ -71,22 +72,34 @@ AFRAME.registerComponent('menu', {
   buildDisplay: function () {
     this.panelEl = document.createElement('a-plane');
     this.panelEl.setAttribute('width', 1.6);
-    this.panelEl.setAttribute('height', 1.3);
+    this.panelEl.setAttribute('height', 1.5);
     // Buo (hindi transparent) ang panel para laging nauuna itong i-render bago ang text
     this.panelEl.setAttribute('material', { color: '#0D47A1', opacity: 1, shader: 'flat' });
     this.el.appendChild(this.panelEl);
 
-    this.titleEl = this.makeText(0.5, 1.5, 22, '#FFFFFF');
-    this.bodyEl = this.makeText(0.12, 1.45, 34, '#E3F2FD');
-    // Isang linya bawat lugar (4 na scene)
+    // Mula itaas pababa (ang panel ay mula y 0.75 hanggang -0.75):
+    //   title (isang linya) -> guhit -> body o mga option -> note -> footer
+    this.titleEl = this.makeText(0.62, 1.5, 28, '#FFFFFF');
+
+    // Manipis na guhit sa ilalim ng title
+    this.dividerEl = document.createElement('a-plane');
+    this.dividerEl.setAttribute('width', 1.3);
+    this.dividerEl.setAttribute('height', 0.008);
+    this.dividerEl.setAttribute('material', { color: '#64B5F6', shader: 'flat' });
+    this.dividerEl.setAttribute('position', { x: 0, y: 0.53, z: 0.005 });
+    this.panelEl.appendChild(this.dividerEl);
+
+    // Body: nagsisimula sa ilalim ng guhit at bumababa (hindi na tatakpan ng title)
+    this.bodyEl = this.makeText(0.46, 1.4, 36, '#E3F2FD', 'top');
+    // Isang linya bawat lugar (4 na scene), maluwag ang pagitan
     this.optionEls = [
-      this.makeText(0.24, 1.45, 28, '#FFFFFF'),
-      this.makeText(0.1, 1.45, 28, '#FFFFFF'),
-      this.makeText(-0.04, 1.45, 28, '#FFFFFF'),
-      this.makeText(-0.18, 1.45, 28, '#FFFFFF')
+      this.makeText(0.36, 1.45, 28, '#FFFFFF'),
+      this.makeText(0.2, 1.45, 28, '#FFFFFF'),
+      this.makeText(0.04, 1.45, 28, '#FFFFFF'),
+      this.makeText(-0.12, 1.45, 28, '#FFFFFF')
     ];
-    this.noteEl = this.makeText(-0.36, 1.45, 34, '#FFCC80');
-    this.footerEl = this.makeText(-0.53, 1.4, 36, '#BBDEFB');
+    this.noteEl = this.makeText(-0.45, 1.45, 34, '#FFCC80');
+    this.footerEl = this.makeText(-0.63, 1.4, 36, '#BBDEFB');
 
     this.el.setAttribute('visible', false);
   },
@@ -322,6 +335,7 @@ AFRAME.registerComponent('menu', {
       return false;
     }
     var texts = [this.titleEl, this.bodyEl, this.noteEl, this.footerEl].concat(this.optionEls);
+    var dividerMesh = this.dividerEl.getObject3D('mesh');
     var i;
     // Hintayin muna na handa ang lahat ng text bago baguhin ang kahit ano,
     // para hindi mauna ang panel at matakpan ang text
@@ -333,6 +347,10 @@ AFRAME.registerComponent('menu', {
 
     panelMesh.material.depthTest = false;
     panelMesh.renderOrder = 1600;
+    if (dividerMesh) {
+      dividerMesh.material.depthTest = false;
+      dividerMesh.renderOrder = 1601;
+    }
     for (i = 0; i < texts.length; i++) {
       texts[i].object3D.traverse(function (node) {
         if (node.material) {
