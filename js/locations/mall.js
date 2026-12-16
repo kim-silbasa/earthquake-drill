@@ -273,9 +273,30 @@
         calm: 'mallAmbience',
         start: 'alarm',
         loop: 'rumble'
-      }
+      },
       // TODO: i-verify kung anong hudyat (alarm o announcement) ang ginagamit ng mall.
+
+      // Aftershock habang papalabas (tingnan ang earthquake.js at aftershock-check.js).
+      // Tamang gawin: DROP, COVER, and HOLD ON ulit hanggang makalabas.
+      // Batayan: NDRRMC chief Pama (ulat); PHIVOLCS (GMA News). TODO: i-verify sa opisyal na dokumento.
+      aftershock: {
+        enabled: true,
+        at: 7,               // segundo pagkatapos ng lindol (mga kalagitnaan ng lakad papunta sa pinto)
+        rampUp: 1,
+        peakDuration: 4,
+        rampDown: 1,
+        intensity: 0.5,
+        dropWithin: 3,
+        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!'
+      }
     },
+
+    // Kumukurap na ilaw habang lumilindol (tingnan ang js/components/flicker.js).
+    // Ang light-2 (sa pasilyo) ay mamamatay sa 10 s at hindi na sisindi.
+    flicker: [
+      { ids: ['light-2'], phase: 'shaking', until: 10, offColor: '#5A5A5A', endColor: '#5A5A5A' },
+      { ids: ['light-1', 'light-3', 'light-4'], phase: 'shaking', offColor: '#5A5A5A' }
+    ],
 
     // Mga mesa sa food court (Cover). Parehong sukat ng zone sa Classroom.
     coverZones: [
@@ -368,7 +389,10 @@
         summary: 'Tried to go up the escalator.' }
     ],
 
-    // Scoring: pareho muna sa Classroom (aayusin sa MA3).
+    // Scoring (PLAN.md Section 12): parehong criteria at puntos ng Classroom, dahil pareho ang
+    // tamang aksyon sa loob ng gusali (Duck, Cover, and Hold, tapos lumikas).
+    // Dagdag na bawas: hazard (5) at lapit sa salamin o estante (5). Ang elevator at escalator
+    // ay "rule", kaya nawawala ang puntos ng safeEvacuation.
     scoring: {
       criteria: [
         { type: 'drop', points: 20, message: 'Did not DROP during the earthquake.' },
@@ -391,7 +415,10 @@
           message: 'Tip: Stay away from glass and tall shelves.' },
         { mistakes: ['falling-sign-hit', 'exit-debris-hit', 'exit-debris-zone'],
           message: 'Tip: Avoid hanging signs and fallen debris.' },
-        { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go outside.' }
+        { mistakes: ['aftershock-no-drop'],
+          message: 'Tip: DROP, COVER, and HOLD ON in aftershocks too.' },
+        { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go outside.' },
+        { criteria: 'reactionSpeed', message: 'Tip: DROP right away when the shaking starts.' }
       ],
       perfectTip: 'Tip: Try Test mode next (no hints).',
       hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
@@ -424,7 +451,11 @@
       }
     },
 
-    // Mga warning (basic muna; dadagdagan sa MA2 at MA3). Hanggang 44 na character.
+    // Mga warning at hint (tingnan ang js/components/warning.js). Hanggang 44 na character.
+    // modes: ['training'] = hint na hindi lalabas sa Test mode. Ang walang modes ay lalabas
+    //   sa lahat ng mode (ang unang alert at ang "pumunta na sa Safe Zone").
+    // Ang aftershock ay may sariling warning (sa earthquake.aftershock.message, 7 s pagkatapos).
+    // TODO: i-verify ang bawat mensahe sa PHIVOLCS/NDRRMC.
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
         message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
@@ -435,11 +466,25 @@
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
         modes: ['training'], message: 'Take cover under a sturdy table.' },
 
+      // Bago mabasag ang 2nd na salamin (12 s) at matumba ang estante (16 s)
+      { trigger: { type: 'phase', phase: 'shaking', delay: 10 }, type: 'danger',
+        modes: ['training'], message: 'Stay away from glass and tall shelves!' },
+
+      { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
+        modes: ['training'], message: 'Cover your head and neck!' },
+
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
         modes: ['training'], message: 'Hold on to the table! (Hold O)' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Go to the parking lot.' }
+        message: 'The shaking stopped. Go to the parking lot.' },
+
+      { trigger: { type: 'phase', phase: 'after', delay: 4.5 }, type: 'hint',
+        modes: ['training'], message: 'Do not use the elevator.' },
+
+      // Pagkatapos ng aftershock (7 hanggang 13 s)
+      { trigger: { type: 'phase', phase: 'after', delay: 14 }, type: 'hint',
+        modes: ['training'], message: 'Avoid broken glass and fallen objects.' }
     ]
   };
 })();

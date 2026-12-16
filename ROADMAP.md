@@ -533,7 +533,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 
 - [x] **MA1: Layout ng mall at parking lot, at bukas na sa Location Select**
 - [x] **MA2: Mga hazard at danger zones** (salamin, estante, nakabitin na karatula, debris sa pinto sa silangan, elevator, escalator paakyat)
-- [ ] **MA3: Scoring, warnings, tips, aftershock, at flicker ng ilaw**
+- [x] **MA3: Scoring, warnings, tips, aftershock, at flicker ng ilaw**
 - [ ] **MA4: NPC na mamimili (Training), at arrow papunta sa ligtas na exit**
 
 ### MA1: Layout
@@ -562,6 +562,17 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - **Bagong code:** `danger-zones.js`: puwede nang listahan ang `phase` (hal. `['shaking', 'after']`) at may opsyonal na `kind`. Pareho pa rin ang Outside.
 - **Tips:** elevator, escalator, salamin at estante, karatula at debris.
 - **Test na nagawa:** layout at hazard check (mga object ID, ligtas na ruta na hindi dumadaan sa anumang zone, maaabot ang elevator at escalator zone, bukas pa rin ang pasilyo), at mock test ng `danger-zones`. Pasado lahat, at pareho pa rin ang score ng Classroom.
+
+### MA3: Scoring, warnings, tips, aftershock, at flicker
+
+- **Scoring:** parehong criteria at puntos ng Classroom (Drop 20, Cover 30, Hold 20, Safe Evacuation 20, Reaction 10), dahil pareho ang tamang aksyon sa loob ng gusali. Bawas 5 sa bawat hazard at danger zone. Ang elevator, escalator, paglabas habang lumilindol, at aftershock ay "rule", kaya nawawala ang 20 ng Safe Evacuation.
+- **Halimbawang score:** perpekto 100, lapit sa salamin 95, elevator 80, escalator 80, debris sa pinto 75, walang DROP sa aftershock 80.
+- **Warnings:** 9 sa Training at 2 sa Test (ang unang alert at "Go to the parking lot").
+  - Bagong hint: "Stay away from glass and tall shelves!" (10 s) at "Do not use the elevator." (pagkatapos ng lindol).
+- **Aftershock:** 7 s pagkatapos ng lindol (habang naglalakad papunta sa pinto), kalahati ang lakas, 3 s para mag-DROP. Kaparehong engine ng Classroom.
+- **Flicker:** 4 na ilaw. Ang ilaw sa pasilyo ay mamamatay sa 10 s. Patay ito kapag naka-Comfort mode.
+- **Tips:** 11, mula sa pinakamahalaga (DROP, Cover, Hold) hanggang sa bilis ng DROP.
+- **Test na nagawa:** config check (aftershock, flicker IDs, bilang ng warning bawat mode, tip IDs) at 8 na score scenario. Pasado lahat.
 
 ### Listahan ng i-verify (Mall)
 
