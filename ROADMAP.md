@@ -532,7 +532,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 # Mall (stretch goal, inaprubahan ng team 2026-12-16)
 
 - [x] **MA1: Layout ng mall at parking lot, at bukas na sa Location Select**
-- [ ] **MA2: Mga hazard at danger zones** (salamin, estante, nakabitin na karatula, debris sa pinto sa silangan, elevator, escalator paakyat)
+- [x] **MA2: Mga hazard at danger zones** (salamin, estante, nakabitin na karatula, debris sa pinto sa silangan, elevator, escalator paakyat)
 - [ ] **MA3: Scoring, warnings, tips, aftershock, at flicker ng ilaw**
 - [ ] **MA4: NPC na mamimili (Training), at arrow papunta sa ligtas na exit**
 
@@ -546,6 +546,22 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
   - Pansamantalang scoring, warnings, at tips na gaya ng sa Classroom (aayusin sa MA3).
 - **Bagong code:** `area-exits.js` may opsyonal na `quakeMistake` kada exit. Sa Mall, "Do not go outside while it is shaking!" ang mensahe, hindi "stairs".
 - **Test na nagawa:** layout check (unique IDs, malayang simula at spawn, cover zones na tugma sa mesa, mga ruta papunta sa 2 exit at sa Safe Zone, layo ng Safe Zone sa poste at sasakyan). Pasado lahat.
+
+### MA2: Mga hazard at danger zones
+
+- **Mga hazard** (segundo mula simula ng lindol):
+  - 8 s: nababasag na salamin ng tindahan ng sapatos. May bubog sa sahig pagkatapos.
+  - 12 s: nababasag na salamin ng tindahan ng damit. May bubog sa sahig.
+  - 16 s: natutumbang estante sa grocery, pasulong papunta sa pasilyo. Nagiging harang ito, pero bukas pa rin ang 3.85 m ng pasilyo.
+  - 20 s: nahuhulog na nakabitin na karatula ("SALE!").
+  - 22 s: debris sa pinto sa silangan. Delikado ang rutang iyon pagkatapos.
+- **Danger zones** (habang lumilindol, simula sa 2 s): malapit sa salamin (2 tindahan) at sa estante. Bawas 5 bawat isa (`dangerPenalty`).
+- **Patakaran** (habang AT pagkatapos ng lindol, `kind: 'rule'`, kaya nawawala ang puntos ng Safe Evacuation):
+  - lumapit sa elevator: "Do not use the elevator!"
+  - umakyat sa escalator: "Do not go up! Go out on the ground floor."
+- **Bagong code:** `danger-zones.js`: puwede nang listahan ang `phase` (hal. `['shaking', 'after']`) at may opsyonal na `kind`. Pareho pa rin ang Outside.
+- **Tips:** elevator, escalator, salamin at estante, karatula at debris.
+- **Test na nagawa:** layout at hazard check (mga object ID, ligtas na ruta na hindi dumadaan sa anumang zone, maaabot ang elevator at escalator zone, bukas pa rin ang pasilyo), at mock test ng `danger-zones`. Pasado lahat, at pareho pa rin ang score ng Classroom.
 
 ### Listahan ng i-verify (Mall)
 

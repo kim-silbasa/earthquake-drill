@@ -83,15 +83,16 @@
   add({ id: 'clothes-rack-1', position: [-8.5, 0.8, -6.8], size: [1.6, 1.6, 0.5], color: '#7986CB', shakes: true });
   add({ id: 'clothes-rack-2', position: [-5.5, 0.8, -6.8], size: [1.6, 1.6, 0.5], color: '#F06292', shakes: true });
 
-  // Grocery: bukas ang harap, may 3 matataas na estante (2.2m). Matutumba ang isa (MA2).
+  // Grocery: bukas ang harap, may 2 mahabang matataas na estante (2.2m), nakahanay sa x.
+  // Ang nasa harap (shelf-2) ay matutumba pasulong papunta sa pasilyo (hazard).
   add({ id: 'sign-grocery', shape: 'text', text: 'GROCERY', position: [-1, 3.2, -4.94],
         width: 3, wrapCount: 16, color: '#FFFFFF' });
-  var shelfX = [-3, -1, 1];
-  for (i = 0; i < shelfX.length; i++) {
-    add({ id: 'shelf-' + (i + 1), position: [shelfX[i], 1.1, -6.5], size: [0.5, 2.2, 2.6], color: '#A1887F',
+  var shelfZ = [-7.4, -5.9];
+  for (i = 0; i < shelfZ.length; i++) {
+    add({ id: 'shelf-' + (i + 1), position: [-1, 1.1, shelfZ[i]], size: [4.6, 2.2, 0.5], color: '#A1887F',
           solid: true, shakes: true, shakeAmount: 0.025, shakePhase: 100 + i });
     // Mga paninda (makukulay na kahon sa estante)
-    add({ id: 'shelf-' + (i + 1) + '-goods', position: [shelfX[i], 1.5, -6.5], size: [0.56, 0.3, 2.4],
+    add({ id: 'shelf-' + (i + 1) + '-goods', position: [-1, 1.5, shelfZ[i]], size: [4.4, 0.3, 0.56],
           color: i === 1 ? '#FFB74D' : '#81C784', shakes: true, shakeAmount: 0.025, shakePhase: 100 + i });
   }
 
@@ -155,6 +156,19 @@
   add({ id: 'elevator-door-line', position: [9.93, 1.15, 4.75], size: [0.02, 2.3, 0.03], color: '#455A64' });
   add({ id: 'elevator-text', shape: 'text', text: 'ELEVATOR\nELEBEYTOR', position: [9.94, 2.9, 4.75],
         rotation: [0, -90, 0], width: 1.8, wrapCount: 11, color: '#263238' });
+
+  // ---------- Mga nakatagong hazard (lalabas habang lumilindol) ----------
+  // Bubog sa sahig sa harap ng 2 tindahan na may salamin
+  add({ id: 'clothes-glass-floor', position: [-7, 0.01, -4.4], size: [6, 0.02, 1.2], color: '#E1F5FE',
+        shader: 'flat', hidden: true });
+  add({ id: 'shoes-glass-floor', position: [6, 0.01, -4.4], size: [8, 0.02, 1.2], color: '#E1F5FE',
+        shader: 'flat', hidden: true });
+  // Mga panindang nahulog mula sa natumbang estante
+  add({ id: 'spilled-goods-1', position: [-2.2, 0.12, -3.6], size: [0.5, 0.24, 0.4], color: '#FFB74D', hidden: true });
+  add({ id: 'spilled-goods-2', position: [0.4, 0.1, -3.5], size: [0.4, 0.2, 0.35], color: '#81C784', hidden: true });
+  // Debris sa pinto sa silangan
+  add({ id: 'east-debris-1', position: [9.2, 0.15, -3.5], size: [0.8, 0.3, 0.6], color: '#9E9E9E', hidden: true });
+  add({ id: 'east-debris-2', position: [9.5, 0.1, -2.5], size: [0.6, 0.2, 0.5], color: '#BDBDBD', hidden: true });
 
   // ---------- Ilaw sa kisame (kukurap sa MA3) ----------
   var lights = [[-5.25, 4], [-5.25, -2.5], [3.5, -2.5], [6.5, 3]];
@@ -271,6 +285,89 @@
       { id: 'table-4', area: 'mall', safe: true, minX: -4.2, maxX: -2.8, minZ: 5.1, maxZ: 5.9 }
     ],
 
+    // Mga hazard habang lumilindol (parehong format ng classroom.js; tingnan ang hazard.js).
+    // at = segundo mula simula ng lindol. Lindol: 0-3s ramp up, 3-23s peak, 23-28s ramp down.
+    // Batayan: lumayo sa salamin, estante, at mabibigat na bagay (OCD); salamin sa mall drill (MMDA).
+    // TODO: i-verify sa PHIVOLCS/NDRRMC kung makatotohanan ang mga hazard na ito.
+    hazards: [
+      {
+        // Nababasag na salamin ng tindahan ng sapatos (katabi ng pinto sa silangan)
+        id: 'shoes-glass', area: 'mall', at: 8, sound: 'glassBreak',
+        hide: ['glass-shoes-1', 'glass-shoes-2'],
+        show: ['shoes-glass-floor'],
+        hitZone: { minX: 2, maxX: 10, minZ: -5, maxZ: -3.8 },
+        hitMessage: 'You were hit by glass from the store!',
+        afterZone: { minX: 2, maxX: 10, minZ: -5, maxZ: -3.8 },
+        zoneMessage: 'Broken glass! Stay away from the stores.',
+        zoneSummary: 'Walked over broken glass by a store.'
+      },
+      {
+        // Nababasag na salamin ng tindahan ng damit
+        id: 'clothes-glass', area: 'mall', at: 12, sound: 'glassBreak',
+        hide: ['glass-clothes-1', 'glass-clothes-2'],
+        show: ['clothes-glass-floor'],
+        hitZone: { minX: -10, maxX: -4, minZ: -5, maxZ: -3.8 },
+        hitMessage: 'You were hit by glass from the store!',
+        afterZone: { minX: -10, maxX: -4, minZ: -5, maxZ: -3.8 },
+        zoneMessage: 'Broken glass! Stay away from the stores.',
+        zoneSummary: 'Walked over broken glass by a store.'
+      },
+      {
+        // Natutumbang estante sa grocery, pasulong papunta sa pasilyo
+        id: 'falling-shelf', area: 'mall', at: 16, sound: 'crash',
+        fall: { object: 'shelf-2', position: [-1, 0.25, -4.95], rotation: [90, 0, 0], duration: 0.8 },
+        hide: ['shelf-2-goods'],
+        show: ['spilled-goods-1', 'spilled-goods-2'],
+        collider: { id: 'shelf-2', minX: -3.3, maxX: 1.3, minZ: -6.05, maxZ: -3.85 },
+        hitZone: { minX: -3.4, maxX: 1.4, minZ: -6.1, maxZ: -3.7 },
+        hitMessage: 'The falling shelf hit you!'
+      },
+      {
+        // Nahuhulog na nakabitin na karatula sa pasilyo
+        id: 'falling-sign', area: 'mall', at: 20, sound: 'crash',
+        fall: { object: 'hanging-sign', position: [0, 0.05, -2.5], rotation: [90, 0, 0], duration: 0.6 },
+        hide: ['hanging-sign-text'],
+        hitZone: { minX: -1.5, maxX: 1.5, minZ: -3, maxZ: -2 },
+        hitMessage: 'A falling sign hit you!'
+      },
+      {
+        // Debris sa pinto sa silangan (ang delikadong ruta)
+        id: 'exit-debris', area: 'mall', at: 22, sound: 'crash',
+        show: ['east-debris-1', 'east-debris-2'],
+        hitZone: { minX: 8.5, maxX: 10, minZ: -4, maxZ: -2 },
+        hitMessage: 'You were hit by falling debris!',
+        afterZone: { minX: 8.5, maxX: 10, minZ: -4, maxZ: -2 },
+        zoneMessage: 'Debris here! Use another exit.',
+        zoneSummary: 'Walked through debris at the exit.'
+      }
+    ],
+
+    // Mga lugar na bawal lapitan (tingnan ang js/components/danger-zones.js).
+    // TODO: i-verify sa PHIVOLCS/NDRRMC kung gaano kalayo dapat sa salamin at estante.
+    dangerZones: [
+      // Habang lumilindol: malapit sa salamin at estante (OCD; MMDA mall drill)
+      { id: 'near-glass-clothes', area: 'mall', after: 2, minX: -10, maxX: -4, minZ: -5, maxZ: -3.5,
+        message: 'Stay away from glass!',
+        summary: 'Went near store glass during the earthquake.' },
+      { id: 'near-glass-shoes', area: 'mall', after: 2, minX: 2, maxX: 10, minZ: -5, maxZ: -3.5,
+        message: 'Stay away from glass!',
+        summary: 'Went near store glass during the earthquake.' },
+      { id: 'near-shelves', area: 'mall', after: 2, minX: -4, maxX: 2, minZ: -8, maxZ: -3.5,
+        message: 'Stay away from tall shelves!',
+        summary: 'Went near tall shelves during the earthquake.' },
+      // Habang AT pagkatapos ng lindol: bawal ang elevator (PHIVOLCS ayon sa ulat; UNICEF PH)
+      { id: 'used-elevator', area: 'mall', phase: ['shaking', 'after'], kind: 'rule',
+        minX: 9, maxX: 10, minZ: 4, maxZ: 5.5,
+        message: 'Do not use the elevator!',
+        summary: 'Went to the elevator.' },
+      // Habang AT pagkatapos ng lindol: huwag umakyat (PHIVOLCS ayon sa BusinessWorld).
+      // Ang escalator PABABA ay hindi binibilang (TODO: i-verify).
+      { id: 'went-up-escalator', area: 'mall', phase: ['shaking', 'after'], kind: 'rule',
+        minX: 3, maxX: 4.5, minZ: 1.7, maxZ: 2.45,
+        message: 'Do not go up! Go out on the ground floor.',
+        summary: 'Tried to go up the escalator.' }
+    ],
+
     // Scoring: pareho muna sa Classroom (aayusin sa MA3).
     scoring: {
       criteria: [
@@ -287,10 +384,18 @@
         { criteria: 'holdUntilEnd', message: 'Tip: Hold on to the table until the shaking stops.' },
         { mistakes: ['left-room-during-quake', 'exit-during-quake'],
           message: 'Tip: Stay inside until the shaking stops.' },
+        { mistakes: ['used-elevator'], message: 'Tip: Do not use the elevator.' },
+        { mistakes: ['went-up-escalator'], message: 'Tip: Do not go up to a higher floor.' },
+        { mistakes: ['near-glass-clothes', 'near-glass-shoes', 'near-shelves', 'shoes-glass-hit',
+                     'shoes-glass-zone', 'clothes-glass-hit', 'clothes-glass-zone', 'falling-shelf-hit'],
+          message: 'Tip: Stay away from glass and tall shelves.' },
+        { mistakes: ['falling-sign-hit', 'exit-debris-hit', 'exit-debris-zone'],
+          message: 'Tip: Avoid hanging signs and fallen debris.' },
         { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go outside.' }
       ],
       perfectTip: 'Tip: Try Test mode next (no hints).',
-      hazardPenalty: 5,
+      hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
+      dangerPenalty: 5,       // bawas bawat lapit sa salamin o estante habang lumilindol
       timeLimit: 180,
       resultDelay: 2.5,
       feedback: [
