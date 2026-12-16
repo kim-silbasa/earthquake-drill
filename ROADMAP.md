@@ -534,7 +534,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - [x] **MA1: Layout ng mall at parking lot, at bukas na sa Location Select**
 - [x] **MA2: Mga hazard at danger zones** (salamin, estante, nakabitin na karatula, debris sa pinto sa silangan, elevator, escalator paakyat)
 - [x] **MA3: Scoring, warnings, tips, aftershock, at flicker ng ilaw**
-- [ ] **MA4: NPC na mamimili (Training), at arrow papunta sa ligtas na exit**
+- [x] **MA4: NPC na mamimili (Training), at arrow papunta sa ligtas na exit**
 
 ### MA1: Layout
 
@@ -574,6 +574,18 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 - **Tips:** 11, mula sa pinakamahalaga (DROP, Cover, Hold) hanggang sa bilis ng DROP.
 - **Test na nagawa:** config check (aftershock, flicker IDs, bilang ng warning bawat mode, tip IDs) at 8 na score scenario. Pasado lahat.
 
+### MA4: NPC at arrow
+
+- **NPC (Training mode lang):** 3 mamimili sa harap ng mga mesa sa food court.
+  - Habang lumilindol: yuyuko at magtatago sa ilalim ng sariling mesa (malapit lang, hindi lalayo).
+  - Pagkatapos: lalakad papunta sa pinto sa timog (ligtas na ruta), tapos mawawala. Nasa Safe Zone sila pagdating ng player sa parking.
+  - **Sa aftershock: yuyuko ulit** (6.7 hanggang 13.3 s; ang aftershock ay 7 hanggang 13 s), saka itutuloy ang lakad. Ito ang tamang halimbawa para sa player.
+  - `TODO: i-verify`: tama bang yumuko lang sa kinatatayuan kapag aftershock habang naglalakad (walang malapit na mesa)?
+- **Arrow (Training mode lang):** 16 sa loob ng mall (harap ng food court, pakanan, pinto sa timog) at 15 sa parking. Hindi dumadaan sa salamin, estante, escalator, elevator, o debris.
+- **Test na nagawa:** NPC simulation sa 3 haba ng normal na eksena (nasa mesa sa dulo ng lindol, nakayuko sa buong aftershock, nakarating sa pinto, walang zone o hazard), at check ng arrow. Pasado lahat.
+
+**Tapos na ang Mall (MA1 hanggang MA4).** Natitira: ang mga ❓ sa listahan sa ibaba, at ang test sa totoong headset.
+
 ### Listahan ng i-verify (Mall)
 
 | Tanong | Ngayon | Batayan |
@@ -588,6 +600,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 | Escalator pababa: puwede ba bilang hagdan? | ❓ hindi bibilangin na mali | `TODO: i-verify` |
 | Kung walang mesa: malapit sa column/beam? | ❓ hindi ginagamit | Verafiles lang |
 | Hintayin ba ang mall marshal bago lumabas? | ❓ hindi ginagamit | `TODO: i-verify` |
+| Aftershock habang naglalakad at walang mesa: yumuko lang sa kinatatayuan? | ❓ ginagawa ng NPC | `TODO: i-verify` |
 
 # Iba pang Should have (PLAN Section 11)
 

@@ -389,6 +389,87 @@
         summary: 'Tried to go up the escalator.' }
     ],
 
+    // Mga NPC: 3 mamimili sa food court na gumagawa ng tamang aksyon (halimbawa para sa player).
+    // Tingnan ang js/components/npc.js para sa format. Hindi solid, at walang epekto sa score.
+    // - Habang lumilindol: yuyuko at magtatago sa ilalim ng pinakamalapit na mesa (hindi lalayo).
+    // - Pagkatapos: lalabas sa ilalim ng mesa at lalakad papunta sa pinto sa timog (ligtas na ruta).
+    // - Sa aftershock (7 s pagkatapos ng lindol): yuyuko ulit hanggang tumigil (mga 13 s), saka
+    //   itutuloy ang lakad. Tantiyado ang oras ng bawat utos para tumapat sa aftershock.
+    // TODO: i-verify sa PHIVOLCS/NDRRMC: tama bang yumuko lang sa kinatatayuan kapag
+    //   aftershock habang naglalakad (walang malapit na mesa)?
+    npcs: {
+      modes: ['training'],
+      walkSpeed: 1.0,
+      crouchSpeed: 0.5,
+      people: [
+        {
+          // Mamimili sa harap ng table-1, naglalakad-lakad habang normal
+          id: 'shopper-1', scale: 1.0,
+          colors: { shirt: '#00897B', pants: '#37474F', skin: '#C68E6A', hair: '#212121' },
+          start: { x: -7, z: 1.8, pose: 'stand' },
+          // Puwesto sa Safe Zone (parking), sa likod, malayo sa dinadaanan ng player
+          safeSpot: { x: 1.5, z: -11.8 },
+          onCalm: [
+            { to: [-8.3, 1.3] }, { wait: 2 }, { to: [-7, 1.8] }, { wait: 3 }, { repeat: true }
+          ],
+          onShaking: [
+            { wait: 0.6 }, { pose: 'crouch' }, { to: [-7, 2.5] }
+          ],
+          onAfter: [
+            { wait: 3 }, { to: [-7, 1.6] }, { pose: 'stand' }, { wait: 0.4 }, { to: [-5.5, 1.2] },
+            { pose: 'crouch' }, { wait: 6.5 }, { pose: 'stand' },      // aftershock
+            { to: [7, 1.2] }, { to: [7, 8.6] }, { hide: true }
+          ]
+        },
+        {
+          // Mamimili sa table-2
+          id: 'shopper-2', scale: 0.95,
+          colors: { shirt: '#FDD835', pants: '#1A237E', skin: '#D2A07A', hair: '#3E2723' },
+          start: { x: -3.5, z: 1.8, pose: 'stand' },
+          safeSpot: { x: 2.3, z: -11.2 },
+          onShaking: [
+            { wait: 0.8 }, { pose: 'crouch' }, { to: [-3.5, 2.5] }
+          ],
+          onAfter: [
+            { wait: 4 }, { to: [-3.5, 1.6] }, { pose: 'stand' }, { wait: 0.3 }, { to: [-3, 1.2] },
+            { pose: 'crouch' }, { wait: 6.5 }, { pose: 'stand' },      // aftershock
+            { to: [7, 1.2] }, { to: [7, 8.6] }, { hide: true }
+          ]
+        },
+        {
+          // Mamimili sa likod ng table-4
+          id: 'shopper-3', scale: 1.05,
+          colors: { shirt: '#5E35B1', pants: '#4E342E', skin: '#B97A57', hair: '#000000' },
+          start: { x: -3.5, z: 6.2, pose: 'stand' },
+          safeSpot: { x: -1.8, z: -12.0 },
+          onShaking: [
+            { wait: 1 }, { pose: 'crouch' }, { to: [-3.5, 5.5] }
+          ],
+          onAfter: [
+            { wait: 3.5 }, { to: [-3.5, 6.2] }, { pose: 'stand' }, { wait: 0.3 }, { to: [-2, 6.2] },
+            { pose: 'crouch' }, { wait: 6.5 }, { pose: 'stand' },      // aftershock
+            { to: [-2, 1.2] }, { to: [7, 1.2] }, { to: [7, 8.6] }, { hide: true }
+          ]
+        }
+      ]
+    },
+
+    // Mga arrow sa sahig papunta sa Safe Zone (tingnan ang js/components/route-guide.js).
+    // Training mode lang. Lalabas kasabay ng Safe Zone (pagkatapos ng lindol).
+    // Ruta: harap ng food court, pakanan (malayo sa salamin, estante, at escalator),
+    // tapos sa pinto sa timog. Hindi dumadaan sa pinto sa silangan (may debris at salamin).
+    routeGuide: {
+      modes: ['training'],
+      spacing: 1.2,
+      color: '#FFD600',
+      paths: [
+        { area: 'mall', points: [[-5.25, 1.2], [7, 1.2], [7, 8.0]] },
+        // Sa parking: mula sa alinmang pinto papunta sa Safe Zone
+        { area: 'parking', points: [[3, 2.0], [1.5, -6.6]] },
+        { area: 'parking', points: [[-6, 2.0], [-1.8, -6.6]] }
+      ]
+    },
+
     // Scoring (PLAN.md Section 12): parehong criteria at puntos ng Classroom, dahil pareho ang
     // tamang aksyon sa loob ng gusali (Duck, Cover, and Hold, tapos lumikas).
     // Dagdag na bawas: hazard (5) at lapit sa salamin o estante (5). Ang elevator at escalator
