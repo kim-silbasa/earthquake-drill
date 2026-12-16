@@ -602,6 +602,41 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 | Hintayin ba ang mall marshal bago lumabas? | ❓ hindi ginagamit | `TODO: i-verify` |
 | Aftershock habang naglalakad at walang mesa: yumuko lang sa kinatatayuan? | ❓ ginagawa ng NPC | `TODO: i-verify` |
 
+# House (dagdag na scene, inaprubahan ng team 2026-12-17)
+
+Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado ang tamang gawin sa kalan at gas; tingnan ang listahan sa ibaba.)
+
+- [x] **H1: Layout ng bahay at kalye, at bukas na sa Location Select**
+- [ ] **H2: Mga hazard at danger zones** (TV, display cabinet, aparador, bintana, larawan)
+- [ ] **H3: Scoring, warnings, tips, aftershock, at flicker**
+- [ ] **H4: NPC (pamilya, Training) at arrow papunta sa pinto at Safe Zone**
+
+### H1: Layout
+
+- **Ginawa:** `js/locations/house.js` (config lang), naka-load sa `index.html`, at `enabled: true` sa menu.
+  - Area 1 `house` (10 x 7 m, isang palapag):
+    - **Sala**, kung saan nagsisimula ang player: TV sa patungan, sofa, mababang center table (hindi taguan), display cabinet na may salamin, bintana, larawan, at matibay na **dining table** (Cover).
+    - **Bedroom**: kama, matangkad na aparador, bintana, at matibay na **study desk** (Cover).
+    - Isang pinto sa harap.
+  - Area 2 `street`: harap ng bahay, bahay ng kapitbahay, 2 poste ng kuryente na may kable, at **covered court** (Safe Zone) na malayo sa mga ito. May barangay tanod (rescuer).
+  - 38 object sa loob ng bahay at 18 sa kalye.
+  - Pansamantalang scoring, warnings, at tips na gaya ng sa Classroom (aayusin sa H3).
+- **Test na nagawa:** layout check (unique IDs, malayang simula at spawn, kasya ang player sa ilalim ng 2 mesa, mga ruta papunta sa pinto, bedroom, at Safe Zone, layo ng Safe Zone sa poste at bahay). Pasado lahat.
+
+### Listahan ng i-verify (House)
+
+| Tanong | Ngayon | Batayan |
+|---|---|---|
+| Duck, Cover, and Hold sa ilalim ng matibay na mesa | ✅ ginagamit | PHIVOLCS at NDRRMC |
+| Lumayo sa bintana, salamin, at mabibigat na bagay | ✅ (H2) | OCD (BusinessMirror) |
+| Pagkatapos: pinakaligtas at pinakamabilis na daan palabas | ✅ ginagamit | PHIVOLCS (ayon sa assistance.ph) |
+| Maging handa sa aftershock | ✅ (H3) | PHIVOLCS, NDRRMC |
+| Anong klaseng mesa sa bahay ang ligtas pagtaguan? | ❓ dining table at study desk muna | `TODO: i-verify` |
+| Kalan: patayin sa unang yanig? | ❓ **wala sa laro** (walang kusina) | CDC lang (US) |
+| Amoy gas: lumabas agad o patayin muna ang main valve? | ❓ **wala sa laro** | Magkasalungat ang source |
+| Patayin ang kuryente at tubig kung may sira? | ❓ wala sa laro | Hindi direkta sa PHIVOLCS |
+| Kailangan bang lumabas ng bahay kahit walang sira? | ❓ lumalabas sa laro (gaya ng drill) | `TODO: i-verify` |
+
 # Iba pang Should have (PLAN Section 11)
 
 - [x] **T1: Training mode at Test mode**

@@ -106,7 +106,7 @@ var GAME_CONFIG = {
       { id: 'classroom', label: 'Classroom', enabled: true },
       { id: 'outside', label: 'Outside (street)', enabled: true },
       { id: 'mall', label: 'Mall', enabled: true },
-      { id: 'house', label: 'House', enabled: false }
+      { id: 'house', label: 'House', enabled: true }
     ],
     // Mga mode (PLAN Section 7). Pinipili pagkatapos ng lugar.
     //   training = may hints at warning (para sa unang laro)
