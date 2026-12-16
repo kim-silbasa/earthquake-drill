@@ -107,6 +107,14 @@
   add({ id: 'light-bedroom', position: [3, 2.77, 0.5], size: [0.6, 0.05, 0.6], color: '#FFFFFF', shader: 'flat',
         shakes: true, shakeAmount: 0.03 });
 
+  // ---------- Mga nakatagong hazard (lalabas habang lumilindol) ----------
+  add({ id: 'living-glass-floor', position: [-3, 0.01, -3.0], size: [1.8, 0.02, 0.9], color: '#E1F5FE',
+        shader: 'flat', hidden: true });
+  add({ id: 'cabinet-glass-floor', position: [-4.4, 0.01, -1.2], size: [1.0, 0.02, 0.5], color: '#E1F5FE',
+        shader: 'flat', hidden: true });
+  add({ id: 'bedroom-glass-floor', position: [4.6, 0.01, -2.3], size: [0.8, 0.02, 1.4], color: '#E1F5FE',
+        shader: 'flat', hidden: true });
+
   // =====================================================================
   // AREA 2: KALYE SA HARAP NG BAHAY
   // Harap ng bahay sa likod (z 4 hanggang 5). Nakaharap ang player sa -z, papunta sa court.
@@ -205,6 +213,92 @@
       { id: 'study-desk', area: 'house', safe: true, minX: 2.0, maxX: 3.2, minZ: -3.25, maxZ: -2.55 }
     ],
 
+    // Mga hazard habang lumilindol (parehong format ng classroom.js; tingnan ang hazard.js).
+    // at = segundo mula simula ng lindol. Lindol: 0-3s ramp up, 3-23s peak, 23-28s ramp down.
+    // Batayan: lumayo sa bintana, salamin, at mabibigat na bagay (OCD); PHIVOLCS tungkol
+    // sa pag-secure ng mabibigat na gamit sa bedroom (GMA News).
+    // TODO: i-verify sa PHIVOLCS/NDRRMC kung makatotohanan ang mga hazard na ito.
+    hazards: [
+      {
+        // Natutumbang TV, pasulong papunta sa sala
+        id: 'falling-tv', area: 'house', at: 9, sound: 'crash',
+        fall: { object: 'tv', position: [-1, 0.04, -2.6], rotation: [90, 0, 0], duration: 0.5 },
+        hitZone: { minX: -1.7, maxX: -0.3, minZ: -3.0, maxZ: -2.2 },
+        hitMessage: 'The falling TV hit you!'
+      },
+      {
+        // Nababasag na bintana sa sala
+        id: 'living-window', area: 'house', at: 12, sound: 'glassBreak',
+        hide: ['window-living'],
+        show: ['living-glass-floor'],
+        hitZone: { minX: -4, maxX: -2, minZ: -3.5, maxZ: -2.5 },
+        hitMessage: 'You were hit by glass from the window!',
+        afterZone: { minX: -3.9, maxX: -2.1, minZ: -3.45, maxZ: -2.55 },
+        zoneMessage: 'Broken glass! Stay away from windows.',
+        zoneSummary: 'Walked over broken glass by the window.'
+      },
+      {
+        // Natutumbang display cabinet na may salamin, pasulong
+        id: 'falling-cabinet', area: 'house', at: 15, sound: 'crash',
+        fall: { object: 'display-cabinet', position: [-4.4, 0.225, -2.4], rotation: [90, 0, 0], duration: 0.7 },
+        hide: ['display-cabinet-glass'],
+        show: ['cabinet-glass-floor'],
+        collider: { id: 'display-cabinet', minX: -4.9, maxX: -3.9, minZ: -3.3, maxZ: -1.5 },
+        hitZone: { minX: -5, maxX: -3.8, minZ: -3.5, maxZ: -1.3 },
+        hitMessage: 'The falling cabinet hit you!',
+        afterZone: { minX: -4.9, maxX: -3.9, minZ: -1.5, maxZ: -0.95 },
+        zoneMessage: 'Broken glass! Watch your step.',
+        zoneSummary: 'Walked over glass from the cabinet.'
+      },
+      {
+        // Nahuhulog na larawan mula sa pader, sa sofa
+        id: 'falling-picture', area: 'house', at: 18, sound: 'crash',
+        fall: { object: 'picture-frame', position: [-4.5, 0.55, 0.3], rotation: [0, 0, 90], duration: 0.4 },
+        hitZone: { minX: -5, maxX: -3.9, minZ: -0.3, maxZ: 0.9 },
+        hitMessage: 'A falling picture frame hit you!'
+      },
+      {
+        // Natutumbang aparador sa bedroom, pakanluran (papunta sa gitna ng kwarto)
+        id: 'falling-wardrobe', area: 'house', at: 20, sound: 'crash',
+        fall: { object: 'wardrobe', position: [3.95, 0.35, -0.6], rotation: [0, 0, 90], duration: 0.8 },
+        collider: { id: 'wardrobe', minX: 2.95, maxX: 4.95, minZ: -1.2, maxZ: 0 },
+        hitZone: { minX: 2.8, maxX: 5, minZ: -1.3, maxZ: 0.1 },
+        hitMessage: 'The falling wardrobe hit you!'
+      },
+      {
+        // Nababasag na bintana sa bedroom
+        id: 'bedroom-window', area: 'house', at: 22, sound: 'glassBreak',
+        hide: ['window-bedroom'],
+        show: ['bedroom-glass-floor'],
+        hitZone: { minX: 4, maxX: 5, minZ: -3.1, maxZ: -1.5 },
+        hitMessage: 'You were hit by glass from the window!',
+        afterZone: { minX: 4.2, maxX: 5, minZ: -3.0, maxZ: -1.6 },
+        zoneMessage: 'Broken glass! Stay away from windows.',
+        zoneSummary: 'Walked over broken glass by the window.'
+      }
+    ],
+
+    // Mga lugar na bawal lapitan habang lumilindol (tingnan ang js/components/danger-zones.js).
+    // after = ilang segundo mula simula ng lindol bago bantayan (oras para makalayo).
+    // TODO: i-verify sa PHIVOLCS/NDRRMC kung gaano kalayo dapat sa bintana at mabibigat na gamit.
+    dangerZones: [
+      { id: 'near-window-living', area: 'house', after: 2, minX: -4, maxX: -2, minZ: -3.5, maxZ: -2.3,
+        message: 'Stay away from windows!',
+        summary: 'Went near a window during the earthquake.' },
+      { id: 'near-window-bedroom', area: 'house', after: 2, minX: 4, maxX: 5, minZ: -3.5, maxZ: -1.5,
+        message: 'Stay away from windows!',
+        summary: 'Went near a window during the earthquake.' },
+      { id: 'near-tv', area: 'house', after: 2, minX: -1.8, maxX: -0.2, minZ: -3.5, maxZ: -2.3,
+        message: 'Stay away from heavy objects!',
+        summary: 'Went near the TV during the earthquake.' },
+      { id: 'near-cabinet', area: 'house', after: 2, minX: -5, maxX: -3.8, minZ: -3.5, maxZ: -1.3,
+        message: 'Stay away from heavy objects!',
+        summary: 'Went near the cabinet during the earthquake.' },
+      { id: 'near-wardrobe', area: 'house', after: 2, minX: 2.8, maxX: 5, minZ: -1.4, maxZ: 0.2,
+        message: 'Stay away from heavy objects!',
+        summary: 'Went near the wardrobe during the earthquake.' }
+    ],
+
     // Scoring: pareho muna sa Classroom (aayusin sa H3).
     scoring: {
       criteria: [
@@ -221,10 +315,17 @@
         { criteria: 'holdUntilEnd', message: 'Tip: Hold on to the table until the shaking stops.' },
         { mistakes: ['left-room-during-quake', 'exit-during-quake'],
           message: 'Tip: Stay inside until the shaking stops.' },
+        { mistakes: ['near-window-living', 'near-window-bedroom', 'living-window-hit', 'living-window-zone',
+                     'bedroom-window-hit', 'bedroom-window-zone', 'falling-cabinet-zone'],
+          message: 'Tip: Stay away from windows and glass.' },
+        { mistakes: ['near-tv', 'near-cabinet', 'near-wardrobe', 'falling-tv-hit', 'falling-cabinet-hit',
+                     'falling-picture-hit', 'falling-wardrobe-hit'],
+          message: 'Tip: Stay away from heavy objects that can fall.' },
         { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go outside.' }
       ],
       perfectTip: 'Tip: Try Test mode next (no hints).',
-      hazardPenalty: 5,
+      hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
+      dangerPenalty: 5,       // bawas bawat lapit sa bintana o mabibigat na gamit habang lumilindol
       timeLimit: 180,
       resultDelay: 2.5,
       feedback: [

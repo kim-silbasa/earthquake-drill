@@ -607,7 +607,7 @@ Isang milestone kada "ituloy", gaya ng sa Classroom.
 Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado ang tamang gawin sa kalan at gas; tingnan ang listahan sa ibaba.)
 
 - [x] **H1: Layout ng bahay at kalye, at bukas na sa Location Select**
-- [ ] **H2: Mga hazard at danger zones** (TV, display cabinet, aparador, bintana, larawan)
+- [x] **H2: Mga hazard at danger zones** (TV, display cabinet, aparador, bintana, larawan)
 - [ ] **H3: Scoring, warnings, tips, aftershock, at flicker**
 - [ ] **H4: NPC (pamilya, Training) at arrow papunta sa pinto at Safe Zone**
 
@@ -622,6 +622,39 @@ Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado an
   - 38 object sa loob ng bahay at 18 sa kalye.
   - Pansamantalang scoring, warnings, at tips na gaya ng sa Classroom (aayusin sa H3).
 - **Test na nagawa:** layout check (unique IDs, malayang simula at spawn, kasya ang player sa ilalim ng 2 mesa, mga ruta papunta sa pinto, bedroom, at Safe Zone, layo ng Safe Zone sa poste at bahay). Pasado lahat.
+
+### H2: Hazards at danger zones
+
+- **Ginawa (`js/locations/house.js` lang):**
+  - 6 hazard, oras mula sa simula ng lindol:
+
+    | Oras | Hazard |
+    |---|---|
+    | 9 s | Natumba ang TV |
+    | 12 s | Nabasag ang bintana sa sala (may bubog sa sahig) |
+    | 15 s | Natumba ang display cabinet (may bubog) |
+    | 18 s | Nahulog ang larawan sa sofa |
+    | 20 s | Natumba ang aparador sa bedroom |
+    | 22 s | Nabasag ang bintana sa bedroom |
+
+  - 5 danger zone, simula sa ika-2 segundo ng lindol: malapit sa bintana ng sala, bintana ng bedroom, TV, display cabinet, at aparador.
+    - May bawas na `dangerPenalty: 5` kada zone.
+  - 2 bagong tip: lumayo sa bintana at salamin, at lumayo sa mabibigat na bagay.
+- **Test na nagawa:**
+  - Totoong object ang tinuturo ng bawat hazard.
+  - Hindi nasa loob ng zone ang dalawang mesa.
+  - Bukas pa rin ang ruta papunta sa mesa at sa pinto kahit natumba na ang mga gamit.
+  - Score:
+
+    | Sitwasyon | Score |
+    |---|---|
+    | Perfect | 100 |
+    | Malapit sa bintana | 95 |
+    | Natamaan ng TV | 20 |
+    | Lumabas habang lumilindol | 80 |
+    | Tumapak sa bubog | 75 |
+
+    Tama ang tip sa bawat sitwasyon.
 
 ### Listahan ng i-verify (House)
 
