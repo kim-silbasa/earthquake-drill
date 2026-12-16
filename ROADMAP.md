@@ -609,7 +609,7 @@ Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado an
 - [x] **H1: Layout ng bahay at kalye, at bukas na sa Location Select**
 - [x] **H2: Mga hazard at danger zones** (TV, display cabinet, aparador, bintana, larawan)
 - [x] **H3: Scoring, warnings, tips, aftershock, at flicker**
-- [ ] **H4: NPC (pamilya, Training) at arrow papunta sa pinto at Safe Zone**
+- [x] **H4: NPC (pamilya, Training) at arrow papunta sa pinto at Safe Zone**
 
 ### H1: Layout
 
@@ -683,6 +683,31 @@ Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado an
   - Score: aftershock na walang DROP = 80; mabagal na DROP = 95.
   - Walang Tagalog na text na makikita ng player.
 
+### H4: NPC at arrow
+
+- **Ginawa (`js/locations/house.js` lang; Training mode lang ang dalawa):**
+  - **Magulang** (sala):
+    - Habang normal, palakad-lakad sa tabi ng dining table.
+    - Kapag lumindol, magtatago sa kanlurang dulo ng dining table (may lugar pa ang player sa gitna).
+  - **Anak** (bedroom, mas maliit):
+    - Nag-aaral sa study desk.
+    - Kapag lumindol, magtatago sa silangang dulo ng study desk.
+  - Pagkatapos ng lindol:
+    - Lalabas sila sa pinto sa harap, malayo sa bintana at mabibigat na gamit.
+    - Sa aftershock, yuyuko sila sa kinatatayuan hanggang tumigil.
+    - Makikita sila sa court (Safe Zone) pagdating ng player.
+  - **Arrow** (dilaw, lalabas kasabay ng Safe Zone):
+    - Mula sa dining table papunta sa pinto.
+    - Mula sa study desk palabas ng bedroom (sasali sa daan ng sala).
+    - Sa kalye: diretso sa court, at hindi lalapit nang 2 m o mas malapit sa poste.
+- **Test na nagawa:** NPC simulation sa calm 10, 13, 17, at 150.
+  - Nasa ilalim ng mesa ang dalawa bago tumigil ang lindol.
+  - Nakayuko sila sa buong aftershock.
+  - Hindi sila tumatagos sa pader o natumbang gamit.
+  - Hindi sila pumapasok sa zone o hazard.
+  - Nakakarating sila sa pinto: magulang 14 s, anak 22 s.
+  - Hindi dumadaan ang mga arrow sa zone, sa solid, o sa natumbang gamit.
+
 ### Listahan ng i-verify (House)
 
 | Tanong | Ngayon | Batayan |
@@ -696,6 +721,8 @@ Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado an
 | Amoy gas: lumabas agad o patayin muna ang main valve? | ❓ **wala sa laro** | Magkasalungat ang source |
 | Patayin ang kuryente at tubig kung may sira? | ❓ wala sa laro | Hindi direkta sa PHIVOLCS |
 | Kailangan bang lumabas ng bahay kahit walang sira? | ❓ lumalabas sa laro (gaya ng drill) | `TODO: i-verify` |
+| Aftershock habang naglalakad (walang malapit na mesa): yumuko sa kinatatayuan? | ❓ ginagawa ng NPC (H4) | `TODO: i-verify` |
+| Lumayo sa poste at kable sa kalye | ✅ (H3 warning) | Gaya ng sa Outside (O1) |
 
 # Iba pang Should have (PLAN Section 11)
 

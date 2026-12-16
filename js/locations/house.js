@@ -160,7 +160,7 @@
 
   // =====================================================================
   // CONFIG NG LUGAR
-  // (H1 layout, H2 hazards, H3 warnings/aftershock/flicker. Ang NPC at arrow ay sa H4.)
+  // (H1 layout, H2 hazards, H3 warnings/aftershock/flicker, H4 NPC at arrow.)
   // =====================================================================
   LOCATIONS.house = {
     name: 'House',
@@ -320,6 +320,74 @@
         message: 'Stay away from heavy objects!',
         summary: 'Went near the wardrobe during the earthquake.' }
     ],
+
+    // Mga NPC: pamilya (magulang sa sala, anak sa bedroom) na gumagawa ng tamang aksyon.
+    // Tingnan ang js/components/npc.js para sa format. Hindi solid, at walang epekto sa score.
+    // - Habang lumilindol: yuyuko at magtatago sa ilalim ng pinakamalapit na matibay na mesa.
+    //   Nasa dulo sila ng mesa, para may lugar pa ang player sa gitna.
+    // - Pagkatapos: lalabas at lalakad papunta sa pinto sa harap, malayo sa bintana at mabibigat na gamit.
+    // - Sa aftershock (6 hanggang 12 s pagkatapos): yuyuko ulit sa kinatatayuan hanggang tumigil.
+    //   Tantiyado ang oras ng bawat utos para tumapat sa aftershock (walkSpeed 1.0, crouchSpeed 0.5).
+    // TODO: i-verify sa PHIVOLCS/NDRRMC: tama bang yumuko lang sa kinatatayuan kapag
+    //   aftershock habang naglalakad (walang malapit na mesa)?
+    npcs: {
+      modes: ['training'],
+      walkSpeed: 1.0,
+      crouchSpeed: 0.5,
+      people: [
+        {
+          // Magulang na nag-aayos ng dining table
+          id: 'parent', scale: 1.0,
+          colors: { shirt: '#C2185B', pants: '#37474F', skin: '#C68E6A', hair: '#212121' },
+          start: { x: -2.4, z: 1.5, pose: 'stand' },
+          // Puwesto sa Safe Zone (court), sa likod, malayo sa dinadaanan ng player
+          safeSpot: { x: 3.8, z: -12.0 },
+          onCalm: [
+            { to: [-2.4, 1.3] }, { wait: 3 }, { to: [-0.9, 1.3] }, { wait: 3 }, { repeat: true }
+          ],
+          onShaking: [
+            { wait: 0.6 }, { pose: 'crouch' }, { to: [-2.05, 2.2] }
+          ],
+          onAfter: [
+            { wait: 2 }, { to: [-2.05, 1.5] }, { pose: 'stand' }, { wait: 0.3 },
+            { to: [-3, 1.2] }, { to: [-3, 2.6] },
+            { pose: 'crouch' }, { wait: 6.3 }, { pose: 'stand' },      // aftershock
+            { to: [-3, 4.3] }, { hide: true }
+          ]
+        },
+        {
+          // Anak na nag-aaral sa study desk sa bedroom
+          id: 'child', scale: 0.7,
+          colors: { shirt: '#FFA000', pants: '#1A237E', skin: '#D2A07A', hair: '#3E2723' },
+          start: { x: 2.95, z: -2.2, pose: 'stand' },
+          safeSpot: { x: 4.4, z: -11.4 },
+          onShaking: [
+            { wait: 0.8 }, { pose: 'crouch' }, { to: [3.05, -2.9] }
+          ],
+          onAfter: [
+            { wait: 2.5 }, { to: [3.05, -2.1] }, { pose: 'stand' }, { wait: 0.3 },
+            { to: [2.4, -2.1] }, { to: [2.4, -1.1] },
+            { pose: 'crouch' }, { wait: 6.4 }, { pose: 'stand' },      // aftershock
+            { to: [2.4, 0] }, { to: [0, 0] }, { to: [-3, 1.2] }, { to: [-3, 4.3] }, { hide: true }
+          ]
+        }
+      ]
+    },
+
+    // Mga arrow sa sahig papunta sa Safe Zone (tingnan ang js/components/route-guide.js).
+    // Training mode lang. Lalabas kasabay ng Safe Zone (pagkatapos ng lindol).
+    // Ruta: mula sa dining table o sa study desk, papunta sa pinto sa harap, malayo sa
+    // bintana, TV, cabinet, at aparador. Sa kalye: diretso sa court, malayo sa poste.
+    routeGuide: {
+      modes: ['training'],
+      spacing: 1.2,
+      color: '#FFD600',
+      paths: [
+        { area: 'house', points: [[-1.5, 1.4], [-3, 1.4], [-3, 3.6]] },
+        { area: 'house', points: [[2.4, -2.0], [2.4, 0], [0, 0.2], [-2.6, 1.4]] },
+        { area: 'street', points: [[-3, 2.4], [1.5, -6.6]] }
+      ]
+    },
 
     // Scoring (PLAN.md Section 12): parehong criteria at puntos ng Classroom, dahil pareho ang
     // tamang aksyon sa loob (Duck, Cover, and Hold, tapos lumikas sa open area).
