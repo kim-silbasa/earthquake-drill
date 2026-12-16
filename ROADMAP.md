@@ -608,7 +608,7 @@ Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado an
 
 - [x] **H1: Layout ng bahay at kalye, at bukas na sa Location Select**
 - [x] **H2: Mga hazard at danger zones** (TV, display cabinet, aparador, bintana, larawan)
-- [ ] **H3: Scoring, warnings, tips, aftershock, at flicker**
+- [x] **H3: Scoring, warnings, tips, aftershock, at flicker**
 - [ ] **H4: NPC (pamilya, Training) at arrow papunta sa pinto at Safe Zone**
 
 ### H1: Layout
@@ -655,6 +655,33 @@ Desisyon ng team: **walang kusina**. Sala at bedroom lang. (Hindi pa sigurado an
     | Tumapak sa bubog | 75 |
 
     Tama ang tip sa bawat sitwasyon.
+
+### H3: Warnings, aftershock, flicker, at tips
+
+- **Ginawa (`js/locations/house.js` lang):**
+  - **Aftershock:** 6 s pagkatapos ng lindol, tumatagal ng 6 s, kalahati ang lakas, at may 3 s para mag-DROP.
+    - Sa 6 s, malamang nasa kalye na ang galing sa dining table (mga 3.7 s ang lakad papunta sa pinto).
+    - Ang galing sa study desk ay malamang nasa loob pa malapit sa pinto (mga 8.4 s).
+  - **Flicker:**
+    - Ilaw sa sala: kukurap at mamamatay sa 14 s.
+    - Ilaw sa bedroom: kukurap hanggang matapos ang lindol.
+    - Walang flicker kapag naka-ON ang comfort mode.
+  - **Warnings:** 9 sa Training at 2 sa Test.
+    - Bago: "Stay away from windows and heavy objects!" (5 s, bago matumba ang TV).
+    - Bago: "Cover your head and neck!" (15 s, kung hindi pa nagtatago).
+    - Bago: "Watch out for broken glass." (3.5 s pagkatapos).
+    - Bago: "Stay away from posts and wires." (13 s pagkatapos, kapag tapos na ang aftershock).
+  - **Tips:**
+    - Bago: aftershock.
+    - Bago: bilis ng pag-DROP.
+    - "Go to an open area" na ang tip para sa evacuation.
+  - **Scoring:** parehong puntos ng Classroom, may bawas na 5 sa hazard at sa danger zone.
+- **Test na nagawa:**
+  - Walang warning na lumalabas habang may aftershock.
+  - Lumalabas ang warning sa bintana bago ang unang hazard.
+  - Totoong object ang mga ilaw na kumukurap.
+  - Score: aftershock na walang DROP = 80; mabagal na DROP = 95.
+  - Walang Tagalog na text na makikita ng player.
 
 ### Listahan ng i-verify (House)
 

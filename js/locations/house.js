@@ -87,7 +87,7 @@
   }
   addTable('dining-table', -1.5, 2.2, 1.4, 0.8, 130);
 
-  // Ilaw sa kisame ng sala (kukurap sa H3)
+  // Ilaw sa kisame ng sala (kukurap habang lumilindol; tingnan ang "flicker" sa ibaba)
   add({ id: 'light-living', position: [-2, 2.77, 0], size: [0.6, 0.05, 0.6], color: '#FFFFFF', shader: 'flat',
         shakes: true, shakeAmount: 0.03 });
 
@@ -160,7 +160,7 @@
 
   // =====================================================================
   // CONFIG NG LUGAR
-  // (H1: layout at basic na takbo. Ang hazards, NPC, at arrow ay sa H2 hanggang H4.)
+  // (H1 layout, H2 hazards, H3 warnings/aftershock/flicker. Ang NPC at arrow ay sa H4.)
   // =====================================================================
   LOCATIONS.house = {
     name: 'House',
@@ -203,9 +203,31 @@
         calm: 'houseAmbience',
         start: 'alarm',
         loop: 'rumble'
-      }
+      },
       // TODO: i-verify: may alarm ba sa bahay? (Baka ang yanig lang ang hudyat.)
+
+      // Aftershock habang papalabas (tingnan ang earthquake.js at aftershock-check.js).
+      // Sa 6 s, malamang nasa kalye na ang player (malapit ang pinto sa dining table).
+      // Tamang gawin: DROP, COVER, and HOLD ON ulit; huwag tumakbo.
+      // Batayan: PHIVOLCS (ayon sa GMA News), NDRRMC. TODO: i-verify sa opisyal na dokumento.
+      aftershock: {
+        enabled: true,
+        at: 6,               // segundo pagkatapos ng lindol
+        rampUp: 1,
+        peakDuration: 4,
+        rampDown: 1,
+        intensity: 0.5,      // kalahati ng lakas ng lindol
+        dropWithin: 3,       // segundo para mag-DROP
+        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!'
+      }
     },
+
+    // Kumukurap na ilaw habang lumilindol (tingnan ang js/components/flicker.js).
+    // Ang ilaw sa sala ay mamamatay sa 14 s at hindi na sisindi (nawalan ng kuryente sa sala).
+    flicker: [
+      { ids: ['light-living'], phase: 'shaking', until: 14, offColor: '#5A5A5A', endColor: '#5A5A5A' },
+      { ids: ['light-bedroom'], phase: 'shaking', offColor: '#5A5A5A' }
+    ],
 
     // Mga matibay na mesa (Cover): dining table sa sala, study desk sa bedroom
     coverZones: [
@@ -299,7 +321,11 @@
         summary: 'Went near the wardrobe during the earthquake.' }
     ],
 
-    // Scoring: pareho muna sa Classroom (aayusin sa H3).
+    // Scoring (PLAN.md Section 12): parehong criteria at puntos ng Classroom, dahil pareho ang
+    // tamang aksyon sa loob (Duck, Cover, and Hold, tapos lumikas sa open area).
+    // Dagdag na bawas: hazard (5) at lapit sa bintana o mabibigat na gamit (5).
+    // Ang paglabas habang lumilindol at ang hindi pag-DROP sa aftershock ay "rule", kaya
+    // nawawala ang puntos ng safeEvacuation.
     scoring: {
       criteria: [
         { type: 'drop', points: 20, message: 'Did not DROP during the earthquake.' },
@@ -321,7 +347,10 @@
         { mistakes: ['near-tv', 'near-cabinet', 'near-wardrobe', 'falling-tv-hit', 'falling-cabinet-hit',
                      'falling-picture-hit', 'falling-wardrobe-hit'],
           message: 'Tip: Stay away from heavy objects that can fall.' },
-        { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go outside.' }
+        { mistakes: ['aftershock-no-drop'],
+          message: 'Tip: DROP, COVER, and HOLD ON in aftershocks too.' },
+        { criteria: 'safeEvacuation', message: 'Tip: When the shaking stops, go to an open area.' },
+        { criteria: 'reactionSpeed', message: 'Tip: DROP right away when the shaking starts.' }
       ],
       perfectTip: 'Tip: Try Test mode next (no hints).',
       hazardPenalty: 5,       // bawas bawat hazard na tinamaan o dinaanan
@@ -353,7 +382,11 @@
       }
     },
 
-    // Mga warning (basic muna; dadagdagan sa H2 at H3). Hanggang 44 na character.
+    // Mga warning at hint (tingnan ang js/components/warning.js). Hanggang 44 na character.
+    // modes: ['training'] = hint na hindi lalabas sa Test mode. Ang walang modes ay lalabas
+    //   sa lahat ng mode (ang unang alert at ang "pumunta na sa Safe Zone").
+    // Ang aftershock ay may sariling warning (sa earthquake.aftershock.message, 6 s pagkatapos).
+    // TODO: i-verify ang bawat mensahe sa PHIVOLCS/NDRRMC.
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
         message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
@@ -364,11 +397,25 @@
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
         modes: ['training'], message: 'Take cover under a sturdy table.' },
 
+      // Bago matumba ang TV (9 s) at mabasag ang bintana (12 s)
+      { trigger: { type: 'phase', phase: 'shaking', delay: 5 }, type: 'danger',
+        modes: ['training'], message: 'Stay away from windows and heavy objects!' },
+
+      { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
+        modes: ['training'], message: 'Cover your head and neck!' },
+
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
         modes: ['training'], message: 'Hold on to the table! (Hold O)' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Go to the open court.' }
+        message: 'The shaking stopped. Go to the open court.' },
+
+      { trigger: { type: 'phase', phase: 'after', delay: 3.5 }, type: 'hint',
+        modes: ['training'], message: 'Watch out for broken glass.' },
+
+      // Pagkatapos ng aftershock (6 hanggang 12 s). Batayan: lumayo sa poste at kable (outside.js).
+      { trigger: { type: 'phase', phase: 'after', delay: 13 }, type: 'hint',
+        modes: ['training'], message: 'Stay away from posts and wires.' }
     ]
   };
 })();
