@@ -476,7 +476,7 @@
         modes: ['training'], message: 'Hold on to the table! (Hold O)' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Go to the open court.' },
+        message: 'The shaking stopped. Go to the open court.', audio: 'voGoSafeZone' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 3.5 }, type: 'hint',
         modes: ['training'], message: 'Watch out for broken glass.' },

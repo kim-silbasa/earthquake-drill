@@ -558,7 +558,7 @@
         modes: ['training'], message: 'Hold on to the table! (Hold O)' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Go to the parking lot.' },
+        message: 'The shaking stopped. Go to the parking lot.', audio: 'voGoSafeZone' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 4.5 }, type: 'hint',
         modes: ['training'], message: 'Do not use the elevator.' },

@@ -385,7 +385,7 @@
         modes: ['training'], message: 'Stay away from posts, trees, and walls!' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Go to the Safe Zone.' },
+        message: 'The shaking stopped. Go to the Safe Zone.', audio: 'voGoSafeZone' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
         modes: ['training'], message: 'Watch out for fallen wires and debris.' }

@@ -27,10 +27,18 @@ var GameAudio = (function () {
     el.loop = !!settings.loop;
     el.preload = 'auto';
     el.volume = settings.volume;
+    var sound = { el: el, settings: settings, failed: false };
     el.addEventListener('error', function () {
+      sound.failed = true;
       console.warn('[audio] Could not load "' + settings.file + '". The game continues without this sound.');
     });
-    return { el: el, settings: settings };
+    return sound;
+  }
+
+  // true kung may ganitong tunog at hindi pumalya ang pag-load (hal. voice-over na wala pang file)
+  function isAvailable(name) {
+    var sound = sounds[name];
+    return !!sound && !sound.failed;
   }
 
   function play(name) {
@@ -84,6 +92,7 @@ var GameAudio = (function () {
     play: play,
     stop: stop,
     stopAll: stopAll,
-    setVolume: setVolume
+    setVolume: setVolume,
+    isAvailable: isAvailable
   };
 })();

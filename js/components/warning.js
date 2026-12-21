@@ -235,6 +235,10 @@ AFRAME.registerComponent('warning', {
     this.keepOnTop();
 
     var sound = w.audio === false ? null : (w.audio || settings.sounds[type]);
+    // Voice-over na hindi na-load (hal. wala pang file): beep na lang
+    if (sound && w.audio && !GameAudio.isAvailable(sound)) {
+      sound = settings.sounds[type];
+    }
     if (sound) {
       GameAudio.play(sound);
     }

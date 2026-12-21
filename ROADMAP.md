@@ -795,6 +795,11 @@ Desisyon ng team (2026-12-16): ako (Claude) na ang pipili ng mga feature na maka
 - [x] **N3: Vibration ng controller habang lumilindol**
 - [x] **N4: Arrow sa sahig papunta sa Safe Zone (Classroom, Training mode)**
 - [ ] Voice-over ng warning (kailangan ng audio mula sa team)
+  - **Simula (2026-12-22):** "The shaking stopped" na warning.
+    - Classroom: `vo/vo-go-quadrangle.mp3`
+    - Outside, Mall, at House: iisang `vo/vo-go-safe-zone.mp3`, desisyon ng team
+  - Kapag wala o sira ang voice file, beep pa rin ang tutunog (`GameAudio.isAvailable` sa `warning.js`).
+  - Wala pang voice ang iba pang warning, kaya beep pa rin ang tumutunog sa mga iyon.
 - [x] Mall (tingnan ang seksyong "Mall": MA1 hanggang MA4)
 - [x] House (dagdag na scene: H1 hanggang H4)
 

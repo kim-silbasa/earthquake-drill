@@ -81,7 +81,11 @@ var GAME_CONFIG = {
       crash: { file: 'crash.mp3', loop: false, volume: 0.9 },
       glassBreak: { file: 'glass-break.mp3', loop: false, volume: 0.9 },
       safeZone: { file: 'safe-zone.wav', loop: false, volume: 0.8 },
-      uiSelect: { file: 'ui-select.wav', loop: false, volume: 0.6 }
+      uiSelect: { file: 'ui-select.wav', loop: false, volume: 0.6 },
+      // Voice-over ng warning (ni-record ng team). Nasa assets/audio/vo/.
+      // Kapag wala ang file, beep pa rin ang tutunog (tingnan ang warning.js).
+      voGoQuadrangle: { file: 'vo/vo-go-quadrangle.mp3', loop: false, volume: 1.0 },
+      voGoSafeZone: { file: 'vo/vo-go-safe-zone.mp3', loop: false, volume: 1.0 }
       // Para sa Outside (street): alisin lang ang "// " sa simula ng linya sa ibaba
       // kapag nailagay na ang file sa assets/audio/ (kasama na ang kuwit sa unahan).
       // , streetAmbience: { file: 'street-ambience.mp3', loop: true, volume: 0.3 }

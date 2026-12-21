@@ -488,7 +488,7 @@
       // TODO: i-verify kung ano ang tamang gawin pagkatapos ng lindol (hal. hintayin
       // ang guro, mag-ingat sa aftershock) bago lumabas papunta sa quadrangle.
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
-        message: 'The shaking stopped. Go to the quadrangle.' },
+        message: 'The shaking stopped. Go to the quadrangle.', audio: 'voGoQuadrangle' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
         modes: ['training'], message: 'Avoid broken glass and fallen objects.' }
