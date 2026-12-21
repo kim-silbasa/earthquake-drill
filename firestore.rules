@@ -4,20 +4,20 @@
 //
 // Ang pinapayagan lang mula sa laro: MAGDAGDAG ng bagong session record na tama ang format.
 // Bawal magbago o magbura ang kahit sino (walang makakasira ng data).
-// Makakabasa lang ang mga admin (naka-login sa dashboard gamit ang Gmail na nasa listahan).
+// Makakabasa lang ang mga admin (naka-login sa dashboard, at nasa 'admins' collection).
 // Mababasa pa rin ninyo ang data sa Firebase console (hindi apektado ng rules ang console).
 //
-// MAHALAGA: palitan ang 'ADMIN-EMAIL@gmail.com' ng totoong Gmail sa Firebase console
-// (HINDI dito sa repo, para hindi makita sa public na GitHub ang mga email ninyo).
+// LISTAHAN NG ADMIN: wala ritong email (public ang repo). Nasa Firestore ito:
+//   collection 'admins', at ang document ID ay ang "User ID" na ipinapakita ng dashboard.
+//   Sa Firebase console lang ito puwedeng idagdag o burahin (tingnan ang FIREBASE-SETUP.md, 6B).
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Mga Gmail na puwedeng makakita ng dashboard (hal. team at adviser)
+    // Naka-login at may document sa admins/{User ID} (hal. team at adviser)
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['kaksstci10@gmail.com'];
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     // Optional na fields: 'debug' (test run ng team) at 'comfortMode'
@@ -47,6 +47,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Ang listahan ng admin: hindi mababasa o mababago mula sa labas (console lang).
     // Lahat ng iba pa: bawal
     match /{document=**} {
       allow read, write: if false;

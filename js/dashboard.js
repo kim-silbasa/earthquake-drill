@@ -2,8 +2,9 @@
   dashboard.js
   Dashboard ng resulta (para sa guro o admin, sa laptop o phone; hindi sa headset).
 
-  1. "Sign in with Google" (Firebase Auth). Ang mga Gmail lang na nasa firestore.rules
-     (isAdmin) ang makakabasa ng data.
+  1. "Sign in with Google" (Firebase Auth). Ang mga account lang na may document sa
+     'admins' collection (isAdmin sa firestore.rules) ang makakabasa ng data. Kapag hindi
+     pa admin, ipinapakita ang "User ID" na ilalagay sa 'admins' (FIREBASE-SETUP.md, 6B).
   2. Binabasa ang lahat ng record sa Firestore (REST API, gamit ang token ng naka-login).
   3. Ipinapakita:
        Leaderboard  pinakamataas na score ng bawat player (tabla: mas mabilis ang mauuna)
@@ -64,8 +65,39 @@
     auth.signOut();
   });
 
+  // Kopyahin ang User ID (para sa 'admins' sa Firebase console)
+  $('copy-uid').addEventListener('click', function () {
+    var uid = $('user-id').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(uid).then(function () {
+        $('copy-uid').textContent = 'Copied!';
+      }, function () {
+        selectUserId();
+      });
+    } else {
+      selectUserId();
+    }
+  });
+
+  // Kapag hindi makopya: piliin na lang ang text para Ctrl+C
+  function selectUserId() {
+    var range = document.createRange();
+    range.selectNodeContents($('user-id'));
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('copy-uid').textContent = 'Press Ctrl+C';
+  }
+
+  function showAdminHelp(show) {
+    $('admin-help').hidden = !show;
+    $('user-id').textContent = show && currentUser ? currentUser.uid : '';
+    $('copy-uid').textContent = 'Copy';
+  }
+
   auth.onAuthStateChanged(function (user) {
     currentUser = user;
+    showAdminHelp(false);
     $('sign-in').hidden = !!user;
     $('sign-out').hidden = !user;
     $('user-email').textContent = user ? user.email : '';
@@ -92,8 +124,10 @@
     }).catch(function (error) {
       $('content').hidden = true;
       if (error.status === 403) {
-        showMessage('Your account (' + currentUser.email + ') is not allowed to see the results. ' +
-          'Add this Gmail to the Firestore rules (see FIREBASE-SETUP.md).', true);
+        showMessage('Your account (' + currentUser.email + ') is not an admin yet. ' +
+          'Add your User ID below to the "admins" collection in the Firebase console ' +
+          '(see FIREBASE-SETUP.md, step 6B), then reload this page.', true);
+        showAdminHelp(true);
       } else {
         showMessage('Could not load the results: ' + error.message, true);
       }

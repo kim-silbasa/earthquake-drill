@@ -69,6 +69,21 @@ h2 button {
   border-left-color: #C62828;
 }
 
+#admin-help {
+  margin: -8px 0 16px;
+  padding: 10px 12px;
+  background: #FFF8E1;
+  border-left: 4px solid #F9A825;
+}
+
+#user-id {
+  padding: 2px 6px;
+  background: #FFFFFF;
+  border: 1px solid #CFD8DC;
+  user-select: all;
+  word-break: break-all;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;

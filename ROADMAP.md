@@ -948,7 +948,9 @@ Test ng team (2026-12-16): sinubukan ang `http://localhost:8080/dashboard.html`.
 1. ✅ `auth/api-key-not-valid`: naayos na. Isang letra ang mali sa apiKey (`NlD`, hindi `NLD`). Kinopya na ng team ang tamang key.
 2. ❌ `auth/configuration-not-found`: **hindi pa naka-on ang Authentication.**
    - Firebase console: **Security > Authentication > Get started > Sign-in method > Google > Enable**, piliin ang support email, tapos **Save**.
-3. ⏳ Tiyakin na na-Publish ang bagong `firestore.rules` (may `isAdmin` at `kaksstci10@gmail.com`).
-4. ⏳ Buksan ang dashboard sa Brave o Chrome (hindi sa browser ng VS Code), mag-sign in, at tingnan kung lumalabas ang data.
-5. ⏳ Desisyon: i-commit ba ang Gmail sa public na `firestore.rules`, o ibalik sa `ADMIN-EMAIL@gmail.com`?
-6. ⏳ Hakbang 7 (key restriction), kapag naka-upload na sa GitHub Pages.
+3. ✅ **Desisyon (2026-12-22):** wala nang email sa repo. Ang listahan ng admin ay nasa Firestore (`admins/{User ID}`), at sa console lang ito idinadagdag.
+   - Ipinapakita ng dashboard ang "Your User ID" (may Copy button) kapag hindi pa admin ang account.
+   - Nasa git history pa rin ang lumang Gmail. Hindi na natin ito binura, dahil kailangan ng force push at hindi nito mababasa ang data.
+4. ⏳ I-publish ang bagong `firestore.rules`, idagdag ang authorized domain, at gawing admin ang sarili (FIREBASE-SETUP.md, 6B hakbang 2 hanggang 5).
+5. ⏳ Buksan ang dashboard sa Brave o Chrome (hindi sa browser ng VS Code), mag-sign in, at tingnan kung lumalabas ang data.
+6. ⏳ Hakbang 7 (key restriction), kapag gumagana na ang login sa GitHub Pages.

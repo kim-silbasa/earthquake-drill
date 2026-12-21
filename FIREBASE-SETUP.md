@@ -80,24 +80,28 @@ Para makita ng team at adviser ang resulta sa `dashboard.html`.
    - Sa Firebase console: **Security > Authentication > Get started**.
    - **Sign-in method > Google > Enable**.
    - Piliin ang **support email** (ang Gmail ninyo), tapos **Save**.
-2. **Ilagay ang mga Gmail na puwedeng makakita** (sa Firebase console lang, hindi sa repo):
-   - **Firestore > Rules**. I-paste ang **bagong** laman ng `firestore.rules`.
-   - Hanapin ang linyang `['ADMIN-EMAIL@gmail.com']` at palitan ng totoong mga Gmail, hal.:
-     ```
-     ['team.gmail@gmail.com', 'member2@gmail.com', 'adviser@gmail.com']
-     ```
-   - **Publish**.
-   - Ang Gmail na wala sa listahan ay makakapag-login, pero walang makikitang data.
-3. **Buksan ang dashboard sa laptop** (hindi gumagana ang Google login sa `file:///`):
-   - Sa terminal ng VS Code (**Terminal > New Terminal**), patakbuhin ang:
-     ```
-     node tools/serve.js
-     ```
-   - Buksan sa browser ang `http://localhost:8080/dashboard.html`.
-   - **Sign in with Google**, gamit ang Gmail na nasa listahan.
-   - Ctrl+C sa terminal para ihinto ang server.
-   - Kapag naka-upload na sa GitHub Pages, buksan na lang ang `https://kim-silbasa.github.io/earthquake-drill/dashboard.html`. Pero idagdag muna ang `kim-silbasa.github.io` sa **Authentication > Settings > Authorized domains**.
-4. Kung hindi lumalabas ang sign-in window: payagan ang pop-ups para sa page. Sa Brave, puwede ring patayin ang Shields para sa `localhost`.
+2. **I-publish ang rules:**
+   - **Firestore > Rules**. Burahin ang laman, at i-paste ang **buong laman** ng `firestore.rules`. **Publish**.
+   - Walang email sa rules. Ang listahan ng admin ay nasa Firestore mismo, sa `admins` collection (hakbang 5).
+3. **Idagdag ang authorized domain** (para gumana ang login sa website):
+   - **Authentication > Settings > Authorized domains > Add domain**: `kim-silbasa.github.io`.
+   - Kasama na ang `localhost` (default).
+4. **Buksan ang dashboard at mag-sign in** (hindi gumagana ang Google login sa `file:///`):
+   - Website: `https://kim-silbasa.github.io/earthquake-drill/dashboard.html`
+   - O sa laptop: patakbuhin ang `node tools/serve.js` sa terminal ng VS Code, tapos buksan ang `http://localhost:8080/dashboard.html`. Ctrl+C para ihinto.
+   - **Sign in with Google.** Sa unang beses, lalabas ang "not an admin yet" at ang **Your User ID** sa dilaw na kahon. I-click ang **Copy**.
+5. **Gawing admin ang account** (isang beses lang bawat tao):
+   - Sa Firebase console: **Firestore Database > Data**.
+   - **+ Start collection** (o kung meron na, i-click ang `admins` at **+ Add document**).
+     - Collection ID: `admins`
+     - Document ID: **i-paste ang User ID** (huwag gamitin ang Auto-ID)
+     - Field: `name` (string), value: pangalan, hal. `Kim`. Para lang alam ninyo kung kanino ito.
+   - **Save**, tapos i-reload ang dashboard. Dapat lumabas na ang data.
+   - Para sa ibang member o adviser: ipa-sign in sila sa dashboard, ipakopya sa kanila ang User ID nila, tapos ulitin ang hakbang 5. **Hindi na kailangang baguhin ang rules.**
+   - Para tanggalin ang admin: burahin ang document niya sa `admins`.
+6. Kung hindi lumalabas ang sign-in window: payagan ang pop-ups para sa page. Sa Brave, puwede ring patayin ang Shields para sa page.
+
+Bakit ganito: public ang repo, kaya walang email o pangalan ng admin dito. Kahit may makakita ng User ID, hindi nila mababasa ang data, dahil kailangan pa rin nilang mag-login sa mismong Google account na iyon. Hindi rin mababasa o mababago ang `admins` mula sa labas. Sa console lang ito puwedeng galawin.
 
 ## Hakbang 7: Ilimita ang key sa website ninyo (dagdag na lock)
 
