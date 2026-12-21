@@ -795,7 +795,8 @@ Desisyon ng team (2026-12-16): ako (Claude) na ang pipili ng mga feature na maka
 - [x] **N3: Vibration ng controller habang lumilindol**
 - [x] **N4: Arrow sa sahig papunta sa Safe Zone (Classroom, Training mode)**
 - [ ] Voice-over ng warning (kailangan ng audio mula sa team)
-- [ ] Mall (malaki; kailangan ng plano)
+- [x] Mall (tingnan ang seksyong "Mall": MA1 hanggang MA4)
+- [x] House (dagdag na scene: H1 hanggang H4)
 
 ### N4: Arrow sa sahig papunta sa Safe Zone
 
