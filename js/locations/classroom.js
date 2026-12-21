@@ -246,7 +246,8 @@
         rampDown: 1,
         intensity: 0.5,      // kalahati ng lakas ng lindol
         dropWithin: 3,       // segundo para mag-DROP
-        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!'
+        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!',
+        audio: 'voAftershock'   // voice-over (assets/audio/vo/)
       }
     },
 
@@ -468,22 +469,22 @@
     //   sa lahat ng mode (ang unang alert at ang "pumunta na sa Safe Zone").
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
-        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
+        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!', audio: 'voEarthquake' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 4 }, type: 'hint', onlyIf: 'notDropped',
-        modes: ['training'], message: 'Press X to DROP.' },
+        modes: ['training'], message: 'Press X to DROP.', audio: 'voDrop' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
-        modes: ['training'], message: 'Take cover under a sturdy table.' },
+        modes: ['training'], message: 'Take cover under a sturdy table.', audio: 'voTakeCover' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
-        modes: ['training'], message: 'Stay away from windows and glass!' },
+        modes: ['training'], message: 'Stay away from windows and glass!', audio: 'voWindowsGlass' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
-        modes: ['training'], message: 'Cover your head and neck!' },
+        modes: ['training'], message: 'Cover your head and neck!', audio: 'voCoverHead' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
-        modes: ['training'], message: 'Hold on to the table! (Hold O)' },
+        modes: ['training'], message: 'Hold on to the table! (Hold O)', audio: 'voHoldOn' },
 
       // TODO: i-verify kung ano ang tamang gawin pagkatapos ng lindol (hal. hintayin
       // ang guro, mag-ingat sa aftershock) bago lumabas papunta sa quadrangle.
@@ -491,7 +492,7 @@
         message: 'The shaking stopped. Go to the quadrangle.', audio: 'voGoQuadrangle' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
-        modes: ['training'], message: 'Avoid broken glass and fallen objects.' }
+        modes: ['training'], message: 'Avoid broken glass and fallen objects.', audio: 'voDebris' }
     ]
   };
 })();

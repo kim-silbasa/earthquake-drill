@@ -163,7 +163,8 @@ AFRAME.registerComponent('earthquake', {
       this.el.sceneEl.emit('aftershock', { state: 'start' });
       if (a.message) {
         // always: lalabas din sa Test mode (gaya ng unang alert ng lindol)
-        this.el.sceneEl.emit('show-warning', { message: a.message, type: 'danger', always: true });
+        // audio: opsyonal na voice-over (hal. 'voAftershock'); beep kapag wala
+        this.el.sceneEl.emit('show-warning', { message: a.message, type: 'danger', always: true, audio: a.audio });
       }
     }
 

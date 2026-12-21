@@ -14,5 +14,4 @@ Kung CC-BY, kailangang ilagay ang credit sa documentation at sa laro (hal. sa st
 | `glass-break.mp3` | | | | |
 | `safe-zone.wav` | | | | |
 | `ui-select.wav` | | | | |
-| `vo/vo-go-quadrangle.mp3` | Ni-record ng team | (pangalan) | Gawa ng team | |
-| `vo/vo-go-safe-zone.mp3` | Ni-record ng team | (pangalan) | Gawa ng team | |
+| `vo/vo-*.m4a` (19 na voice-over ng warning) | Ni-record ng team | (pangalan ng nag-record) | Gawa ng team | |

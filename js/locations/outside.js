@@ -376,19 +376,19 @@
     //   sa lahat ng mode (ang unang alert at ang "pumunta na sa Safe Zone").
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
-        message: 'EARTHQUAKE! Move away from the building!' },
+        message: 'EARTHQUAKE! Move away from the building!', audio: 'voEarthquakeOutside' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 6 }, type: 'hint',
-        modes: ['training'], message: 'Go to an open area, away from buildings.' },
+        modes: ['training'], message: 'Go to an open area, away from buildings.', audio: 'voOpenArea' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 11 }, type: 'danger',
-        modes: ['training'], message: 'Stay away from posts, trees, and walls!' },
+        modes: ['training'], message: 'Stay away from posts, trees, and walls!', audio: 'voPostsTrees' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
         message: 'The shaking stopped. Go to the Safe Zone.', audio: 'voGoSafeZone' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 6 }, type: 'hint',
-        modes: ['training'], message: 'Watch out for fallen wires and debris.' }
+        modes: ['training'], message: 'Watch out for fallen wires and debris.', audio: 'voWires' }
     ]
   };
 })();

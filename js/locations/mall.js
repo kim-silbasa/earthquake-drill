@@ -287,7 +287,8 @@
         rampDown: 1,
         intensity: 0.5,
         dropWithin: 3,
-        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!'
+        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!',
+        audio: 'voAftershock'   // voice-over (assets/audio/vo/)
       }
     },
 
@@ -539,33 +540,33 @@
     // TODO: i-verify ang bawat mensahe sa PHIVOLCS/NDRRMC.
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
-        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
+        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!', audio: 'voEarthquake' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 4 }, type: 'hint', onlyIf: 'notDropped',
-        modes: ['training'], message: 'Press X to DROP.' },
+        modes: ['training'], message: 'Press X to DROP.', audio: 'voDrop' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
-        modes: ['training'], message: 'Take cover under a sturdy table.' },
+        modes: ['training'], message: 'Take cover under a sturdy table.', audio: 'voTakeCover' },
 
       // Bago mabasag ang 2nd na salamin (12 s) at matumba ang estante (16 s)
       { trigger: { type: 'phase', phase: 'shaking', delay: 10 }, type: 'danger',
-        modes: ['training'], message: 'Stay away from glass and tall shelves!' },
+        modes: ['training'], message: 'Stay away from glass and tall shelves!', audio: 'voGlassShelves' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
-        modes: ['training'], message: 'Cover your head and neck!' },
+        modes: ['training'], message: 'Cover your head and neck!', audio: 'voCoverHead' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
-        modes: ['training'], message: 'Hold on to the table! (Hold O)' },
+        modes: ['training'], message: 'Hold on to the table! (Hold O)', audio: 'voHoldOn' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
         message: 'The shaking stopped. Go to the parking lot.', audio: 'voGoSafeZone' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 4.5 }, type: 'hint',
-        modes: ['training'], message: 'Do not use the elevator.' },
+        modes: ['training'], message: 'Do not use the elevator.', audio: 'voElevator' },
 
       // Pagkatapos ng aftershock (7 hanggang 13 s)
       { trigger: { type: 'phase', phase: 'after', delay: 14 }, type: 'hint',
-        modes: ['training'], message: 'Avoid broken glass and fallen objects.' }
+        modes: ['training'], message: 'Avoid broken glass and fallen objects.', audio: 'voDebris' }
     ]
   };
 })();

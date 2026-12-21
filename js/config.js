@@ -82,10 +82,28 @@ var GAME_CONFIG = {
       glassBreak: { file: 'glass-break.mp3', loop: false, volume: 0.9 },
       safeZone: { file: 'safe-zone.wav', loop: false, volume: 0.8 },
       uiSelect: { file: 'ui-select.wav', loop: false, volume: 0.6 },
-      // Voice-over ng warning (ni-record ng team). Nasa assets/audio/vo/.
-      // Kapag wala ang file, beep pa rin ang tutunog (tingnan ang warning.js).
-      voGoQuadrangle: { file: 'vo/vo-go-quadrangle.mp3', loop: false, volume: 1.0 },
-      voGoSafeZone: { file: 'vo/vo-go-safe-zone.mp3', loop: false, volume: 1.0 }
+      // Voice-over ng warning (ni-record ng team, m4a/AAC). Nasa assets/audio/vo/.
+      // Ginagamit sa "audio" ng bawat warning sa config ng lugar.
+      // Kapag wala o sira ang file, beep pa rin ang tutunog (tingnan ang warning.js).
+      voEarthquake: { file: 'vo/vo-earthquake.m4a', loop: false, volume: 1.0 },
+      voEarthquakeOutside: { file: 'vo/vo-earthquake-outside.m4a', loop: false, volume: 1.0 },
+      voAftershock: { file: 'vo/vo-aftershock.m4a', loop: false, volume: 1.0 },
+      voDrop: { file: 'vo/vo-drop.m4a', loop: false, volume: 1.0 },
+      voTakeCover: { file: 'vo/vo-take-cover.m4a', loop: false, volume: 1.0 },
+      voCoverHead: { file: 'vo/vo-cover-head.m4a', loop: false, volume: 1.0 },
+      voHoldOn: { file: 'vo/vo-hold-on.m4a', loop: false, volume: 1.0 },
+      voWindowsGlass: { file: 'vo/vo-windows-glass.m4a', loop: false, volume: 1.0 },
+      voGlassShelves: { file: 'vo/vo-glass-shelves.m4a', loop: false, volume: 1.0 },
+      voWindowsHeavy: { file: 'vo/vo-windows-heavy.m4a', loop: false, volume: 1.0 },
+      voPostsTrees: { file: 'vo/vo-posts-trees.m4a', loop: false, volume: 1.0 },
+      voOpenArea: { file: 'vo/vo-open-area.m4a', loop: false, volume: 1.0 },
+      voGoQuadrangle: { file: 'vo/vo-go-quadrangle.m4a', loop: false, volume: 1.0 },
+      voGoSafeZone: { file: 'vo/vo-go-safe-zone.m4a', loop: false, volume: 1.0 },
+      voDebris: { file: 'vo/vo-debris.m4a', loop: false, volume: 1.0 },
+      voBrokenGlass: { file: 'vo/vo-broken-glass.m4a', loop: false, volume: 1.0 },
+      voWires: { file: 'vo/vo-wires.m4a', loop: false, volume: 1.0 },
+      voPostsWires: { file: 'vo/vo-posts-wires.m4a', loop: false, volume: 1.0 },
+      voElevator: { file: 'vo/vo-elevator.m4a', loop: false, volume: 1.0 }
       // Para sa Outside (street): alisin lang ang "// " sa simula ng linya sa ibaba
       // kapag nailagay na ang file sa assets/audio/ (kasama na ang kuwit sa unahan).
       // , streetAmbience: { file: 'street-ambience.mp3', loop: true, volume: 0.3 }

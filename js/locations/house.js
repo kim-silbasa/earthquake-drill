@@ -218,7 +218,8 @@
         rampDown: 1,
         intensity: 0.5,      // kalahati ng lakas ng lindol
         dropWithin: 3,       // segundo para mag-DROP
-        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!'
+        message: 'AFTERSHOCK! DROP, COVER, and HOLD ON!',
+        audio: 'voAftershock'   // voice-over (assets/audio/vo/)
       }
     },
 
@@ -457,33 +458,33 @@
     // TODO: i-verify ang bawat mensahe sa PHIVOLCS/NDRRMC.
     warnings: [
       { trigger: { type: 'phase', phase: 'shaking', delay: 0 }, type: 'danger',
-        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!' },
+        message: 'EARTHQUAKE! DROP, COVER, and HOLD ON!', audio: 'voEarthquake' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 4 }, type: 'hint', onlyIf: 'notDropped',
-        modes: ['training'], message: 'Press X to DROP.' },
+        modes: ['training'], message: 'Press X to DROP.', audio: 'voDrop' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 7 }, type: 'hint', onlyIf: 'notCovered',
-        modes: ['training'], message: 'Take cover under a sturdy table.' },
+        modes: ['training'], message: 'Take cover under a sturdy table.', audio: 'voTakeCover' },
 
       // Bago matumba ang TV (9 s) at mabasag ang bintana (12 s)
       { trigger: { type: 'phase', phase: 'shaking', delay: 5 }, type: 'danger',
-        modes: ['training'], message: 'Stay away from windows and heavy objects!' },
+        modes: ['training'], message: 'Stay away from windows and heavy objects!', audio: 'voWindowsHeavy' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'danger', onlyIf: 'notCovered',
-        modes: ['training'], message: 'Cover your head and neck!' },
+        modes: ['training'], message: 'Cover your head and neck!', audio: 'voCoverHead' },
 
       { trigger: { type: 'phase', phase: 'shaking', delay: 15 }, type: 'hint', onlyIf: 'coveredNotHolding',
-        modes: ['training'], message: 'Hold on to the table! (Hold O)' },
+        modes: ['training'], message: 'Hold on to the table! (Hold O)', audio: 'voHoldOn' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 1 }, type: 'hint',
         message: 'The shaking stopped. Go to the open court.', audio: 'voGoSafeZone' },
 
       { trigger: { type: 'phase', phase: 'after', delay: 3.5 }, type: 'hint',
-        modes: ['training'], message: 'Watch out for broken glass.' },
+        modes: ['training'], message: 'Watch out for broken glass.', audio: 'voBrokenGlass' },
 
       // Pagkatapos ng aftershock (6 hanggang 12 s). Batayan: lumayo sa poste at kable (outside.js).
       { trigger: { type: 'phase', phase: 'after', delay: 13 }, type: 'hint',
-        modes: ['training'], message: 'Stay away from posts and wires.' }
+        modes: ['training'], message: 'Stay away from posts and wires.', audio: 'voPostsWires' }
     ]
   };
 })();
