@@ -157,11 +157,9 @@ var GAME_CONFIG = {
     // true = ipakita ang FPS panel ng A-Frame (stats) sa sulok ng screen
     showStats: true,
     // Kapag may numero: papalitan ang tagal ng normal na eksena (segundo) para mabilis mag-test.
-    // null = gamitin ang nasa config ng lugar (150 segundo sa Classroom).
-    // Para sa mabilis na test sa laptop, gawing 10.
-    // PANSAMANTALA (hiling ng team): 10 segundo habang ginagawa ang mga scene.
-    // TODO: ibalik sa null kapag tapos na ang lahat ng scene.
-    calmDuration: 10,
+    // null = gamitin ang nasa config ng lugar (120 segundo, 2 minuto, sa lahat ng lugar).
+    // Para sa mabilis na test sa laptop, gawing 10 (huwag i-commit nang ganoon).
+    calmDuration: null,
     // true = lalaktawan ang start screen at Location Select; diretso sa Classroom
     // (sa mode na nasa session.mode).
     skipMenu: false

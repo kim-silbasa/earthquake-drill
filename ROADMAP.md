@@ -295,8 +295,9 @@ Isang milestone kada utos. Sa dulo ng bawat isa: i-check ang checkbox, ipaliwana
   - `true` = pang-test: may debug panel at FPS panel.
   - `false` = totoong session: walang debug panel, walang FPS panel, walang skipMenu, at normal ang haba ng eksena.
 - `debug.showStats`: ang FPS panel ay idinadagdag na ng `main.js`. Wala na ito sa `index.html`.
-- `debug.calmDuration` = `null`. Ang normal na eksena ay 150 segundo, mula sa config ng Classroom.
-  - **PANSAMANTALA (2026-12-16, hiling ng team):** `debug.calmDuration` = `10` habang ginagawa ang mga scene. **Ibalik sa `null` kapag tapos na ang lahat ng scene.**
+- `debug.calmDuration` = `null`. Ang normal na eksena ay galing sa config ng bawat lugar.
+  - Mula 2026-12-16, pansamantalang `10` habang ginagawa ang mga scene. **Naibalik na sa `null` noong 2026-12-22.**
+  - **Desisyon ng team (2026-12-22):** **120 segundo (2 minuto)** na ang normal na eksena sa lahat ng lugar, hindi na 150. Nasa loob pa rin ito ng 2 hanggang 3 minuto ng PLAN.
 
 #### M9 bahagi 2: Naghihintay sa resulta ng test sa Go
 
@@ -310,7 +311,7 @@ Hindi pa babaguhin ang mga numerong ito hangga't walang report:
 | Volume | `config.js` `audio.sounds` | iba-iba | May sobrang lakas o hina ba? |
 | Laki ng warning text | `warning.js` | 1.5 × 0.32 m | Nababasa ba agad? |
 | Bilis ng lakad | `index.html` `gamepad-move` | 1.5 | Mabagal, sakto, o mabilis? |
-| Normal na eksena | `classroom.js` `calmDuration` | 150 s | Nainip ba ang player? |
+| Normal na eksena | `calmDuration` sa config ng bawat lugar | 120 s | Nainip ba ang player? |
 | Tagal ng lindol | `classroom.js` `rampUp`, `peakDuration`, `rampDown` | 3 + 20 + 5 s | Sapat ba para makapagtago? |
 
 #### Must have checklist (PLAN Section 11)

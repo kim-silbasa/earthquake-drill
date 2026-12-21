@@ -221,7 +221,7 @@
     // Lindol (segundo). Ang normal na eksena ay 2 hanggang 3 minuto ayon sa PLAN.
     // Para sa mabilis na test, tingnan ang GAME_CONFIG.debug.calmDuration.
     earthquake: {
-      calmDuration: 150,
+      calmDuration: 120,          // 2 minuto (desisyon ng team, 2026-12-22)
       rampUp: 3,
       peakDuration: 20,
       rampDown: 5,

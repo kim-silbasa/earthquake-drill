@@ -263,7 +263,7 @@
 
     // Lindol (segundo). Pareho muna sa Classroom.
     earthquake: {
-      calmDuration: 150,
+      calmDuration: 120,          // 2 minuto (desisyon ng team, 2026-12-22)
       rampUp: 3,
       peakDuration: 20,
       rampDown: 5,
