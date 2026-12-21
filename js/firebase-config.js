@@ -25,7 +25,7 @@ var FIREBASE_CONFIG = {
 
   // Hindi nagse-save habang debug mode (GAME_CONFIG.debug.enabled), para malinis ang data.
   // Gawing true SANDALI para i-test kung gumagana ang setup; may markang debug: true ang record.
-  saveDebugRuns: false,
+  saveDebugRuns: true,
 
   // Ilang segundo maghihintay bago sabihing "Not saved"
   timeoutSeconds: 10
