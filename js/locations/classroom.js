@@ -288,10 +288,14 @@
             { wait: 0.5 }, { pose: 'crouch' }, { to: [-0.3, -2.2] }
           ],
           // Pagkatapos ng lindol: lalabas sa ilalim ng mesa, tatayo, at mangunguna
-          // papunta sa pinto sa likod, pasilyo pa-timog, at hagdan sa timog (ligtas na ruta)
+          // papunta sa pinto sa likod, pasilyo pa-timog, at hagdan sa timog (ligtas na ruta).
+          // Sa aftershock (10 hanggang 16 s pagkatapos): yuyuko sa kinatatayuan hanggang tumigil.
+          // Tantiyado ang oras ng bawat utos para tumapat sa aftershock (walkSpeed 1.0).
           onAfter: [
             { wait: 3 }, { to: [-0.3, -1.6] }, { pose: 'stand' }, { wait: 0.4 },
-            { to: [0, -1.6] }, { to: [0, 1.7] }, { to: [3.4, 1.7] }, { to: [3.6, 2.0] },
+            { to: [0, -1.6] }, { to: [0, 1.7] }, { to: [1.8, 1.7] },
+            { pose: 'crouch' }, { wait: 6.3 }, { pose: 'stand' },      // aftershock
+            { to: [3.4, 1.7] }, { to: [3.6, 2.0] },
             { to: [4.6, 2.0] }, { to: [5.0, 2.5] }, { to: [5.05, 5.6] }, { hide: true }
           ]
         },
@@ -306,7 +310,9 @@
           ],
           onAfter: [
             { wait: 4.5 }, { to: [0.3, -1.6] }, { pose: 'stand' }, { wait: 0.4 },
-            { to: [0, -1.6] }, { to: [0, 1.7] }, { to: [3.4, 1.7] }, { to: [3.6, 2.0] },
+            { to: [0, -1.6] }, { to: [0, 1.7] },
+            { pose: 'crouch' }, { wait: 6.6 }, { pose: 'stand' },      // aftershock
+            { to: [3.4, 1.7] }, { to: [3.6, 2.0] },
             { to: [4.6, 2.0] }, { to: [5.0, 2.5] }, { to: [5.05, 5.6] }, { hide: true }
           ]
         },
@@ -319,9 +325,10 @@
           onShaking: [
             { wait: 1 }, { pose: 'crouch' }, { to: [1.6, 1.2] }, { to: [1.6, 1.75] }, { to: [2.2, 2.45] }
           ],
-          // Susunod sa guro (aalis pagkadaan ng guro at ng kasama)
+          // Susunod sa guro (aalis pagkadaan ng guro at ng kasama). Nasa ilalim pa ng mesa
+          // habang may aftershock (10 hanggang 16 s), kaya doon na lang mananatili hanggang tumigil.
           onAfter: [
-            { wait: 12 }, { to: [2.2, 1.75] }, { pose: 'stand' }, { wait: 0.4 },
+            { wait: 19 }, { to: [2.2, 1.75] }, { pose: 'stand' }, { wait: 0.4 },
             { to: [3.4, 1.75] }, { to: [3.6, 2.0] },
             { to: [4.6, 2.0] }, { to: [5.0, 2.5] }, { to: [5.05, 5.6] }, { hide: true }
           ]

@@ -842,6 +842,11 @@ Desisyon ng team (2026-12-16): ako (Claude) na ang pipili ng mga feature na maka
 
 ### N2: Aftershock (Classroom)
 
+- **Ayos (2026-12-22, report ng team):** dati, tuloy-tuloy sa paglakad ang mga NPC kahit may aftershock. Ngayon:
+  - Ang guro at ang student-1 ay yumuyuko sa kinatatayuan nila (10 hanggang 16 s pagkatapos ng lindol), saka itutuloy ang lakad.
+  - Ang student-2 ay nananatili sa ilalim ng mesa hanggang matapos ang aftershock.
+  - Nasubukan sa simulation (calm 10, 17, at 150): nakayuko ang tatlo sa buong aftershock, at nakakarating pa rin sa hagdan.
+
 - **Batayan:**
   - PHIVOLCS Director Bacolcol (ayon sa GMA News): duck, cover, and hold ulit kapag may aftershock, at huwag tumakbo.
   - Ready.gov at VA: maging handang mag-Drop, Cover, and Hold On kapag may aftershock.
