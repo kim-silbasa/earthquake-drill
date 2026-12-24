@@ -5,6 +5,8 @@
   at pinapagawa sila ng tamang aksyon kapag lumindol. Halimbawa sila para sa player.
 
   - Hindi sila solid (hindi haharang sa player) at walang epekto sa score.
+  - Kapag nakayuko ('crouch'), nakapatong ang dalawang kamay sa ulo (Cover: tinatakpan ang
+    ulo at leeg). Bumababa ulit ang braso kapag tumayo o umupo. (Tingnan ang COVER_UPPER.)
   - Lalabas lang sa mga mode na nasa npcs.modes (hal. ['training']).
   - Anak sila ng #location-root, kaya nabubura sila kapag nag-load ng ibang area.
     Kaya binubuo ulit sila sa bawat 'area-loaded':
@@ -77,6 +79,19 @@ AFRAME.registerComponent('npc', {
   CROUCH_TOP: 0.62,      // taas ng ulo kapag nakayuko (mas mababa sa mesa, 0.7)
   POSE_SPEED: 3,         // metro bawat segundo ng pagbaba o pagtayo
 
+  // Braso na may siko, para sa "Cover": kapag nakayuko, nakapatong ang mga kamay sa ulo
+  // (tinatakpan ang ulo at leeg). Mga anggulo (degrees) ng kanang braso, tingin mula sa harap;
+  // salamin (negative) ang sa kaliwa. 0 = nakababa.
+  //   UPPER: balikat -> siko, pataas at palabas (nasa gilid ng ulo ang siko)
+  //   FORE:  siko -> kamay, pabalik papunta sa ibabaw ng ulo
+  // TODO: i-verify sa PHIVOLCS/NDRRMC: sa ilalim ng mesa, dapat bang isang kamay ang nakahawak
+  //   sa paa ng mesa (Hold On) at isa ang nasa ulo? Ngayon, dalawang kamay ang nasa ulo.
+  ARM_UPPER: 0.28,       // haba ng upper arm (scale 1)
+  ARM_FORE: 0.27,        // haba ng forearm (scale 1); 0.28 + 0.27 = 0.55, gaya ng dating braso
+  COVER_UPPER: 160,
+  COVER_FORE: 110,
+  ARM_SPEED: 2.5,        // bilis ng pagtaas o pagbaba ng braso (0 hanggang 1 bawat segundo)
+
   init: function () {
     this.people = [];
     this.phase = 'calm';
@@ -147,7 +162,8 @@ AFRAME.registerComponent('npc', {
   },
 
   createPerson: function (config, x, z, pose) {
-    var root = NpcBody.build(this.el, config).root;
+    var made = NpcBody.build(this.el, config);
+    var root = made.root;
 
     var person = {
       config: config,
@@ -156,6 +172,8 @@ AFRAME.registerComponent('npc', {
       z: z,
       pose: pose,
       y: 0,
+      arms: this.buildArms(root, made.parts, config),
+      cover: pose === 'crouch' ? 1 : 0,   // 0 = nakababa ang braso, 1 = nasa ulo
       list: [],          // ang buong listahan ngayon (para sa repeat)
       queue: [],         // mga utos na gagawin pa
       command: null,     // utos na ginagawa ngayon
@@ -163,7 +181,57 @@ AFRAME.registerComponent('npc', {
     };
     person.y = this.poseY(person, pose);
     root.object3D.position.set(x, person.y, z);
+    this.applyArms(person);
     return person;
+  },
+
+  // Palitan ang tuwid na braso ng braso na may siko (pivot sa balikat at sa siko).
+  // Ibinabalik ang [{ side, upper, fore }] (side: 1 = kanan, -1 = kaliwa).
+  buildArms: function (root, parts, config) {
+    var s = config.scale || 1;
+    var shader = GAME_CONFIG.graphics.shader;
+    var arms = [];
+    var sides = [['leftArm', -1], ['rightArm', 1]];
+    var i, upper, elbow;
+    for (i = 0; i < sides.length; i++) {
+      parts[sides[i][0]].setAttribute('visible', false);
+
+      upper = document.createElement('a-entity');      // pivot sa balikat
+      upper.setAttribute('position', { x: 0.26 * s * sides[i][1], y: 1.345 * s, z: 0 });
+      root.appendChild(upper);
+      this.addArmBox(upper, s, this.ARM_UPPER, config.colors.shirt, shader);
+
+      elbow = document.createElement('a-entity');      // pivot sa siko
+      elbow.setAttribute('position', { x: 0, y: -this.ARM_UPPER * s, z: 0 });
+      upper.appendChild(elbow);
+      this.addArmBox(elbow, s, this.ARM_FORE, config.colors.skin, shader);
+
+      arms.push({ side: sides[i][1], upper: upper, fore: elbow });
+    }
+    return arms;
+  },
+
+  // Box na nakababa mula sa pivot (kaya umiikot ito sa dulo, hindi sa gitna)
+  addArmBox: function (pivot, s, length, color, shader) {
+    var box = document.createElement('a-entity');
+    box.setAttribute('geometry', { primitive: 'box', width: 0.1 * s, height: length * s, depth: 0.12 * s });
+    box.setAttribute('material', { color: color, shader: shader });
+    box.setAttribute('position', { x: 0, y: -length * s / 2, z: 0 });
+    pivot.appendChild(box);
+  },
+
+  // Iikot ang braso ayon sa person.cover (0 hanggang 1)
+  applyArms: function (person) {
+    var toRad = Math.PI / 180;
+    var i, arm;
+    for (i = 0; i < person.arms.length; i++) {
+      arm = person.arms[i];
+      if (!arm.upper.object3D) {
+        continue;   // hindi pa handa ang entity
+      }
+      arm.upper.object3D.rotation.z = arm.side * this.COVER_UPPER * person.cover * toRad;
+      arm.fore.object3D.rotation.z = arm.side * this.COVER_FORE * person.cover * toRad;
+    }
   },
 
   // Taas ng "paa" ng tao para sa bawat pose. Bumababa sa sahig ang katawan kapag
@@ -239,6 +307,20 @@ AFRAME.registerComponent('npc', {
       person.y += targetY > person.y ? step : -step;
     }
     person.el.object3D.position.set(person.x, person.y, person.z);
+
+    // Unti-unting pagtaas ng braso sa ulo (kapag nakayuko) o pagbaba (kapag hindi)
+    if (person.arms) {
+      var targetCover = person.pose === 'crouch' ? 1 : 0;
+      var armStep = this.ARM_SPEED * dt;
+      if (person.cover !== targetCover) {
+        if (Math.abs(targetCover - person.cover) <= armStep) {
+          person.cover = targetCover;
+        } else {
+          person.cover += targetCover > person.cover ? armStep : -armStep;
+        }
+        this.applyArms(person);
+      }
+    }
   },
 
   // Ibinabalik ang true kapag tapos na ang utos

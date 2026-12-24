@@ -270,7 +270,8 @@
     //   - nagtatago rin ba ang guro, o nagbibigay muna ng utos?
     //   - puwede bang dalawang tao sa iisang mesa?
     //   - ilang segundo ang hihintayin pagkatapos ng lindol bago lumikas (aftershock)?
-    //   - tinatakpan ba ang ulo (kamay o bag) habang lumalabas? (wala pang ganitong pose)
+    //   - tinatakpan ba ang ulo (kamay o bag) habang lumalabas? (ngayon: nasa ulo lang ang
+    //     kamay kapag nakayuko; tingnan ang npc.js)
     npcs: {
       modes: ['training'],     // sa Training mode lang lalabas
       walkSpeed: 1.0,          // metro bawat segundo, nakatayo

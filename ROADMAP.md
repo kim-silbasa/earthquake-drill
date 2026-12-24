@@ -368,6 +368,13 @@ Lahat ng `TODO: i-verify` sa code, pinagsama para isang tanungan na lang:
   - I-check ang FPS: mga 21 dagdag na box.
 - **Risk:** puwedeng gayahin lang ng player ang NPC. Kaya Training mode lang sila.
 - **Commit:** `Add teacher and student NPCs for training mode`
+- **Dagdag (2026-12-24, hiling ng team): Cover pose ng lahat ng NPC** (Classroom, Outside, Mall, House)
+  - May siko na ang braso: upper arm (kulay ng damit) at forearm (kulay ng balat).
+  - Kapag nakayuko, unti-unting tataas ang dalawang kamay at ipapatong sa ulo (mga 0.4 s). Bababa ulit ang braso kapag tumayo o umupo.
+  - Hindi ginalaw ang rescuer (sariling braso ang gamit nito sa pagkaway).
+  - Test: nasa ibabaw ng ulo ang kamay sa scale 1, 0.9, at 0.7; hindi tumatagos sa mesa kapag nasa ilalim (pinakamataas: 0.66 m, mesa: 0.705 m).
+  - 4 na bagong box bawat NPC; nakatago (hindi dino-drawing) ang 2 lumang braso. Mga 12 dagdag na box sa Classroom (3 NPC). Tingnan ang FPS sa Go.
+  - `TODO: i-verify`: sa ilalim ng mesa, dapat bang isang kamay ang nakahawak sa paa ng mesa (Hold On) at isa sa ulo?
 
 ### L1: English na text (desisyon ng team)
 
